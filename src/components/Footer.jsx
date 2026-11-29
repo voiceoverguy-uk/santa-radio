@@ -43,6 +43,8 @@ export default function Footer() {
         <span>&middot;</span>
         <Link to="/my-santa-messages">My Santa Messages</Link>
         <span>&middot;</span>
+        <Link to="/my-elf-name">My Elf Name</Link>
+        <span>&middot;</span>
         <Link to="/apps">Download the app</Link>
         <span>&middot;</span>
         <Link to="/platforms">Platforms</Link>

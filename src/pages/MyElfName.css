@@ -1,0 +1,34 @@
+.elf-page { --elf-green: #124938; --elf-gold: #f0ce82; padding: 130px 20px 65px; background: radial-gradient(ellipse at 50% 15%, #23614d 0, #103e32 42%, #08271f 100%); color: #fff8e9; min-height: 100vh; }
+.elf-intro { text-align: center; max-width: 800px; margin: 0 auto 32px; }
+.elf-eyebrow { font-size: .75rem; letter-spacing: .19em; font-weight: 700; color: #f0ce82; }
+.elf-intro h1 { margin: 12px 0 8px; }
+.elf-intro h1 img { display: block; width: min(100%, 580px); height: auto; margin: auto; }
+.elf-intro > p:last-child { font-size: 1.05rem; color: #e1eadc; line-height: 1.7; }
+.elf-frame { max-width: 1080px; margin: auto; padding: 10px; border: 2px solid #edcf89; border-radius: 30px; background: repeating-linear-gradient(45deg,#a12d39 0 14px,#fff2d6 14px 28px); box-shadow: 0 24px 70px #0005; }
+.elf-frame-inner { border: 2px solid #dfb665; border-radius: 20px; padding: 32px; background: #fff9ed; color: #214837; }
+.elf-workshop-heading { display: flex; justify-content: center; align-items: center; gap: 20px; }
+.elf-workshop-heading h2 { font-size: clamp(1.4rem, 3vw, 2rem); font-weight: 700; text-align: center; margin: 0; }
+.elf-workshop-heading > span { color: #aa7025; font-size: 24px; }
+.elf-instructions { text-align: center; margin: 10px 0 28px; color: #5b685a; }
+.elf-fields { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; }
+.elf-field { padding: 20px 16px 14px; border: 1px solid #ced9c9; background: #f1f4e9; border-radius: 14px; min-width: 0; }
+.elf-field label { display: block; font-family: Georgia,serif; font-weight: bold; font-size: 1.4rem; }
+.elf-field p { font-size: .875rem; margin: 5px 0 14px; min-height: 2.8em; }
+.elf-field input,.elf-field select { width: 100%; min-height: 50px; border: 1px solid #81977e; border-radius: 8px; background-color: #fffdf7; color: #234433; font: inherit; font-size: 1rem; padding: 10px 12px; }
+.elf-field select { appearance: none; padding-right: 30px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='10'%3E%3Cpath d='m2 2 5 5 5-5' fill='none' stroke='%23234433' stroke-width='2'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; }
+.elf-field small { display: block; font-size: .8rem; line-height: 1.5; min-height: 2.8em; margin-top: 10px; color: #53634e; }
+.elf-page :is(input,select,button):focus-visible { outline: 3px solid #b36a16; outline-offset: 4px; }
+.elf-result { position: relative; text-align: center; background: radial-gradient(ellipse at top,#265b43,#103c2c); margin-top: 26px; padding: 25px 24px 12px; border-radius: 15px; border: 1px solid #bb9b55; color: #fff7de; box-shadow: inset 0 0 0 7px #16452f, inset 0 0 0 8px #b4995955; }
+.elf-result-star { color: #f0ce82; font-size: 30px; line-height: 1; }
+.elf-result .elf-eyebrow { margin: 10px 0 16px; }
+.elf-name { font-family: 'Brush Script MT','Apple Chancery','URW Chancery L',cursive; font-size: clamp(2.4rem,5vw,4.5rem); font-weight: 700; line-height: 1.2; min-height: 1.3em; overflow-wrap: anywhere; color: #fff2ca; text-shadow: 0 3px 0 #0003; }
+.elf-result-note { color: #e0ead9; font-size: .9rem; margin: 20px 0; }
+.elf-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.elf-actions button { border: 1px solid #f0ce82; border-radius: 30px; padding: 12px 24px; font: inherit; font-weight: 700; font-size: .9rem; background: #f0ce82; color: #183f2d; cursor: pointer; }
+.elf-actions .elf-reset { background: transparent; color: #fff2ca; }
+.elf-actions button:disabled { opacity: .45; cursor: default; }
+.elf-actions button:not(:disabled):hover { box-shadow: 0 0 0 3px #f0ce8233; }
+.elf-copy-status { min-height: 1.5em; margin: 12px 0 0; font-size: .85rem; }
+.elf-privacy { text-align: center; margin: 20px 0 0; font-size: .8rem; color: #57664e; }
+.elf-signoff { text-align: center; font-size: .85rem; color: #c6d5bf; margin: 25px 0 0; }
+@media(max-width:700px) { .elf-page { padding: 110px 12px 45px; } .elf-frame-inner { padding: 24px 14px 18px; } .elf-fields { grid-template-columns: 1fr; gap: 10px; } .elf-field { padding: 14px; } .elf-field p { min-height: 0; margin-bottom: 10px; } .elf-field small { min-height: 0; } .elf-result { padding: 24px 14px 12px; } .elf-eyebrow { font-size: .7rem; letter-spacing: .12em; } }

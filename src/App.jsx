@@ -1,3 +1,4 @@
+import MyElfName from './pages/MyElfName.jsx';
 import KammyChristmasSpecial from './pages/KammyChristmasSpecial.jsx';
 import SantaReview from './pages/SantaReview.jsx';
 import MySantaMessages from './pages/MySantaMessages.jsx';
@@ -93,6 +94,7 @@ function WebsiteLayout() {
         <Route path="/request-names" element={<Navigate to="/santa-dashboard" replace />} />
         <Route path="/sign-in/*" element={<SantaStaffShell mode="sign-in" />} />
         <Route path="/sign-up/*" element={<SantaStaffShell mode="sign-up" />} />
+        <Route path="/my-elf-name" element={<MyElfName />} />
         <Route path="/submit-a-song" element={<SubmitASong />} />
         <Route path="/christmas-contenders" element={<ChristmasContenders />} />
         <Route path="/santa-knows-christmas" element={<SantaKnowsChristmas />} />
