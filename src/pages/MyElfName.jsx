@@ -62,7 +62,7 @@ export default function MyElfName() {
   return <main className="elf-page">
     <header className="elf-intro">
       <p className="elf-eyebrow">SANTA RADIO · NORTH POLE NAME DEPARTMENT</p>
-      <h1><img src="/images/my-elf-name-logo.svg" alt="MY ELF NAME" width="680" height="240" /></h1>
+      <h1><img src="/images/my-elf-name-crest.webp" alt="MY ELF NAME" width="1536" height="1024" /></h1>
       <p>A little Christmas magic. A gloriously silly name.<br />Find out what they call you in Santa’s workshop!</p>
     </header>
     <section className="elf-frame" aria-labelledby="elf-maker-title">

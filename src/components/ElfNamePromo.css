@@ -1,7 +1,7 @@
 .home-elf { padding: 35px 20px; }
 .home-elf__inner { max-width: 1180px; margin: auto; display: grid; grid-template-columns: 1fr 1.1fr; align-items: center; gap: 42px; padding: 38px 44px; border: 1px solid #bb9451; border-radius: 24px; background: radial-gradient(ellipse at top right,#286247,#0c3527 70%); box-shadow: inset 0 0 0 6px #ffffff06,0 16px 42px #0002; color: #fff4db; }
 .home-elf__eyebrow { margin: 0 0 8px; color: #edce8e; font-size: .75rem; font-weight: 700; letter-spacing: .14em; }
-.home-elf__logo { display: block; width: min(100%,340px); height: auto; margin: 0 0 10px -12px; }
+.home-elf__logo { display: block; width: min(100%,380px); height: auto; margin: 0 0 16px; }
 .home-elf__copy h2 { margin: 0 0 16px; color: #fff4db; font-size: clamp(1.6rem,3vw,2rem); text-transform: none; }
 .home-elf__copy > p:not([class]) { max-width: 460px; color: #e0ebdd; font-size: 1rem; line-height: 1.75; margin: 0 0 22px; }
 .home-elf__button { display: inline-flex; justify-content: center; align-items: center; min-height: 50px; padding: 12px 27px; border-radius: 28px; background: #f0ce82; color: #123e2d; font-size: 1rem; font-weight: 750; text-decoration: none; box-shadow: 0 4px 0 #0002; }

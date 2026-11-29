@@ -2,7 +2,7 @@
 .elf-intro { text-align: center; max-width: 800px; margin: 0 auto 32px; }
 .elf-eyebrow { font-size: .75rem; letter-spacing: .19em; font-weight: 700; color: #f0ce82; }
 .elf-intro h1 { margin: 12px 0 8px; }
-.elf-intro h1 img { display: block; width: min(100%, 580px); height: auto; margin: auto; }
+.elf-intro h1 img { display: block; width: min(100%, 640px); height: auto; margin: auto; }
 .elf-intro > p:last-child { font-size: 1.05rem; color: #e1eadc; line-height: 1.7; }
 .elf-frame { max-width: 1080px; margin: auto; padding: 10px; border: 2px solid #edcf89; border-radius: 30px; background: repeating-linear-gradient(45deg,#a12d39 0 14px,#fff2d6 14px 28px); box-shadow: 0 24px 70px #0005; }
 .elf-frame-inner { border: 2px solid #dfb665; border-radius: 20px; padding: 32px; background: #fff9ed; color: #214837; }
