@@ -1,3 +1,4 @@
+import ElfNamePromo from '../components/ElfNamePromo.jsx';
 import HomeKammy from '../components/HomeKammy.jsx';
 import HomeContenders from '../components/HomeContenders.jsx';
 import { useEffect, useState } from 'react';
@@ -76,6 +77,7 @@ export default function Home({ shareOffer }) {
       <SantaTrackerBanner />
       <HomeKammy />
       {/* Personalised video promotion temporarily removed; SantaVideoSection and its styles are retained for restoration. */}
+      <ElfNamePromo />
       <SantaDashPromo />
       <ChristmasStudyPromo />
       <NaughtyNiceWidget key={checkerEntry.id} initialName={checkerEntry.name} />

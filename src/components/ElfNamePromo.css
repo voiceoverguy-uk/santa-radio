@@ -1,0 +1,17 @@
+.home-elf { padding: 35px 20px; }
+.home-elf__inner { max-width: 1180px; margin: auto; display: grid; grid-template-columns: 1fr 1.1fr; align-items: center; gap: 42px; padding: 38px 44px; border: 1px solid #bb9451; border-radius: 24px; background: radial-gradient(ellipse at top right,#286247,#0c3527 70%); box-shadow: inset 0 0 0 6px #ffffff06,0 16px 42px #0002; color: #fff4db; }
+.home-elf__eyebrow { margin: 0 0 8px; color: #edce8e; font-size: .75rem; font-weight: 700; letter-spacing: .14em; }
+.home-elf__logo { display: block; width: min(100%,340px); height: auto; margin: 0 0 10px -12px; }
+.home-elf__copy h2 { margin: 0 0 16px; color: #fff4db; font-size: clamp(1.6rem,3vw,2rem); text-transform: none; }
+.home-elf__copy > p:not([class]) { max-width: 460px; color: #e0ebdd; font-size: 1rem; line-height: 1.75; margin: 0 0 22px; }
+.home-elf__button { display: inline-flex; justify-content: center; align-items: center; min-height: 50px; padding: 12px 27px; border-radius: 28px; background: #f0ce82; color: #123e2d; font-size: 1rem; font-weight: 750; text-decoration: none; box-shadow: 0 4px 0 #0002; }
+.home-elf__button:hover { background: #ffe2a2; }
+.home-elf__note { margin: 16px 0 0; font-size: .8rem; color: #d5dfc9; }
+.home-elf__preview { display: block; position: relative; padding: 28px 0 0; color: #f1d697; text-decoration: none; text-align: center; }
+.home-elf__preview img { display: block; width: 100%; height: auto; transform: rotate(-3deg); box-shadow: 0 18px 35px #0005; border-radius: 3px; transition: transform .2s ease; }
+.home-elf__preview:hover img { transform: rotate(0); }
+.home-elf__ribbon { display: inline-block; position: relative; z-index: 1; margin-bottom: 15px; padding: 8px 15px; border: 1px solid #ce9d65; background: #8f2935; border-radius: 6px; color: #fff3d9; font-size: .7rem; font-weight: 700; letter-spacing: .07em; }
+.home-elf__caption { display: block; font-family: Georgia,serif; font-style: italic; font-size: .95rem; padding-top: 28px; }
+.home-elf a:focus-visible { outline: 3px solid #ffdf99; outline-offset: 6px; }
+@media(max-width:760px) { .home-elf { padding: 24px 14px; } .home-elf__inner { grid-template-columns: 1fr; gap: 22px; padding: 28px 24px; text-align: center; } .home-elf__logo { margin: 0 auto 12px; } .home-elf__copy > p:not([class]) { margin-left: auto; margin-right: auto; } .home-elf__preview { padding: 0 5px; } .home-elf__caption { padding-top: 20px; } }
+@media(prefers-reduced-motion:reduce) { .home-elf__preview img { transition: none; } }
