@@ -11,6 +11,7 @@ export default function MyElfName() {
   const [month, setMonth] = useState('');
   const [digit, setDigit] = useState('');
   const [copied, setCopied] = useState('');
+  const [sharing, setSharing] = useState(false);
   const [downloading, setDownloading] = useState(false);
   const [pdfError, setPdfError] = useState('');
   const initial = name.trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').charAt(0).toUpperCase();
@@ -23,6 +24,29 @@ export default function MyElfName() {
   async function copyName() {
     try { await navigator.clipboard.writeText(`My elf name is ${elfName}! Find yours at https://www.santaradio.co.uk/my-elf-name`); setCopied('Copied! Time to tell the other elves.'); }
     catch { setCopied('Please select your elf name above to copy it.'); }
+  }
+  async function shareName() {
+    if (sharing) return;
+    setSharing(true);
+    setCopied('');
+    const url = 'https://www.santaradio.co.uk/my-elf-name';
+    const text = complete
+      ? `My elf name is ${elfName}! What's yours?`
+      : 'Find your funny elf name and download your free North Pole certificate!';
+    try {
+      if (typeof navigator.share === 'function') {
+        try {
+          await navigator.share({ title: 'My Elf Name | Santa Radio', text, url });
+          return;
+        } catch (error) {
+          if (error.name === 'AbortError') return;
+        }
+      }
+      await navigator.clipboard.writeText(`${text} ${url}`);
+      setCopied('Share details copied! Paste them into a message or post.');
+    } catch {
+      setCopied('To share, copy this link: https://www.santaradio.co.uk/my-elf-name');
+    } finally { setSharing(false); }
   }
   async function downloadCertificate() {
     if (!complete || downloading) return;
@@ -55,7 +79,7 @@ export default function MyElfName() {
           <p className="elf-eyebrow">{complete ? 'OFFICIALLY KNOWN IN THE WORKSHOP AS' : 'YOUR ELF NAME IS APPEARING…'}</p>
           <div className="elf-name" role="status" aria-live="polite" aria-atomic="true">{elfName || 'A little elf mystery…'}</div>
           <p className="elf-result-note">{complete ? 'Report for duty. Bring biscuits. Cause a little mischief.' : 'Fill in the boxes above and watch the magic happen.'}</p>
-          <div className="elf-actions"><button type="button" onClick={copyName} disabled={!complete}>Copy my elf name</button><button className="elf-reset" type="button" onClick={() => { setName(''); setMonth(''); setDigit(''); setCopied(''); }}>Start again</button></div>
+          <div className="elf-actions"><button type="button" onClick={shareName} disabled={sharing}>{sharing ? 'Opening share…' : 'Share'}</button><button type="button" onClick={copyName} disabled={!complete}>Copy my elf name</button><button className="elf-reset" type="button" onClick={() => { setName(''); setMonth(''); setDigit(''); setCopied(''); }}>Start again</button></div>
           <p className="elf-copy-status" role="status">{copied}</p>
         </div>
         <section className="elf-certificate-download" aria-labelledby="elf-certificate-title">
