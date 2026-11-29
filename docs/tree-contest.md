@@ -22,11 +22,11 @@ The additive migration was rehearsed on a separate Neon branch and applied to th
 
 ## Brevo source tracking
 
-A hosted Brevo form is unnecessary. Create a dedicated **Tree-mendous Effort!** list in the confirmed **Santa Radio (santa@santaradio.co.uk)** account and configure its ID as `TREE_BREVO_LIST_ID` alongside the existing `BREVO_API_KEY`.
+A hosted Brevo form is unnecessary. The explicit production setup script creates or reuses the dedicated **Tree-mendous Effort!** list in the confirmed **Santa Radio (santa@santaradio.co.uk)** account and stores `brevoListId` in the competition settings. The existing `BREVO_API_KEY` stays in the deployment environment. `TREE_BREVO_LIST_ID` remains a fallback override.
 
 Only voters who explicitly tick the optional newsletter choice are added, after email verification. The list identifies the signup source; consent timestamp, source and wording are recorded separately in `tree_contest_consents`. Existing contacts are updated without clearing unsubscribe/blocklist status. Newsletter failure never rolls back a vote. Without list configuration, the optional signup is hidden. Entry contact emails remain private competition records; entering or voting alone does not subscribe anyone.
 
-The connected Brevo tools could read lists but did not expose list creation; browser fallback was unavailable because its helper could not start. No Brevo list was created. Account confirmation was received from the owner.
+The connected Brevo tools could read lists but did not expose list creation. At the owner’s request, the existing server-side Brevo connection performs setup during a production build only when `TREE_SETUP_BREVO=true`. It verifies both the confirmed account email and organization ID, serializes setup using the competition settings row, reuses a uniquely named existing list, and creates only an empty list in the existing folder. Disable the setup flag after completion. It sends no emails and creates no contacts during setup.
 
 Unverified and rejected photos remain private stored records. Establish the competition retention schedule before launch; cleanup is not automated by this change.
 

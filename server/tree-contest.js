@@ -40,7 +40,7 @@ export async function treeList(staff=false,pool=databasePool()) {
  const result=await pool.query(`SELECT e.id,e.artist,e.title,e.location,e.approved,e.rejected${staff?',e.email,e.created_at':''},
   (SELECT count(*)::integer FROM tree_contest_ballots b WHERE b.competition=e.competition AND b.entry_id=e.id AND b.state='confirmed') AS total
   FROM tree_contest_entries e WHERE e.competition=$1 AND e.email_verified=true ${staff?'':'AND e.approved=true AND e.rejected=false'} ORDER BY e.created_at DESC LIMIT 1000`,[COMPETITION]);
- return {settings:config,newsletterEnabled:Boolean(process.env.TREE_BREVO_LIST_ID && process.env.BREVO_API_KEY),status:liveVotingConfigured()?votingStatus(config):'closed',entries:result.rows.map(e=>({...e,total:staff?e.total:undefined,artwork:`/api/tree-contest?media=${e.id}`}))};
+ return {settings:config,newsletterEnabled:Boolean((config.brevoListId || process.env.TREE_BREVO_LIST_ID) && process.env.BREVO_API_KEY),status:liveVotingConfigured()?votingStatus(config):'closed',entries:result.rows.map(e=>({...e,total:staff?e.total:undefined,artwork:`/api/tree-contest?media=${e.id}`}))};
 }
 export function createTreeHandler({pool=databasePool,allowed=validOwnerToken,limit=requestLimit}={}) {
  return async(req,res)=>{
@@ -135,7 +135,8 @@ export function createTreeHandler({pool=databasePool,allowed=validOwnerToken,lim
   if(b.action==='confirm-code') {const result=await confirmVotingCode({id:b.verificationId,code:b.code,digest},db);let subscribed=null;
    if(b.marketingOptIn===true) {
     try { await db.query(`INSERT INTO tree_contest_consents(competition,voter_key,source,wording) VALUES($1,$2,$3,$4) ON CONFLICT DO NOTHING`,[COMPETITION,result.voterKey,'christmas-tree-competition-vote','Email me Santa Radio news. Optional; unsubscribe at any time.']);
-    subscribed=await syncTreeSubscriber(b.email,result.voterKey,digest);
+    const config=await settings(db);
+    subscribed=await syncTreeSubscriber(b.email,result.voterKey,digest,fetch,{BREVO_API_KEY:process.env.BREVO_API_KEY,TREE_BREVO_LIST_ID:config.brevoListId || process.env.TREE_BREVO_LIST_ID});
     }catch{subscribed=false;}
    }
    return res.json({state:result.state,subscribed});}
