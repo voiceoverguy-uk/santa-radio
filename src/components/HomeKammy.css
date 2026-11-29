@@ -1,0 +1,19 @@
+.home-page .home-kammy {
+  width: min(var(--homepage-content-width, 1200px), calc(100% - 2 * var(--homepage-gutter, 24px)));
+  margin: var(--homepage-section-space, 48px) auto;
+}
+.home-kammy__feature { display: grid; grid-template-columns: 1.25fr 1fr; align-items: center; overflow: hidden; border: 1px solid #b9924f88; border-radius: 12px; background: #102c21; color: #f7edda; text-decoration: none; }
+.home-kammy__artwork { display: block; width: 100%; height: auto; }
+.home-kammy__copy { padding: clamp(24px, 3vw, 40px); }
+.home-kammy__eyebrow { color: #e5c784; font-size: .875rem; letter-spacing: .08em; text-transform: uppercase; line-height: 1.6; margin: 0 0 14px; }
+.home-kammy__copy h2 { font-family: Georgia, serif; font-size: clamp(1.8rem, 2.6vw, 2.7rem); line-height: 1.15; font-weight: 400; margin: 0 0 18px; text-wrap: balance; }
+.home-kammy__copy h2 em { color: #e5c784; }
+.home-kammy__copy > p:not(.home-kammy__eyebrow) { font-size: 1rem; line-height: 1.75; margin: 0 0 24px; }
+.home-kammy__cta { display: inline-block; padding: 13px 18px; border-radius: 5px; background: #e5c784; color: #102c21; font-size: 1rem; font-weight: 700; line-height: 1.5; }
+.home-kammy__feature:hover { border-color: #e5c784; }
+.home-kammy__feature:hover .home-kammy__cta { background: #f7e2b5; }
+.home-kammy__feature:focus-visible { outline: 3px solid #f7edda; outline-offset: 5px; }
+@media (max-width: 760px) {
+  .home-kammy__feature { grid-template-columns: 1fr; }
+  .home-kammy__copy { padding: 24px; }
+}
