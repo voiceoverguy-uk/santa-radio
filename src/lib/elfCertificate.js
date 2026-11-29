@@ -1,3 +1,4 @@
+import { trackElfDownload } from './elfDownloadStatistics.js';
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 import fontkit from '@pdf-lib/fontkit';
 
@@ -81,6 +82,7 @@ export async function downloadElfCertificate(elfName) {
   link.download = `my-elf-name-${elfName.toLowerCase().replace(/ +/g, '-')}.pdf`;
   document.body.appendChild(link);
   link.click();
+  trackElfDownload();
   link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 60000);
 }

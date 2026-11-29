@@ -1,3 +1,4 @@
+import { recordElfDownload, elfDownloadReport } from './elf-download-statistics.js';
 import { copySharedVoucher, listSharedVouchers } from './shared-voucher-dashboard.js';
 import { dadSupportReport, recordDadReplacement } from './dad-recording-support.js';
 import { androidInstallReport } from './android-install-statistics.js';
@@ -23,7 +24,7 @@ import { listNameRequests, recordNameRequest } from './name-request-store.js';
 import { normaliseRequestedName } from '../src/lib/santaNameRequests.js';
 import { getClerkProxyHost } from './middlewares/clerkProxyMiddleware.js';
 export function createStatisticsHandler({ allowed=validOwnerToken, todos=dashboardTodos, report=statisticsReport, download=recordDownload, engagement=recordEngagement,
-  androidInstalls=androidInstallReport, appleDownloads=appleDownloadReport, checkerDownloads=checkerDownloadReport, checkerDownload=recordCheckerDownload, checkerLimit=consumeNameAccess,
+  androidInstalls=androidInstallReport, appleDownloads=appleDownloadReport, elfDownloads=elfDownloadReport, elfDownload=recordElfDownload, checkerDownloads=checkerDownloadReport, checkerDownload=recordCheckerDownload, checkerLimit=consumeNameAccess,
   requests=listNameRequests, complete=recordNameRequest, dismiss=dismissNameRequest, paid=paidStatistics, emails=websiteEmailStatistics, songs=songSubmissionStatistics, recordingStatus=requestRecordingStatus, friends=listFriendVouchers, dadVouchers=listDadVouchers, copyVoucher=markVoucherCopied, sharedVouchers=listSharedVouchers, copyShared=copySharedVoucher }={}) {
   return async (req,res) => {
     res.set('Cache-Control','private, no-store').set('CDN-Cache-Control','no-store').set('X-Robots-Tag','noindex, nofollow');
@@ -45,6 +46,13 @@ export function createStatisticsHandler({ allowed=validOwnerToken, todos=dashboa
             return res.status(400).json({error:'Invalid round.'});
           await checkerLimit(req, 'checkerDownload');
           await recordGameRound(eventId, title?.trim());
+          return res.json({ok:true});
+        }
+        if (req.body?.action === 'elf-pdf-download') {
+          if (!validDownloadId(req.body.eventId) || Object.keys(req.body).some(key => !['action','eventId'].includes(key)))
+            return res.status(400).json({error:'Invalid download event.'});
+          await checkerLimit(req, 'checkerDownload');
+          await elfDownload(req.body.eventId);
           return res.json({ok:true});
         }
         if (req.body?.action === 'checker-pdf-download') {
@@ -111,6 +119,7 @@ export function createStatisticsHandler({ allowed=validOwnerToken, todos=dashboa
       data.christmasGame=await gameReport().catch(()=>null);
       data.appleDownloads=await appleDownloads().catch(()=>null);
       data.checkerDownloads=await checkerDownloads().catch(()=>null);
+      data.elfDownloads=await elfDownloads().catch(()=>null);
       data.paid=paidResult; data.brevo=null; data.websiteEmails=emailResult;
       try { data.requests=await recordingStatus((await requests(1,'','outstanding',false)).requests); }
       catch { data.requests=null; }
