@@ -27,6 +27,7 @@ import { resolvePublicRequest } from './src/seo/routes.js';
 import santaGreeting from './server/santa-greeting.js';
 import nameRequests from './server/name-requests.js';
 import christmasContenders from './server/christmas-contenders.js';
+import treeContest from './server/tree-contest.js';
 import { CLERK_PROXY_PATH, clerkProxyMiddleware } from './server/middlewares/clerkProxyMiddleware.js';
 import { trackerPageHtml, isTrackerPreview } from './server/tracker-html.js';
 import artworkFeedPlugin from './scripts/artwork-feed-plugin.mjs';
@@ -94,6 +95,7 @@ const metadataPlugin = {
     server.middlewares.use('/api/santa-workshop-access', workshopAccess);
     server.middlewares.use('/api/name-requests', nameRequests);
     server.middlewares.use('/api/christmas-contenders', christmasContenders);
+    server.middlewares.use('/api/tree-contest', treeContest);
     server.middlewares.use('/api/radio-metadata', radioMetadata);
     server.middlewares.use('/api/artist-backgrounds', artistBackgrounds);
     server.middlewares.use('/api/radio-top-ten', radioTopTen);
@@ -143,6 +145,7 @@ const metadataPlugin = {
     });
     server.middlewares.use('/api/name-requests', nameRequests);
     server.middlewares.use('/api/christmas-contenders', christmasContenders);
+    server.middlewares.use('/api/tree-contest', treeContest);
     server.middlewares.use('/api/radio-metadata', radioMetadata);
     server.middlewares.use('/api/artist-backgrounds', artistBackgrounds);
     server.middlewares.use('/api/radio-top-ten', radioTopTen);

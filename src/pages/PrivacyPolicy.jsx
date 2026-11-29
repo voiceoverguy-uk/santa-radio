@@ -63,6 +63,7 @@ export default function PrivacyPolicy() {
         <a href="#android-radio-privacy">Android app</a>
         <a href="#privacy-choices">Choices &amp; rights</a>
       </nav>
+      <section aria-labelledby="tree-competition-privacy"><h2 id="tree-competition-privacy">Tree-mendous Effort! Christmas tree competition</h2><p>We collect a tree photo, a first name or family name, an optional town/city and country, and a private email address. We email a verification code before an entry joins our moderation queue. Approved photos, display names and optional locations appear publicly. Do not include people, street addresses or postcodes.</p><p>Photos are resized and converted to WebP without embedded camera metadata. Unapproved photos remain private. We use your entry email to verify your submission and contact you about the competition or a prize. Vote confirmation uses emailed codes and a protected email fingerprint to prevent duplicate votes; voting does not subscribe you to marketing.</p><p>If you separately choose to receive Santa Radio news, your email is added to our dedicated Tree-mendous Effort! list in Brevo. You can unsubscribe from marketing at any time. For questions about your entry or to request removal, contact santa@santaradio.co.uk.</p></section>
       <CookiePolicySection />
 
       <section aria-labelledby="santa-radio-little-helpers">

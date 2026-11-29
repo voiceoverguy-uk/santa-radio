@@ -1,0 +1,5 @@
+import { useEffect,useState } from 'react';
+import { Link } from 'react-router-dom';
+import { treeRequest } from '../lib/treePhoto.js';
+import '../pages/ChristmasTreeCompetition.css';
+export default function HomeTrees(){const [data,setData]=useState(null);useEffect(()=>{let active=true;treeRequest().then(d=>{if(active)setData(d);}).catch(()=>{});return()=>{active=false;};},[]);if(!data)return null;const winner=data.entries.find(e=>e.id===data.settings.winnerId);return <section className="tree-home"><p>Santa Radio’s Christmas tree competition</p><h2>{winner?'Tree cheers for our winner!':'Tree-mendous Effort!'}</h2>{winner?<><img src={winner.artwork} alt={winner.title} loading="lazy"/><h3>{winner.title} · {winner.artist}{winner.location&&` · ${winner.location}`}</h3><p>Our Christmas Eve winner, taking pride of place on Santa Radio.</p></>:<p>Show us your tree, admire the festive photos and vote for your favourite.</p>}<Link to="/christmas-tree-competition">{winner?'Explore all the trees':'Enter, browse and vote'} →</Link></section>;}

@@ -2,6 +2,7 @@ import { useLocation } from 'react-router-dom';
 import PageSeo from './PageSeo.jsx';
 import { pageMetadata, mugPhotoTermsPath } from './catalogue.js';
 const pages = {
+  '/christmas-tree-competition': ['Christmas Tree Competition | Tree-mendous Effort! | Santa Radio', 'Share your Christmas tree, browse the photo gallery and vote for your favourite. Win a Santa Radio Christmas Eve mention and a homepage feature.'],
   '/my-elf-name': ['My Elf Name | Funny Christmas Elf Name Maker | Santa Radio', 'Discover your funny elf name with Santa Radio’s free, family-friendly Christmas elf name maker. Three little clues, one very elfy alter ego.'],
   '/kammy-christmas-special': ["Have Yourself A 'Kammy' Little Christmas 2026 | Santa Radio", "Chris Kamara returns to Santa Radio on Christmas Eve 2026. Join Kammy for his Christmas special and learn more about apraxia of speech.", { image: '/images/kammy-christmas-special-2026-v2.jpg', imageAlt: "Chris Kamara in the studio: Have Yourself A 'Kammy' Little Christmas, Christmas Eve 2026, Santa Radio", imageWidth: 1536, imageHeight: 1024, imageType: 'image/jpeg' }],
   '/bespoke-santa-messages': ['Bespoke Santa Messages for Kids and Dads | Santa Radio', 'Choose a personalised Christmas video for your child or a funny message for Dad. Watch examples and read reviews from Santa Radio customers.', { image: '/images/message-maker-both-share.jpg', imageAlt: 'Santa Radio personalised Christmas videos for kids and dads, featuring both Message from Santa logos.', imageWidth: 1200, imageHeight: 630, imageType: 'image/jpeg' }],

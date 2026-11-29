@@ -9,6 +9,7 @@ import StatsOverview from '../components/StatsOverview.jsx';
 import useDashboardReport from '../hooks/useDashboardReport.js';
 import AppStoreReports from '../components/AppStoreReports.jsx';
 import ContenderManager from '../components/ContenderManager.jsx';
+import TreeManager from '../components/TreeManager.jsx';
 import WebsiteVisitors from '../components/WebsiteVisitors.jsx';
 import BigStitcher from '../components/BigStitcher.jsx';
 import DadRecordingSupport from '../components/DadRecordingSupport.jsx';
@@ -114,6 +115,7 @@ export default function SantaDashboard() {
         <DashboardPanel id="christmas-contenders">
           <section id="contender-votes" className="dashboard-themed dashboard-themed--music"><header className="dashboard-themed__header"><div className="dashboard-themed__gifts" aria-hidden="true">♫ 🏆 ♫</div><p>THE CHRISTMAS CHART RACE</p><h2>Christmas Contenders votes</h2></header><p><strong>{data.votes.reduce((n,r)=>n+r.votes,0).toLocaleString('en-GB')}</strong> confirmed votes</p><ContenderManager votes={data.votes} ownerToken={token.current} onPublish={()=>load()}/></section>
         </DashboardPanel>
+        <DashboardPanel id="tree-mendous-effort"><TreeManager ownerToken={token.current}/></DashboardPanel>
         <DashboardPanel id="artwork">
           <CatalogueArtworkManager ownerToken={token.current} />
         </DashboardPanel>

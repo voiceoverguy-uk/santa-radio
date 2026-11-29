@@ -1,6 +1,7 @@
 import ElfNamePromo from '../components/ElfNamePromo.jsx';
 import HomeKammy from '../components/HomeKammy.jsx';
 import HomeContenders from '../components/HomeContenders.jsx';
+import HomeTrees from '../components/HomeTrees.jsx';
 import { useEffect, useState } from 'react';
 import { Sparkles, Download, Headphones } from 'lucide-react';
 import PageSeo from '../seo/PageSeo.jsx';
@@ -83,6 +84,7 @@ export default function Home({ shareOffer }) {
       <NaughtyNiceWidget key={checkerEntry.id} initialName={checkerEntry.name} />
       <ChristmasPairs />
       <HomeContenders />
+      <HomeTrees />
       <NameChart />
       <Soundboard />
       <MugshotsPreview />

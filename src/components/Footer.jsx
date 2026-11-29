@@ -38,6 +38,7 @@ export default function Footer() {
         <Link to="/kammy-christmas-special">Kammy’s Christmas special</Link>
         <span>&middot;</span>
         <Link to="/christmas-contenders">Christmas Contenders</Link>
+        <Link to="/christmas-tree-competition">Tree-mendous Effort!</Link>
         <span>&middot;</span>
         <Link to={{ pathname, search: `?${friendsParams}` }} preventScrollReset>Santa Radio Friends</Link>
         <span>&middot;</span>
