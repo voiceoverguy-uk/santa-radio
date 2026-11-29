@@ -35,6 +35,8 @@ export default function Footer() {
         <span>&middot;</span>
         <Link to="/submit-a-song?mode=song">Submit your song</Link>
         <span>&middot;</span>
+        <Link to="/kammy-christmas-special">Kammy’s Christmas special</Link>
+        <span>&middot;</span>
         <Link to="/christmas-contenders">Christmas Contenders</Link>
         <span>&middot;</span>
         <Link to={{ pathname, search: `?${friendsParams}` }} preventScrollReset>Santa Radio Friends</Link>

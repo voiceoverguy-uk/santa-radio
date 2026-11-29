@@ -1,3 +1,4 @@
+import KammyChristmasSpecial from './pages/KammyChristmasSpecial.jsx';
 import SantaReview from './pages/SantaReview.jsx';
 import MySantaMessages from './pages/MySantaMessages.jsx';
 import SantaDashboard from './pages/SantaDashboard.jsx';
@@ -71,6 +72,7 @@ function WebsiteLayout() {
         {messageMakerOffers.map(offer => <Route key={offer.id} path={messageOfferPath(offer)} element={<Home shareOffer={offer} />} />)}
         <Route path="/leave-a-review" element={<SantaReview />} />
         <Route path="/preview/hero-name-checker" element={<HeroNamePreview />} />
+        <Route path="/kammy-christmas-special" element={<KammyChristmasSpecial />} />
         <Route path="/apps" element={<Apps />} />
         <Route path="/privacy-policy" element={<PrivacyPolicy />} />
         <Route path="/santa-tracker/privacy" element={<SantaTrackerPrivacy />} />
