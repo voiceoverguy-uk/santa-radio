@@ -11,6 +11,8 @@ export default function MyElfName() {
   const [month, setMonth] = useState('');
   const [digit, setDigit] = useState('');
   const [copied, setCopied] = useState('');
+  const [downloading, setDownloading] = useState(false);
+  const [pdfError, setPdfError] = useState('');
   const initial = name.trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').charAt(0).toUpperCase();
   const first = /^[A-Z]$/.test(initial) ? firstNames[initial.charCodeAt(0) - 65] : '';
   const middle = month === '' ? '' : middleNames[Number(month)];
@@ -21,6 +23,17 @@ export default function MyElfName() {
   async function copyName() {
     try { await navigator.clipboard.writeText(`My elf name is ${elfName}! Find yours at https://www.santaradio.co.uk/my-elf-name`); setCopied('Copied! Time to tell the other elves.'); }
     catch { setCopied('Please select your elf name above to copy it.'); }
+  }
+  async function downloadCertificate() {
+    if (!complete || downloading) return;
+    setDownloading(true);
+    setPdfError('');
+    try {
+      const { downloadElfCertificate } = await import('../lib/elfCertificate.js');
+      await downloadElfCertificate(elfName);
+    } catch {
+      setPdfError('The elves couldn’t make your PDF just now. Please try downloading again.');
+    } finally { setDownloading(false); }
   }
   return <main className="elf-page">
     <header className="elf-intro">
@@ -45,6 +58,16 @@ export default function MyElfName() {
           <div className="elf-actions"><button type="button" onClick={copyName} disabled={!complete}>Copy my elf name</button><button className="elf-reset" type="button" onClick={() => { setName(''); setMonth(''); setDigit(''); setCopied(''); }}>Start again</button></div>
           <p className="elf-copy-status" role="status">{copied}</p>
         </div>
+        <section className="elf-certificate-download" aria-labelledby="elf-certificate-title">
+          <span className="elf-certificate-icon" aria-hidden="true">✧</span>
+          <div><h3 id="elf-certificate-title">Make your elfhood official</h3>
+          <p>A beautiful, personalised North Pole certificate. Ready to print, keep or share.</p></div>
+          <button type="button" disabled={!complete || downloading} onClick={downloadCertificate} aria-busy={downloading}>
+            {downloading ? 'Making your certificate…' : 'Download my elf certificate (PDF)'}
+          </button>
+          <p className="elf-certificate-hint">{complete ? 'Free A4 landscape PDF · Signed by Santa & Head Elf' : 'Complete all three boxes above to unlock your certificate.'}</p>
+          <p className="elf-certificate-error" role="alert">{pdfError}</p>
+        </section>
         <p className="elf-privacy">Just for giggles. Your answers stay in this name maker and aren’t saved or sent.</p>
       </div>
     </section>

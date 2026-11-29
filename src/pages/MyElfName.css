@@ -32,3 +32,13 @@
 .elf-privacy { text-align: center; margin: 20px 0 0; font-size: .8rem; color: #57664e; }
 .elf-signoff { text-align: center; font-size: .85rem; color: #c6d5bf; margin: 25px 0 0; }
 @media(max-width:700px) { .elf-page { padding: 110px 12px 45px; } .elf-frame-inner { padding: 24px 14px 18px; } .elf-fields { grid-template-columns: 1fr; gap: 10px; } .elf-field { padding: 14px; } .elf-field p { min-height: 0; margin-bottom: 10px; } .elf-field small { min-height: 0; } .elf-result { padding: 24px 14px 12px; } .elf-eyebrow { font-size: .7rem; letter-spacing: .12em; } }
+
+.elf-certificate-download { margin: 26px 0 0; padding: 25px 20px 12px; text-align: center; border: 1px solid #ceb77c; border-radius: 14px; background: #f7edda; }
+.elf-certificate-icon { display: block; color: #936620; font-size: 32px; line-height: 1; margin-bottom: 12px; }
+.elf-certificate-download h3 { font-size: 1.45rem; font-weight: 700; margin: 0; color: #164832; }
+.elf-certificate-download p { margin: 10px auto 18px; max-width: 520px; font-size: .95rem; color: #4c604b; }
+.elf-certificate-download button { max-width: 100%; padding: 14px 24px; border: 1px solid #164832; border-radius: 28px; background: #164832; color: #fff5dc; font: inherit; font-weight: 700; cursor: pointer; }
+.elf-certificate-download button:hover:not(:disabled) { background: #236144; }
+.elf-certificate-download button:disabled { opacity: .5; cursor: default; }
+.elf-certificate-download .elf-certificate-hint { font-size: .8rem; margin: 12px auto 0; }
+.elf-certificate-download .elf-certificate-error { font-size: .9rem; color: #9c2432; margin: 8px 0 0; }
