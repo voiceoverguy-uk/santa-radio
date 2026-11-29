@@ -22,6 +22,11 @@ await page.addInitScript(()=>sessionStorage.setItem('santa-radio-black-friday-20
 await page.goto((process.env.PLAYWRIGHT_BASE_URL||'http://127.0.0.1:5178')+'/christmas-tree-competition');
 await page.getByRole('heading',{name:'Tree-mendous Effort!',exact:true}).waitFor();
 await page.getByText('The Test family · York, UK',{exact:true}).waitFor();
+assert.equal(await page.locator('.tree-example-label').count(),3);
+assert.equal(await page.getByRole('button',{name:'Vote for this tree'}).count(),1);
+assert.equal(await page.locator('#enter-tree').evaluate(e=>e.open),false);
+await page.getByRole('link',{name:'Enter your tree',exact:true}).click();
+assert.equal(await page.locator('#enter-tree').evaluate(e=>e.open),true);
 await page.getByLabel('First name or family name',{exact:false}).fill('The Example family');
 await page.getByLabel('Town/city and country',{exact:false}).fill('Leeds, UK');
 await page.getByLabel('Give your tree a title').fill('Twinkle');
