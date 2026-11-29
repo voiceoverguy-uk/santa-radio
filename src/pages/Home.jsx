@@ -72,9 +72,9 @@ export default function Home({ shareOffer }) {
           <p><Download aria-hidden="true" /><strong>500K+</strong><span>app downloads</span></p>
           <p><Headphones aria-hidden="true" /><strong>5M+</strong><span>listeners over 11 years</span></p>
         </div>
-      <HomeKammy />
       <HomepageSantaStudio />
       <SantaTrackerBanner />
+      <HomeKammy />
       {/* Personalised video promotion temporarily removed; SantaVideoSection and its styles are retained for restoration. */}
       <SantaDashPromo />
       <ChristmasStudyPromo />
