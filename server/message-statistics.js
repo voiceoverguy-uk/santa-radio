@@ -1,3 +1,4 @@
+import { aiStatus, aiAction } from './youtube-ai.js';
 import { advertReport, advertAction, advertImage } from './youtube-adverts.js';
 import { youtubeLive } from './youtube-live.js';
 import { recordElfShareClick, elfShareClickReport } from './elf-share-statistics.js';
@@ -87,6 +88,10 @@ export function createStatisticsHandler({ allowed=validOwnerToken, youtube=youtu
       }
       if(req.method==='GET' && req.query?.view==='youtube-ticker') return res.json(await youtube.ticker());
       if(!allowed(req)) return res.status(401).json({error:'Enter your private Studio owner token to view this dashboard.'});
+      if(req.query?.view==='youtube-ai') {
+        try{return res.json(req.method==='PATCH'?await aiAction(req.body):await aiStatus());}
+        catch{return res.status(503).json({error:'AI review is unavailable or its daily limit has been reached. Manual approval is still available.'});}
+      }
       if(req.query?.view==='youtube') {
         try {
           if(req.method==='PATCH') {

@@ -1,3 +1,4 @@
+import YouTubeAIReview from './YouTubeAIReview.jsx';
 import YouTubeAdverts from './YouTubeAdverts.jsx';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import './YouTubeDashboard.css';
@@ -9,6 +10,7 @@ function Message({message, busy, onReview}) {
   useEffect(()=>setText(message.displayText ?? formatYouTubeWish(message.message)),[message.id,message.revision]);
   return <article className="youtube-message">
     <header><strong>{message.author}</strong><time dateTime={message.publishedAt}>{time(message.publishedAt)}</time></header>
+    {message.aiSuggestion&&<p className="youtube-note"><strong>{message.aiSuggestion.autoApproved?'AI approved & tidied':`AI: ${message.aiSuggestion.verdict==='dismiss'?'Flagged for review':'Needs your review'}`}</strong> · {message.aiSuggestion.reason} {message.status==='pending'&&message.aiSuggestion.text&&<button disabled={busy} onClick={()=>setText(message.aiSuggestion.text)}>Use tidied text</button>}</p>}
     <p className="youtube-message__original">{message.message}</p>
     {message.status!=='removed' && <div className="youtube-message__review">
 
@@ -53,7 +55,7 @@ export default function YouTubeDashboard({ownerToken}) {
   const pages=status==='duplicates'?1:Math.max(1,Math.ceil(((status==='pending'?data?.groupCounts?.pending:data?.counts?.[status])||0)/25));
   return <section className="youtube-dashboard" id="youtube-live"><header><p>YOUTUBE · SANTA RADIO</p><h2>Live chat & channel stats</h2>
     <a href="/santa-radio-youtube-live" target="_blank" rel="noreferrer">Open live page and ticker</a> · <a href="/santa-radio-youtube-overlay" target="_blank" rel="noreferrer">Open broadcast overlay</a></header>
-    <YouTubeAdverts ownerToken={ownerToken}/><p>Approve messages here to publish them on the website. Dismiss and remove only affect this site.</p>
+    <YouTubeAdverts ownerToken={ownerToken}/><YouTubeAIReview ownerToken={ownerToken} onReviewed={request}/><p>Approve messages here to publish them on the website. Dismiss and remove only affect this site.</p>
     {error&&<p role="alert">{error} {data?'Showing the last loaded queue.':''}</p>}
     {data&&!data.configured&&<p role="status">YouTube is not connected yet. Add the server’s YOUTUBE_API_KEY to enable collection.</p>}
     {data?.notice&&<p role="status">{data.notice}</p>}

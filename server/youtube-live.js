@@ -121,13 +121,13 @@ export function createYouTubeService({env=process.env, pool=databasePool, fetche
       db.query(status==='pending'?`WITH ranked AS (
         SELECT *,row_number() OVER(PARTITION BY COALESCE(author_id,id) ORDER BY published_at DESC,id) AS rank
         FROM santa_youtube_messages WHERE video_id=$1 AND status=$2 AND captured_at>now()-interval '7 days' AND (status<>'approved' OR reviewed_at>now()-interval '24 hours')
-      ) SELECT r.id,r.author,r.message,r.published_at AS "publishedAt",r.status,r.display_text AS "displayText",r.revision,
+      ) SELECT r.id,r.author,r.message,r.published_at AS "publishedAt",r.status,r.display_text AS "displayText",r.revision,r.ai_suggestion AS "aiSuggestion",
         (SELECT count(*)::integer FROM santa_youtube_messages a WHERE a.video_id=$1 AND a.author_id=r.author_id AND a.status='approved' AND a.reviewed_at>now()-interval '24 hours' AND a.captured_at>now()-interval '7 days') AS "approvedCount",
-        (SELECT jsonb_agg(x) FROM (SELECT id,author,message,published_at AS "publishedAt",status,display_text AS "displayText",revision FROM ranked a WHERE COALESCE(a.author_id,a.id)=COALESCE(r.author_id,r.id) ORDER BY published_at DESC,id LIMIT 50) x) AS alternatives
-        FROM ranked r WHERE rank=1 ORDER BY published_at DESC,id LIMIT 25 OFFSET $3`:`SELECT id,author,message,published_at AS "publishedAt",status,display_text AS "displayText",revision
+        (SELECT jsonb_agg(x) FROM (SELECT id,author,message,published_at AS "publishedAt",status,display_text AS "displayText",ai_suggestion AS "aiSuggestion",revision FROM ranked a WHERE COALESCE(a.author_id,a.id)=COALESCE(r.author_id,r.id) ORDER BY published_at DESC,id LIMIT 50) x) AS alternatives
+        FROM ranked r WHERE rank=1 ORDER BY published_at DESC,id LIMIT 25 OFFSET $3`:`SELECT id,author,message,published_at AS "publishedAt",status,display_text AS "displayText",ai_suggestion AS "aiSuggestion",revision
         FROM santa_youtube_messages WHERE video_id=$1 AND status=$2 AND captured_at>now()-interval '7 days' AND (status<>'approved' OR reviewed_at>now()-interval '24 hours')
         ORDER BY published_at DESC,id LIMIT 25 OFFSET $3`,[id,status,(page-1)*25]),
-      db.query(`SELECT id,author,author_id AS "authorId",message,published_at AS "publishedAt",status,display_text AS "displayText",revision
+      db.query(`SELECT id,author,author_id AS "authorId",message,published_at AS "publishedAt",status,display_text AS "displayText",ai_suggestion AS "aiSuggestion",revision
         FROM santa_youtube_messages WHERE video_id=$1 AND status='approved' AND reviewed_at>now()-interval '24 hours' AND display_text IS NOT NULL AND captured_at>now()-interval '7 days'
         ORDER BY reviewed_at DESC,id LIMIT 50`,[id])]);
     const users=new Map();
