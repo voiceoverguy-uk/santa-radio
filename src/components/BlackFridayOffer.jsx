@@ -2,13 +2,13 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { STUDIO_CHECKOUT_PATH } from '../lib/studioRoute.js';
+import Countdown from './Countdown.jsx';
+import { BLACK_FRIDAY_START, BLACK_FRIDAY_END as END } from '../lib/blackFridayWindow.js';
 import './BlackFridayOffer.css';
 
 const SEEN_KEY = 'santa-radio-black-friday-2026-seen';
 const CODE = 'HALFPRICE';
-// UK time is GMT for both November date boundaries.
-export const BLACK_FRIDAY_START = Date.parse('2026-11-26T09:00:00Z');
-const END = Date.parse('2026-12-01T00:00:00Z');
+export { BLACK_FRIDAY_START } from '../lib/blackFridayWindow.js';
 
 export function useBlackFridayOfferWindow() {
   const [active, setActive] = useState(false);
@@ -99,6 +99,7 @@ export default function BlackFridayOffer({ eligible }) {
           <span className="black-friday-offer__sale"><span>50%</span>{' '}<span className="black-friday-offer__off">OFF</span></span>
         </h2>
         <p className="black-friday-offer__description" id="black-friday-description">Magical Personalised messages from Santa</p>
+        <Countdown finalHoursOnly />
         <fieldset className="black-friday-offer__voucher">
           <legend>Use this code at checkout</legend>
           <div className="black-friday-offer__ticket">

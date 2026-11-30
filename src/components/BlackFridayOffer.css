@@ -226,3 +226,17 @@
   text-align: center;
   text-decoration: none;
 }
+
+.black-friday-final-clock { width: min(100%, 21rem); text-align: center; }
+.black-friday-offer .black-friday-final-clock { margin: 0 auto 1rem; }
+.black-friday-final-clock__title {
+  display: block; margin-bottom: .4rem; color: #ffe2a0;
+  font: 700 .88rem/1.25 Georgia, serif; letter-spacing: .1em; text-transform: uppercase;
+}
+.black-friday-final-clock__units { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; }
+.black-friday-final-clock__units > div {
+  display: grid; gap: .2rem; padding: .42rem .15rem; border: 1px solid #bc9152;
+  border-radius: .45rem; background: linear-gradient(155deg, #9c192b, #650e1b); color: #fff0b9;
+}
+.black-friday-final-clock__units b { font: bold 1.5rem/1.05 Georgia, serif; font-variant-numeric: tabular-nums; }
+.black-friday-final-clock__units small { color: #fff4dc; font: 600 .64rem/1.2 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .06em; }

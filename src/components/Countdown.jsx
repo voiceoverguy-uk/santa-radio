@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { BLACK_FRIDAY_START } from './BlackFridayOffer.jsx';
+import { BLACK_FRIDAY_START, BLACK_FRIDAY_END, isBlackFridayFinalHours } from '../lib/blackFridayWindow.js';
 
 const BLACK_FRIDAY_COUNTDOWN_START = Date.parse('2026-11-25T00:00:00Z');
 
@@ -12,7 +12,7 @@ function timeUnits(diff) {
   };
 }
 
-export default function Countdown({ showBlackFriday = false }) {
+export default function Countdown({ showBlackFriday = false, finalHoursOnly = false }) {
   const [now, setNow] = useState(() => new Date());
   const [mounted, setMounted] = useState(false);
   useEffect(() => {
@@ -26,6 +26,19 @@ export default function Countdown({ showBlackFriday = false }) {
       document.removeEventListener('visibilitychange', tick);
     };
   }, []);
+
+  if (mounted && (showBlackFriday || finalHoursOnly) && isBlackFridayFinalHours(now)) {
+    const { hours, minutes, seconds } = timeUnits(Math.ceil((BLACK_FRIDAY_END - now) / 1000) * 1000);
+    return <div className="black-friday-final-clock">
+      <strong className="black-friday-final-clock__title">Black Friday ends in</strong>
+      <div className="black-friday-final-clock__units" role="timer" aria-label="Time remaining in the Black Friday offer">
+        {Object.entries({ hours, minutes, seconds }).map(([label, value]) => (
+          <div key={label}><b>{String(value).padStart(2, '0')}</b><small>{label}</small></div>
+        ))}
+      </div>
+    </div>;
+  }
+  if (finalHoursOnly) return null;
 
   const blackFriday = mounted && showBlackFriday && now >= BLACK_FRIDAY_COUNTDOWN_START && now < BLACK_FRIDAY_START;
   if (!blackFriday && now.getMonth() === 11 && now.getDate() === 25) {
