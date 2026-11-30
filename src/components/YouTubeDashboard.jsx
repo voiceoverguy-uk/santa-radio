@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import './YouTubeDashboard.css';
+import { formatYouTubeWish } from '../utils/youtube-wish.js';
 const number = value => value == null ? 'Unavailable' : Number(value).toLocaleString('en-GB');
 const time = value => value ? new Date(value).toLocaleString('en-GB', {timeZone:'Europe/London'}) : 'Not yet';
 function Message({message, busy, onReview}) {
-  const [text,setText]=useState(message.displayText || message.message);
-  useEffect(()=>setText(message.displayText || message.message),[message.id,message.revision]);
+  const [text,setText]=useState(message.displayText ?? formatYouTubeWish(message.message));
+  useEffect(()=>setText(message.displayText ?? formatYouTubeWish(message.message)),[message.id,message.revision]);
   return <article className="youtube-message">
     <header><strong>{message.author}</strong><time dateTime={message.publishedAt}>{time(message.publishedAt)}</time></header>
     <p className="youtube-message__original">{message.message}</p>
