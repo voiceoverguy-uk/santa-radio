@@ -50,3 +50,10 @@ CREATE TABLE IF NOT EXISTS santa_elf_downloads (
   day date NOT NULL
 );
 CREATE INDEX IF NOT EXISTS santa_elf_downloads_day ON santa_elf_downloads(day);
+
+-- Anonymous Share-button activations; separate from downloads and completed shares.
+CREATE TABLE IF NOT EXISTS santa_elf_share_clicks (
+  id uuid PRIMARY KEY,
+  day date NOT NULL
+);
+CREATE INDEX IF NOT EXISTS santa_elf_share_clicks_day ON santa_elf_share_clicks(day);

@@ -1,3 +1,4 @@
+import { trackElfShareClick } from '../lib/elfShareStatistics.js';
 import { useState } from 'react';
 import './MyElfName.css';
 
@@ -27,6 +28,7 @@ export default function MyElfName() {
   }
   async function shareName() {
     if (sharing) return;
+    trackElfShareClick();
     setSharing(true);
     setCopied('');
     const url = 'https://www.santaradio.co.uk/my-elf-name';
