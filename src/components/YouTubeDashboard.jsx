@@ -10,13 +10,26 @@ function Message({message, busy, onReview}) {
     <header><strong>{message.author}</strong><time dateTime={message.publishedAt}>{time(message.publishedAt)}</time></header>
     <p className="youtube-message__original">{message.message}</p>
     {message.status!=='removed' && <div className="youtube-message__review">
-      
+
       <textarea aria-label="Edit wish before approval" id={`yt-${message.id}`} maxLength={500} rows={1} value={text} onChange={e=>setText(e.target.value)} disabled={busy}/>
       <div className="youtube-actions"><button disabled={busy||!text.trim()} onClick={()=>onReview(message,'approved',text)}>{message.status==='approved'?'Save approved text':'Approve for ticker'}</button>
         {message.status!=='dismissed'&&<button disabled={busy} onClick={()=>onReview(message,'dismissed')}>{message.status==='approved'?'Remove from ticker':'Dismiss'}</button>}
         {message.status!=='pending'&&<button disabled={busy} onClick={()=>onReview(message,'pending')}>Return to pending</button>}</div>
     </div>}
   </article>;
+}
+function UserMessages({message,busy,onReview}) {
+  const options=message.alternatives || [message];
+  const [chosen,setChosen]=useState(message.id),[dismissOthers,setDismissOthers]=useState(true);
+  const selected=options.find(item=>item.id===chosen)||options[0];
+  return <div className="youtube-user-group">
+    {(options.length>1||message.approvedCount>0)&&<div className="youtube-group-controls">
+      {message.approvedCount>0&&<strong>{message.approvedCount} already approved from this user</strong>}
+      {options.length>1&&<><label>Choose a message ({options.length}{options.length===50?'+':''}) <select value={selected.id} onChange={e=>setChosen(e.target.value)} disabled={busy}>{options.map((item,index)=><option key={item.id} value={item.id}>{index+1}. {item.message.slice(0,120)}</option>)}</select></label>
+      <label><input type="checkbox" checked={dismissOthers} onChange={e=>setDismissOthers(e.target.checked)}/> Dismiss the other {options.length-1} shown messages when approving or dismissing</label></>}
+    </div>}
+    <Message key={selected.id} message={selected} busy={busy} onReview={(m,status,text)=>onReview(m,status,text,dismissOthers?options.map(item=>item.id):[])}/>
+  </div>;
 }
 export default function YouTubeDashboard({ownerToken}) {
   const [data,setData]=useState(null),[status,setStatus]=useState('pending'),[page,setPage]=useState(1);
@@ -36,9 +49,9 @@ export default function YouTubeDashboard({ownerToken}) {
   },[ownerToken,status,page]);
   useEffect(()=>{request(collect?{action:'sync'}:undefined);const timer=setInterval(()=>request(collect?{action:'sync'}:undefined),15000);
     return()=>{clearInterval(timer);version.current++;};},[request,collect]);
-  const pages=Math.max(1,Math.ceil((data?.counts?.[status]||0)/25));
+  const pages=Math.max(1,Math.ceil(((status==='pending'?data?.groupCounts?.pending:data?.counts?.[status])||0)/25));
   return <section className="youtube-dashboard" id="youtube-live"><header><p>YOUTUBE · SANTA RADIO</p><h2>Live chat & channel stats</h2>
-    <a href="/santa-radio-youtube-live" target="_blank" rel="noreferrer">Open live page and ticker</a></header>
+    <a href="/santa-radio-youtube-live" target="_blank" rel="noreferrer">Open live page and ticker</a> · <a href="/santa-radio-youtube-overlay" target="_blank" rel="noreferrer">Open broadcast overlay</a></header>
     <p>Approve messages here to publish them on the website. Dismiss and remove only affect this site.</p>
     {error&&<p role="alert">{error} {data?'Showing the last loaded queue.':''}</p>}
     {data&&!data.configured&&<p role="status">YouTube is not connected yet. Add the server’s YOUTUBE_API_KEY to enable collection.</p>}
@@ -50,8 +63,8 @@ export default function YouTubeDashboard({ownerToken}) {
       <button disabled={busy} onClick={()=>request({action:'sync'})}>{busy?'Refreshing…':'Refresh YouTube'}</button></div>
     <p className="youtube-note">Chat checks at most once a minute; stats every five minutes. Last successful chat check: {time(data?.syncedAt)}. Recent history may be incomplete. Messages expire after seven days.</p>
     <div className="youtube-actions" aria-label="Filter messages">{['pending','approved','dismissed','removed'].map(tab=><button key={tab} disabled={busy} aria-pressed={status===tab} onClick={()=>{setStatus(tab);setPage(1);}}>{tab[0].toUpperCase()+tab.slice(1)} ({data?.counts?.[tab]||0})</button>)}</div>
-    <p>Only the approved text is published. Check names and wording before approving.</p>
-    {data?.messages.map(message=><Message key={message.id} message={message} busy={busy} onReview={(m,s,text)=>request({action:'review',id:m.id,revision:m.revision,status:s,text})}/>)}
+    <p>Pending messages are grouped by YouTube user. Only the selected, approved text is published. Check names and wording before approving.</p>
+    {data?.messages.map(message=><UserMessages key={message.id} message={message} busy={busy} onReview={(m,s,text,dismissIds)=>request({action:'review',id:m.id,revision:m.revision,status:s,text,dismissIds})}/>)}
     {data&&!data.messages.length&&<p>No {status} messages{page>1?' on this page':''}.</p>}
     {!data&&!error&&<p role="status">Loading YouTube dashboard…</p>}
     <div className="youtube-actions"><button disabled={busy||page<=1} onClick={()=>setPage(n=>n-1)}>Previous</button><span>Page {page} of {pages}</span><button disabled={busy||page>=pages} onClick={()=>setPage(n=>n+1)}>Next</button></div>

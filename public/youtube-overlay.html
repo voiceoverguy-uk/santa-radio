@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Santa Radio — Broadcast Gift List</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#163426;color:#36220f}body{font-family:Georgia,'Times New Roman',serif}.lower-third{width:100%;height:180px;border-top:5px solid #e7c56a;border-bottom:8px solid #8d1a20;background:linear-gradient(90deg,#d7ad55 0%,#f8e4ad 12%,#fff0c5 50%,#f3dc9e 88%,#c99a40 100%);box-shadow:inset 0 0 0 2px #9e6a24,inset 0 -5px 0 #ebc96b;padding:18px 0 20px}.title{margin:0 0 14px;text-align:center;font-size:36px;line-height:1.2;font-weight:700;text-shadow:0 1px #fff5d2}.title:before,.title:after{content:'✦';color:#992127;padding:0 25px;font-size:26px}.window{width:100%;overflow:hidden}.track{display:flex;width:max-content;will-change:transform}.group{display:flex;align-items:center;flex-shrink:0;min-width:100vw}.wish{white-space:nowrap;font-size:38px;font-weight:600;line-height:1.4}.star{padding:0 45px;color:#9c2820}.empty{text-align:center;font-size:32px;margin:0} @media(max-width:800px){.lower-third{height:145px;padding-top:16px}.title{font-size:28px}.wish{font-size:30px}.title:before,.title:after{padding:0 12px;font-size:20px}}
+</style></head><body><main class="lower-third"><h1 class="title">Confirmed Nice Gift List</h1><div class="window" aria-label="Approved Christmas wishes"><div class="track" id="track"><div class="group" id="group"></div><div class="group" id="copy" aria-hidden="true"></div></div><p class="empty" id="empty">Christmas wishes from our viewers</p></div></main>
+<script>
+const track=document.getElementById('track'),group=document.getElementById('group'),copy=document.getElementById('copy'),empty=document.getElementById('empty');
+let messages=[],signature='',offset=0,previous;
+function render(next){
+ const key=JSON.stringify(next);if(key===signature)return;signature=key;messages=next;
+ for(const target of [group,copy]){target.replaceChildren();for(const message of messages){const span=document.createElement('span');span.className='wish';span.append(document.createTextNode(message.text));const star=document.createElement('span');star.className='star';star.textContent='✦';star.setAttribute('aria-hidden','true');span.append(star);target.append(span);}}
+ empty.hidden=messages.length>0;track.hidden=!messages.length;
+}
+async function refresh(){
+ try{const response=await fetch('/api/message-statistics?view=youtube-ticker',{cache:'no-store',signal:AbortSignal.timeout(12000)});if(!response.ok)throw Error();const data=await response.json();if(!Array.isArray(data.messages))throw Error();const incoming=new Map(data.messages.map(m=>[m.id,m]));const retained=messages.filter(m=>incoming.has(m.id)).map(m=>incoming.get(m.id));const ids=new Set(retained.map(m=>m.id));render([...retained,...data.messages.filter(m=>!ids.has(m.id)).reverse()]);}
+ catch{render([]);}finally{setTimeout(refresh,15000);}
+}
+function animate(now){const width=group.getBoundingClientRect().width;if(previous!==undefined&&messages.length&&width){offset=(offset+Math.min(now-previous,100)*.075)%width;track.style.transform=`translateX(-${offset}px)`;}previous=now;requestAnimationFrame(animate);}
+refresh();requestAnimationFrame(animate);
+</script></body></html>

@@ -34,6 +34,13 @@ test('durable collection deduplicates, approvals stay private until approved, st
  await ingestYouTubeMessages(client,'mMrHniQJNCM',[{snippet:{type:'messageDeletedEvent',messageDeletedDetails:{deletedMessageId:'one'}}}]);
  assert.equal((await service.ticker()).messages.length,0);
  await assert.rejects(service.review({id:'one',revision:2,status:'approved',text:'Again'}),{status:409});
+ await ingestYouTubeMessages(client,'mMrHniQJNCM',['two','three','other'].map(id=>({...item,id,snippet:{...item.snippet,authorChannelId:id==='other'?'another-author':'author'}})));
+ const grouped=await service.report();assert.equal(grouped.messages.length,2);assert.equal(grouped.counts.pending,3);assert.equal(grouped.groupCounts.pending,2);
+ assert.equal(grouped.messages.find(m=>m.alternatives.some(a=>a.id==='two')).alternatives.length,2);
+ await service.review({id:'two',revision:0,status:'approved',text:'Selected wish',dismissIds:['three','other']});
+ assert.deepEqual((await service.ticker()).messages,[{id:'two',text:'Selected wish'}]);
+ assert.equal((await service.report()).messages[0].id,'other','another author cannot be dismissed with the group');
+ assert.equal((await service.report({status:'dismissed'})).messages[0].id,'three');
  await query("UPDATE santa_youtube_state SET next_poll_at=now()-interval '1 second'");
  const failing=createYouTubeService({pool:()=>pool,env:{YOUTUBE_API_KEY:'secret'},fetcher:async()=>({ok:false,json:async()=>({error:{errors:[{reason:'quotaExceeded'}]}})})});
  await failing.sync();assert.match((await failing.report()).notice,/quota/);
