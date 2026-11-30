@@ -19,7 +19,8 @@ const pages = {
   '/santa-stories': ['Santa Text Secret Code Words | Santa Radio', 'Discover Santa Text secret code words from Santa Radio. Find out what to listen for in Santa’s messages and keep up with the latest on-air details.', featureCard('santa-text', 'Santa Radio — Santa Text secret code words.')],
 };
 export default function StaticPageSeo() {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
+  if (pathname === '/christmas-contenders' && new URLSearchParams(search).has('song')) return null;
   const row = pages[pathname];
   return row ? <PageSeo metadata={pageMetadata({ path: pathname, title: row[0], description: row[1], ...row[2] })} /> : null;
 }

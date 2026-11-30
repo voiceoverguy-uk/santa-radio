@@ -272,6 +272,10 @@
       "dest": "/api/public-page?__sr_route=/dad-message-maker"
     },
     {
+      "src": "/christmas-contenders/?",
+      "dest": "/api/public-page?__sr_route=/christmas-contenders"
+    },
+    {
       "handle": "filesystem"
     },
     {

@@ -1,0 +1,9 @@
+.contender-reminder { border-top: 1px solid #ead39a40; margin: 16px 0; padding-top: 16px; }
+.contender-reminder p { font-size: .875rem; line-height: 1.5; }
+.contender-reminder__dialog { box-sizing: border-box; width: min(720px, calc(100vw - 24px)); max-height: 90dvh; padding: 22px; border: 1px solid #ead39a; border-radius: 14px; background: #10382a; color: #fff6db; }
+.contender-reminder__dialog::backdrop { background: #000a; }
+.contender-reminder__dialog h3 { margin: 0 0 12px; }
+.contender-reminder__dialog p { overflow-wrap: anywhere; }
+.contender-reminder__dialog iframe { display: block; width: 100%; height: min(520px, 55dvh); border: 0; background: white; }
+.contender-reminder__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+.contender-reminder__actions button { min-height: 44px; }

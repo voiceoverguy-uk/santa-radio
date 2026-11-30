@@ -1,3 +1,5 @@
+import { previewContenderReminder, sendContenderReminder, reminderAvailability } from './contender-reminders.js';
+import { contenderShareUrl } from '../src/lib/contenderShare.js';
 import { handleUploadPresigned } from '@vercel/blob/client';
 import { head, issueSignedToken, presignUrl } from '@vercel/blob';
 import { databasePool } from './contenders-database.js';
@@ -19,10 +21,18 @@ async function uploadedMedia(key,ext) {
   return new URL(blob.url).hostname.endsWith('.private.blob.vercel-storage.com') ? mediaRoute(key,ext) : blob.url;
 }
 export async function manageContenders(body, pool=databasePool()) {
-  if (!body) return {entries:(await pool.query(`SELECT id,artist,title,audio,artwork,contact_name AS name,contact_email AS email,
-    invitation_state AS state, invitation_sent_at AS "sentAt" FROM christmas_contenders_entries WHERE ${live} ORDER BY artist,title`,[COMPETITION])).rows};
+  if (!body) {
+    const settings=(await pool.query('SELECT settings FROM christmas_contenders_settings WHERE competition=$1',[COMPETITION])).rows[0]?.settings;
+    const rows=(await pool.query(`SELECT id,artist,title,audio,artwork,contact_name AS name,contact_email AS email,
+      invitation_state AS state, invitation_sent_at AS "sentAt",reminder_state,reminder_sent_at,reminder_count
+      FROM christmas_contenders_entries WHERE ${live} ORDER BY artist,title`,[COMPETITION])).rows;
+    return {entries:rows.map(({reminder_state,reminder_sent_at,reminder_count,...entry})=>({...entry,reminder:{state:reminder_state,sentAt:reminder_sent_at,count:reminder_count,
+      ...reminderAvailability({invitation_state:entry.state,contact_email:entry.email,reminder_state,reminder_sent_at},settings || {})}}))};
+  }
   const {action,id,ext} = body;
   if (!/^[a-z0-9][a-z0-9-]{0,79}$/.test(id || '')) fail('Select a valid song.');
+  if(action==='preview-reminder') return previewContenderReminder(body,pool);
+  if(action==='remind') return sendContenderReminder(body,pool);
   if(action==='publish' && (!/^song-[a-f0-9-]{36}$/.test(id) || !Object.hasOwn(types,ext))) fail('Choose a supported file.');
   if (action==='contact' || action==='publish') {
     const name=readText(body.name,120), raw=readText(body.email,254);
@@ -31,8 +41,12 @@ export async function manageContenders(body, pool=databasePool()) {
     if(action==='contact') {
       const result=await pool.query(`UPDATE christmas_contenders_entries SET contact_name=$3,contact_email=$4,
       invitation_state=CASE WHEN contact_email<>$4 THEN 'ready' ELSE invitation_state END,
-      invitation_sent_at=CASE WHEN contact_email<>$4 THEN NULL ELSE invitation_sent_at END
-      WHERE ${live} AND id=$2 AND (invitation_state<>'sending' OR contact_email=$4)`,[COMPETITION,id,name,email]);
+      invitation_sent_at=CASE WHEN contact_email<>$4 THEN NULL ELSE invitation_sent_at END,
+      reminder_state=CASE WHEN contact_email<>$4 THEN 'ready' ELSE reminder_state END,
+      reminder_sent_at=CASE WHEN contact_email<>$4 THEN NULL ELSE reminder_sent_at END,
+      reminder_count=CASE WHEN contact_email<>$4 THEN 0 ELSE reminder_count END,
+      reminder_attempt_id=CASE WHEN contact_email<>$4 THEN NULL ELSE reminder_attempt_id END
+      WHERE ${live} AND id=$2 AND (invitation_state<>'sending' OR contact_email=$4) AND (reminder_state NOT IN ('sending','unknown') OR contact_email=$4)`,[COMPETITION,id,name,email]);
       if(!result.rowCount) fail('Refresh the entry and check its email status.',409);
     } else {
       const artist=readText(body.artist,120,true), title=readText(body.title,160,true);
@@ -75,7 +89,7 @@ export async function manageContenders(body, pool=databasePool()) {
   if(!row) fail('Refresh the entry and check its saved contact and invitation status.',409);
   const update=state=>pool.query(`UPDATE christmas_contenders_entries SET invitation_state=$3, invitation_sent_at=CASE WHEN $3='sent' THEN now() END
     WHERE ${live} AND id=$2 AND invitation_state='sending'`,[COMPETITION,id,state]);
-  const url='https://www.santaradio.co.uk/christmas-contenders#'+encodeURIComponent(id);
+  const url=contenderShareUrl({id});
   const picture='https://www.santaradio.co.uk/contenders/voting-picture.html?song='+encodeURIComponent(id);
   const escape = value => value.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const image = 'https://www.santaradio.co.uk/api/christmas-contenders?media=' + body.poster + '.png';

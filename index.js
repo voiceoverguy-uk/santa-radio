@@ -135,6 +135,16 @@ const server = createServer(async (req, res) => {
     if (!['GET', 'HEAD'].includes(req.method)) {
       res.writeHead(405, { Allow: 'GET, HEAD' }).end(); return;
     }
+    const shareQuery=new URL(req.url,'https://www.santaradio.co.uk').searchParams;
+    if(pathname==='/christmas-contenders' && shareQuery.has('song')) {
+      try {
+        const { contenderShareEntry, contenderShareHtml } = await import('./server/contender-sharing.js');
+        const entry=shareQuery.getAll('song').length===1 ? await contenderShareEntry(shareQuery.get('song')) : null;
+        if(!entry){res.writeHead(404,{'Content-Type':'text/plain','X-Robots-Tag':'noindex'}).end('Contender not found.');return;}
+        const html=contenderShareHtml(await readFile(resolve(root,'server/pages/christmas-contenders/index.html'),'utf8'),entry);
+        res.writeHead(200,{'Content-Type':types['.html'],'Cache-Control':'public, max-age=0, must-revalidate'}).end(req.method==='HEAD'?undefined:html);return;
+      }catch{res.writeHead(503,{'Cache-Control':'no-store'}).end('This contender is temporarily unavailable. Please try again shortly.');return;}
+    }
     const route = resolvePublicRequest(req.url);
     const studio = isStudioPath(pathname);
     if (studio) {

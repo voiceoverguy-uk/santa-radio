@@ -1,3 +1,4 @@
+import ContenderReminderControls from './ContenderReminderControls.jsx';
 import { COMPETITION } from '../lib/contenders.js';
 import { formatUkDate } from '../lib/ukDates.js';
 import { Fragment, useState } from 'react';
@@ -42,7 +43,7 @@ function ReplacementForm({entry, kind, busy, replace}) {
   </form>;
 }
 
-function Contact({entry,run,busy,replace}) {
+function Contact({entry,run,busy,replace,request}) {
   const [name,setName]=useState(entry.name), [email,setEmail]=useState(entry.email);
   const [artist,setArtist]=useState(entry.artist), [title,setTitle]=useState(entry.title);
   const songChanged=artist.trim()!==entry.artist || title.trim()!==entry.title;
@@ -60,11 +61,12 @@ function Contact({entry,run,busy,replace}) {
       <label>Contact name<input value={name} maxLength={120} onChange={e=>setName(e.target.value)}/></label>
       <label>Contact email<input type="email" value={email} maxLength={254} onChange={e=>setEmail(e.target.value)}/></label>
       <button disabled={busy || !dirty}>Save contact</button>
-      <button type="button" disabled={busy || dirty || songChanged || !entry.email || entry.state!=='ready'}
-        onClick={()=>run({action:'invite',id:entry.id,email:entry.email},'Brevo accepted the invitation.')}>Send invitation</button>
-      {entry.state==='sent' && <span> Sent {formatUkDate(entry.sentAt)}</span>}
+      {entry.state!=='sent' && <button type="button" disabled={busy || dirty || songChanged || !entry.email || entry.state!=='ready'}
+        onClick={()=>run({action:'invite',id:entry.id,email:entry.email},'Brevo accepted the welcome email.')}>Send welcome email</button>}
+      {entry.state==='sent' && <span> Welcome email sent {formatUkDate(entry.sentAt)}</span>}
       {entry.state==='sending' && <span> Delivery pending confirmation. Check Brevo’s transactional log.</span>}
     </form>
+    {entry.state==='sent' && <ContenderReminderControls entry={entry} busy={busy} dirty={dirty || songChanged} request={request} run={run}/>}
     <ReplacementForm entry={entry} kind="audio" busy={busy} replace={replace}/>
     <ReplacementForm entry={entry} kind="artwork" busy={busy} replace={replace}/>
     <ReviewLink id={entry.id}/>
@@ -95,8 +97,8 @@ export default function ContenderManager({votes,ownerToken,onPublish}) {
         await uploadFile(key, 'png', picture, () => {});
         body = { ...body, poster: key };
       }
-      if(body) await request(body); await refresh();setNotice(message);if(body)onPublish(); }
-    catch(error){setNotice(error.message);if(body) await refresh().catch(()=>{});}
+      if(body) await request(body); await refresh();setNotice(message);if(body)onPublish(); return true; }
+    catch(error){setNotice(error.message);if(body) await refresh().catch(()=>{});return false;}
     finally{setBusy(false);}
   }
   async function uploadFile(id,ext,file,progress) {
@@ -148,7 +150,7 @@ export default function ContenderManager({votes,ownerToken,onPublish}) {
     setNotice('');
     if (openPanel === panel) { setOpenPanel(null); return; }
     setOpenPanel(panel);
-    if (panel !== 'add' && !entries) run(null, '');
+    if (panel !== 'add') run(null, '');
   }
   return <div className="contender-manager">
     <div className="santa-dashboard__table"><table aria-label="Christmas Contenders standings">
@@ -174,7 +176,7 @@ export default function ContenderManager({votes,ownerToken,onPublish}) {
               {!notice && <p>Artist details are unavailable.</p>}
               <button type="button" onClick={() => run(null, '')}>Try again</button>
             </>}
-            {entry && <Contact key={JSON.stringify([entry.name, entry.email, entry.artist, entry.title])} entry={entry} run={run} busy={busy} replace={replace}/>}
+            {entry && <Contact key={JSON.stringify([entry.name, entry.email, entry.artist, entry.title])} entry={entry} run={run} busy={busy} replace={replace} request={request}/>}
           </td></tr>}
         </Fragment>;
       })}
@@ -191,6 +193,6 @@ export default function ContenderManager({votes,ownerToken,onPublish}) {
         {key==='audio'?'Drop or choose MP3 (40 MB max)':'Drop or choose artwork (JPG, PNG or WebP, 10 MB max)'}
         <input type="file" accept={key==='audio'?'.mp3':'.jpeg,.jpg,.png,.webp'} onChange={e=>{setFiles({...files,[key]:e.target.files[0]});setJob(null);}}/>
         {files[key]?.name}</label>)}
-      <button>{busy ? 'Please wait…' : 'Publish song'}</button><p role="status" aria-live="polite">{notice}</p>{published && <div role="status"><strong>✓ “{published.title}” is published.</strong><p>No email has been sent. Check the artwork and recording, then choose Send invitation when you’re ready.</p><ReviewLink id={published.id}/></div>}</fieldset></form></div>
+      <button>{busy ? 'Please wait…' : 'Publish song'}</button><p role="status" aria-live="polite">{notice}</p>{published && <div role="status"><strong>✓ “{published.title}” is published.</strong><p>No email has been sent. Check the artwork and recording, then choose Send welcome email when you’re ready.</p><ReviewLink id={published.id}/></div>}</fieldset></form></div>
   </div>;
 }

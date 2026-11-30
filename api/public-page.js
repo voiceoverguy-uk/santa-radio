@@ -32,7 +32,7 @@ export default async function handler(req, res) {
     res.setHeader('CDN-Cache-Control', 'no-store');
     res.setHeader('Vercel-CDN-Cache-Control', 'no-store');
   }
-  if (req.method === 'HEAD') return res.status(route.status).end();
+  if (req.method === 'HEAD' && !(path === '/christmas-contenders' && source.searchParams.has('song'))) return res.status(route.status).end();
   const pathname = route.status === 200 ? route.documentPath || decodeURIComponent(path) : '/404';
   if (pathname === '/santa-tracker' || pathname === '/santa-tracker/preview' || pathname === '/styt') {
     // Only the time-sensitive Tracker needs a runtime renderer.
@@ -44,7 +44,20 @@ export default async function handler(req, res) {
   // Resolution above validates every successful pathname and handles aliases
   // before reading a file. Unknown/malformed requests receive the built 404.
   const file = new URL(`../dist/server/pages${pathname === '/' ? '' : pathname}/index.html`, import.meta.url);
-  const html = await readFile(file, 'utf8');
+  let html = await readFile(file, 'utf8');
+  if (pathname === '/christmas-contenders' && source.searchParams.has('song')) {
+    try {
+      const { contenderShareEntry, contenderShareHtml } = await import('../server/contender-sharing.js');
+      const entry = source.searchParams.getAll('song').length === 1 ? await contenderShareEntry(source.searchParams.get('song')) : null;
+      if (!entry) { res.setHeader('X-Robots-Tag','noindex'); return res.status(404).end('Contender not found.'); }
+      html = contenderShareHtml(html, entry);
+      res.setHeader('X-Santa-Page-Mode', 'contender-share');
+      return res.status(200).end(req.method === 'HEAD' ? undefined : html);
+    } catch {
+      res.setHeader('Cache-Control','no-store');
+      return res.status(503).end('This contender is temporarily unavailable. Please try again shortly.');
+    }
+  }
   res.setHeader('X-Santa-Page-Mode', 'prerendered');
   return res.status(route.status).end(html);
 }

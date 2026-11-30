@@ -1,3 +1,5 @@
+import PageSeo from '../seo/PageSeo.jsx';
+import { contenderShareUrl, contenderShareMetadata } from '../lib/contenderShare.js';
 import ContenderSocialIcon from '../components/ContenderSocialIcon.jsx';
 import contenderDisplay from '../lib/contender-display.json';
 import { formatUkDate, ukDateFields } from '../lib/ukDates.js';
@@ -14,7 +16,7 @@ const API = '/api/christmas-contenders';
 const ATTEMPT_KEY = 'santa-radio-contender-attempt-v1';
 const REQUEST_TIMEOUT = 10_000;
 const POLL_INTERVAL = 30_000;
-const contenderUrl = entry => `https://www.santaradio.co.uk/christmas-contenders#${encodeURIComponent(entry.anchor || entry.id)}`;
+const contenderUrl = contenderShareUrl;
 
 function dateLabel(value) {
   if (!value) return 'Date to be confirmed';
@@ -228,9 +230,9 @@ export default function ChristmasContenders() {
   }, []);
 
   const focusHashEntry = useCallback(() => {
-    if (!window.location.hash) return;
     let id;
-    try { id = decodeURIComponent(window.location.hash.slice(1)); } catch { return; }
+    try { id = window.location.hash ? decodeURIComponent(window.location.hash.slice(1)) : new URLSearchParams(window.location.search).get('song'); } catch { return; }
+    if (!id) return;
     clearTimeout(hashTimer.current);
     hashTimer.current = setTimeout(() => {
       const card = document.getElementById(id);
@@ -289,6 +291,8 @@ export default function ChristmasContenders() {
     }
   };
 
+  const sharedId = typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('song');
+  const sharedEntry = entries.find(entry => entry.mode === 'live' && entry.id === sharedId);
   const displayedEntries = orderMode === 'votes' ? sortContendersByVotes(entries) : entries;
 
   const randomiseEntries = () => {
@@ -459,6 +463,7 @@ export default function ChristmasContenders() {
 
   return (
     <main className="christmas-contenders" onFocusCapture={keepFocusClear}>
+      {sharedEntry && <PageSeo metadata={contenderShareMetadata(sharedEntry, contenderDisplay.artwork[sharedEntry.artwork] || sharedEntry.artwork)} />}
       <section className="contenders-hero starry-bg">
         <div className="contenders-hero__inner">
           <img className="contenders-hero__logo" src="/contenders/christmas-contenders-logo.webp" alt="Santa Radio Christmas Contenders" width="760" height="422" />
