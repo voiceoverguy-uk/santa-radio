@@ -5,7 +5,7 @@ import SongVideo from '../components/SongVideo.jsx';
 import './KaraokeLyrics.css';
 import LyricsMessageLink from '../components/LyricsMessageLink.jsx';
 import PageSeo from '../seo/PageSeo.jsx';
-import { pageMetadata, songMetadata } from '../seo/catalogue.js';
+import { pageMetadata, sectionShareCards } from '../seo/catalogue.js';
 
 export default function KaraokeLyrics() {
   const { slug } = useParams();
@@ -37,7 +37,7 @@ export default function KaraokeLyrics() {
         path: `/christmas-karaoke-lyrics/${songSlug}`,
         title: `${song.song} — ${song.artist} | Sing-Along Lyrics — Santa Radio`,
         description: `Read the lyrics to “${song.song}” by ${song.artist} and sing along with the linked recording on Santa Radio.`,
-        image: songMetadata(song).image, imageAlt: songMetadata(song).imageAlt,
+        ...sectionShareCards.music,
         crumbs: [['Home', '/'], ['Christmas Music', '/christmas-music'], [`${song.song} — ${song.artist}`, `/christmas-artist/${songSlug}`], ['Sing-Along Lyrics', `/christmas-karaoke-lyrics/${songSlug}`]],
       })} />
       <div className="karaoke-page starry-bg">

@@ -1,3 +1,4 @@
+import { sectionShareCards, absolute } from '../seo/catalogue.js';
 import { useSearchParams, Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import songs from '../data/songs.ts';
@@ -83,12 +84,12 @@ export default function ArtistDetail() {
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content={pageTitle} />
         <meta name="twitter:description" content={metaDescription} />
-        {artistImage && <meta name="twitter:image" content={`https://www.santaradio.co.uk${artistImage}`} />}
+        <meta name="twitter:image" content={absolute(sectionShareCards.music.image)} />
         <meta property="og:title" content={pageTitle} />
         <meta property="og:description" content={metaDescription} />
         <meta property="og:type" content="article" />
         <meta property="og:url" content={pageUrl} />
-        {artistImage && <meta property="og:image" content={`https://www.santaradio.co.uk${artistImage}`} />}
+        <meta property="og:image" content={absolute(sectionShareCards.music.image)} />
         <script type="application/ld+json">{JSON.stringify(schemaOrg)}</script>
       </Helmet>
 

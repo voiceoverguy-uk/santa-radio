@@ -47,7 +47,7 @@ test('exact images and observed joint credits survive production pages and direc
     for (const html of [await response.text(), `${ssr.head}${ssr.markup}`]) {
       assert.ok(html.includes(`src="${expected.path}"`), path);
       for (const tag of ['property="og:image"', 'name="twitter:image"']) {
-        assert.ok(html.includes(`${tag} content="https://www.santaradio.co.uk${expected.path}"`), path);
+        assert.ok(html.includes(`${tag} content="https://www.santaradio.co.uk/images/share/christmas-music-v1.jpg"`), path);
       }
       assert.ok(html.includes(`"contentUrl":"https://www.santaradio.co.uk${expected.path}"`), path);
       assert.ok(html.includes(song.artist.replaceAll('&', '&amp;')), 'Canonical credit retained');
@@ -126,7 +126,7 @@ test('built pages and SSR share verified song images without altering other reco
     for (const html of [served, `${ssr.head}${ssr.markup}`]) {
       assert.ok(html.includes(`src="${artwork}"`), path);
       for (const tag of ['property="og:image"', 'name="twitter:image"']) {
-        assert.ok(html.includes(`${tag} content="https://www.santaradio.co.uk${artwork}"`), path);
+        assert.ok(html.includes(`${tag} content="https://www.santaradio.co.uk/images/share/christmas-music-v1.jpg"`), path);
       }
       assert.ok(html.includes(`"contentUrl":"https://www.santaradio.co.uk${artwork}"`), path);
     }

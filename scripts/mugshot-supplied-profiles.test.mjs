@@ -119,8 +119,9 @@ test('supplied Mugshot copy, citations, original images, and featured choices ar
 
     const metadata = mugMetadata(profile);
     assert.equal(metadata.url, `${ORIGIN}${mugPath(profile)}`);
-    assert.equal(metadata.image, `${ORIGIN}${raw.image}`);
-    assert.equal(metadata.imageAlt, mugImageAlt(profile));
+    assert.equal(metadata.image, `${ORIGIN}/images/share/celebrity-mugshots-v1.jpg`);
+    assert.equal(metadata.graph.find(node=>node['@type']==='ImageObject').contentUrl, `${ORIGIN}${raw.image}`);
+    assert.match(metadata.imageAlt, /Santa Radio Celebrity Mugshots logo/);
     assert.ok(canonicalPaths.includes(mugPath(profile)));
     assert.equal((sitemap().match(new RegExp(`<loc>${metadata.url}</loc>`, 'g')) || []).length, 1);
     assert.doesNotMatch(JSON.stringify(metadata.graph), /mugshot-editorial|futermanrose|itv\\.com|hachette\\.co\\.uk/);

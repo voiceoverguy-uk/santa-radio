@@ -193,8 +193,8 @@ test('Mariah illustration is restricted to the verified recording and website me
   }
   assert.equal(songArtwork(matchLiveSong({ artist: song.artist, title: song.song }).song), special);
   const metadata = songMetadata(song);
-  assert.equal(metadata.image, `https://www.santaradio.co.uk${special}`);
-  assert.equal(metadata.graph.find(node => node['@type'] === 'ImageObject').contentUrl, metadata.image);
+  assert.equal(metadata.image, `https://www.santaradio.co.uk/images/share/christmas-music-v1.jpg`);
+  assert.equal(metadata.graph.find(node => node['@type'] === 'ImageObject').contentUrl, `https://www.santaradio.co.uk${special}`);
   assert.equal(artworkAlt(song), `Illustrated artwork for ${song.song} by ${song.artist}`);
   const original = await readFile('attached_assets/all-i-want-for-christmas-is-you_1792861390204.png');
   assert.equal(createHash('sha256').update(original).digest('hex'),
@@ -223,8 +223,8 @@ test('Chris De Burgh replacement is shared artist artwork, not a song-only overr
   assert.equal(songArtwork(matchLiveSong({ artist: spaceman.artist, title: spaceman.song }).song), path);
   assert.equal(matchLiveSong({ artist: spaceman.artist, title: 'Unknown recording' }).song, undefined);
   const metadata = songMetadata(spaceman);
-  assert.equal(metadata.image, `https://www.santaradio.co.uk${path}`);
-  assert.equal(metadata.graph.find(node => node['@type'] === 'ImageObject').contentUrl, metadata.image);
+  assert.equal(metadata.image, `https://www.santaradio.co.uk/images/share/christmas-music-v1.jpg`);
+  assert.equal(metadata.graph.find(node => node['@type'] === 'ImageObject').contentUrl, `https://www.santaradio.co.uk${path}`);
   const image = await readFile(`public${path}`);
   assert.equal(image.subarray(8, 12).toString(), 'WEBP');
   assert.ok(image.length < 100000);
@@ -266,7 +266,7 @@ test('Elvis Blue Christmas override requires its exact verified recording', () =
   assert.equal(songArtwork({ ...elvisBlue, id: 99999 }), elvisUsual);
   assert.equal(songArtwork(matchLiveSong({ artist: 'Elvis Presley', title: 'Blue Christmas' }).song), elvisSpecial);
   const metadata = songMetadata(elvisBlue);
-  assert.ok(metadata.image.endsWith(elvisSpecial));
+  assert.ok(metadata.image.endsWith('/images/share/christmas-music-v1.jpg'));
   assert.ok(metadata.graph.find(node => node['@type'] === 'ImageObject').contentUrl.endsWith(elvisSpecial));
   assert.equal(artworkAlt(elvisBlue), 'Illustrated artwork for Blue Christmas by Elvis Presley');
 });
@@ -311,8 +311,8 @@ test('Katy Perry illustration is restricted to the verified recording and websit
   }).song, undefined);
 
   const metadata = songMetadata(cozy);
-  assert.equal(metadata.image, `https://www.santaradio.co.uk${special}`);
-  assert.equal(metadata.graph.find(node => node['@type'] === 'ImageObject').contentUrl, metadata.image);
+  assert.equal(metadata.image, `https://www.santaradio.co.uk/images/share/christmas-music-v1.jpg`);
+  assert.equal(metadata.graph.find(node => node['@type'] === 'ImageObject').contentUrl, `https://www.santaradio.co.uk${special}`);
   assert.equal(artworkAlt(cozy), 'Illustrated artwork for Cozy Little Christmas by Katy Perry');
 
   const image = await readFile(`public${special}`);

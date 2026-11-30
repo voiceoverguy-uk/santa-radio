@@ -13,5 +13,5 @@ export default function TreeCarousel({entries,onChoose}) {
  <button type="button" className="tree-photo-button" aria-label={`Enlarge ${e.artist}’s tree: ${e.title}`} onClick={()=>setEnlarged(e)}><img src={e.artwork} alt={`${e.title}, ${e.example?'an example Christmas tree for':'a Christmas tree shared by'} ${e.artist}`} loading="lazy" width="480" height="600"/><span className="tree-photo-hint" aria-hidden="true">View full photo ↗</span></button>
  <div>{e.example&&<span className="tree-example-label">Example tree · AI-created</span>}<h3>{e.title}</h3><p>{e.artist}{e.location&&` · ${e.location}`}</p>{onChoose&&!e.example&&<button type="button" onClick={()=>onChoose(e)}>Vote for this tree</button>}</div>
  </article>)}</div><button type="button" className="tree-carousel-nav" aria-label="Next trees" onClick={()=>move(1)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></div>
- <TreePhotoViewer entry={enlarged} onClose={()=>setEnlarged(null)}/></section>;
+ <TreePhotoViewer entries={entries} onNavigate={setEnlarged} entry={enlarged} onClose={()=>setEnlarged(null)}/></section>;
 }

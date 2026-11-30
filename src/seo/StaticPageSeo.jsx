@@ -1,9 +1,10 @@
 import { useLocation } from 'react-router-dom';
 import PageSeo from './PageSeo.jsx';
 import { pageMetadata, mugPhotoTermsPath } from './catalogue.js';
+const featureCard=(name,imageAlt)=>({image:`/images/share/${name}-v1.jpg`,imageAlt,imageWidth:1200,imageHeight:630,imageType:'image/jpeg'});
 const pages = {
-  '/christmas-tree-competition': ['Christmas Tree Competition | Tree-mendous Effort! | Santa Radio', 'Share your Christmas tree, browse the photo gallery and vote for your favourite. Win a Santa Radio Christmas Eve mention and a homepage feature.'],
-  '/my-elf-name': ['My Elf Name | Funny Christmas Elf Name Maker | Santa Radio', 'Discover your funny elf name with Santa Radio’s free, family-friendly Christmas elf name maker. Three little clues, one very elfy alter ego.'],
+  '/christmas-tree-competition': ['Christmas Tree Competition | Tree-mendous Effort! | Santa Radio', 'Share your Christmas tree, browse the photo gallery and vote for your favourite. Win a Santa Radio Christmas Eve mention and a homepage feature.', featureCard('tree-mendous', 'Tree-mendous Effort! — Show your tree. Vote for your favourite. Santa Radio.')],
+  '/my-elf-name': ['My Elf Name | Funny Christmas Elf Name Maker | Santa Radio', 'Discover your funny elf name with Santa Radio’s free, family-friendly Christmas elf name maker. Three little clues, one very elfy alter ego.', featureCard('my-elf-name', 'My Elf Name — Discover your Christmas elf name. Santa Radio.')],
   '/kammy-christmas-special': ["Have Yourself A 'Kammy' Little Christmas 2026 | Santa Radio", "Chris Kamara returns to Santa Radio on Christmas Eve 2026. Join Kammy for his Christmas special and learn more about apraxia of speech.", { image: '/images/kammy-christmas-special-2026-v2.jpg', imageAlt: "Chris Kamara in the studio: Have Yourself A 'Kammy' Little Christmas, Christmas Eve 2026, Santa Radio", imageWidth: 1536, imageHeight: 1024, imageType: 'image/jpeg' }],
   '/bespoke-santa-messages': ['Bespoke Santa Messages for Kids and Dads | Santa Radio', 'Choose a personalised Christmas video for your child or a funny message for Dad. Watch examples and read reviews from Santa Radio customers.', { image: '/images/message-maker-both-share.jpg', imageAlt: 'Santa Radio personalised Christmas videos for kids and dads, featuring both Message from Santa logos.', imageWidth: 1200, imageHeight: 630, imageType: 'image/jpeg' }],
   '/santa-knows-christmas': ['Santa Knows Christmas | Christmas Film Guessing Game', 'Think of a Christmas film and see if Santa can guess it in 20 questions. Play the free Santa Knows Christmas game and try to beat Santa.', { image: '/images/santa-film-cinema.jpg', imageAlt: 'Santa Knows Christmas – the Christmas film guessing game', imageWidth: 1440, imageHeight: 612, imageType: 'image/jpeg' }],
@@ -12,9 +13,9 @@ const pages = {
   [mugPhotoTermsPath]: ['Photo usage and licensing | Santa Radio', 'Read the copyright and permission-required reuse terms for Santa Radio’s Mugshot photographs, with photographer credits and how to request permission.'],
   '/privacy-policy': ['Privacy Policy | Santa Radio', 'Read how Santa Radio’s website and apps handle personal information, optional cookies, embedded media and Santa message requests, plus how to contact us.'],
   '/santa-tracker/privacy': ['The Santa Tracker iOS App Privacy Policy | Santa Radio', 'Privacy information for The Santa Tracker by Santa Radio for iOS: on-device calculations, local preview settings and separate website visits.'],
-  '/submit-a-song': ['Contact Santa Radio | General Enquiries & Song Submissions', 'Get in touch with Santa Radio for general enquiries or submit a Christmas recording for airplay consideration using our shared contact form.'],
-  '/platforms': ['Where to Hear Santa Radio | Listening Platforms', 'Find Santa Radio on TuneIn, Live Online Radio, Radioguide.fm and radio.net. Choose where to listen to Christmas music all year round.'],
-  '/santa-stories': ['Santa Text Secret Code Words | Santa Radio', 'Discover Santa Text secret code words from Santa Radio. Find out what to listen for in Santa’s messages and keep up with the latest on-air details.'],
+  '/submit-a-song': ['Contact Santa Radio | General Enquiries & Song Submissions', 'Get in touch with Santa Radio for general enquiries or submit a Christmas recording for airplay consideration using our shared contact form.', featureCard('contact', 'Santa Radio — General enquiries and Christmas song submissions.')],
+  '/platforms': ['Where to Hear Santa Radio | Listening Platforms', 'Find Santa Radio on TuneIn, Live Online Radio, Radioguide.fm and radio.net. Choose where to listen to Christmas music all year round.', featureCard('platforms', 'Santa Radio — Christmas music, wherever you listen.')],
+  '/santa-stories': ['Santa Text Secret Code Words | Santa Radio', 'Discover Santa Text secret code words from Santa Radio. Find out what to listen for in Santa’s messages and keep up with the latest on-air details.', featureCard('santa-text', 'Santa Radio — Santa Text secret code words.')],
 };
 export default function StaticPageSeo() {
   const { pathname } = useLocation();

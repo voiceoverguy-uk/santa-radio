@@ -19,18 +19,18 @@ export const sectionShareCards = {
     imageWidth: 1200, imageHeight: 630, imageType: 'image/jpeg',
   },
   mugs: {
-    image: '/images/celebrity-mugshots-share-v1.jpg',
-    imageAlt: 'Santa Radio — Celebrity Mugshots. View Mugshots. Santa Radio Mugshots badge against the North Pole scene.',
+    image: '/images/share/celebrity-mugshots-v1.jpg',
+    imageAlt: 'Santa Radio Celebrity Mugshots logo — Famous faces. Festive mugs.',
     imageWidth: 1200, imageHeight: 630, imageType: 'image/jpeg',
   },
   music: {
-    image: '/images/christmas-music-share-v1.jpg',
-    imageAlt: 'Santa Radio — Music on Santa Radio. Explore the music. Santa with headphones, musical notes and a microphone against the North Pole scene.',
+    image: '/images/share/christmas-music-v1.jpg',
+    imageAlt: 'Santa Radio The Music logo — Your favourite Christmas music. Explore songs, artists and lyrics.',
     imageWidth: 1200, imageHeight: 630, imageType: 'image/jpeg',
   },
   apps: {
-    image: '/images/santa-radio-free-apps-share-v1.jpg',
-    imageAlt: 'Santa Radio — Free Apps. Explore the apps. A real Santa Radio app screen against the North Pole scene.',
+    image: '/images/share/santa-radio-apps-v1.jpg',
+    imageAlt: 'Santa Radio The Apps logo — Take Christmas everywhere. Discover the free apps.',
     imageWidth: 1200, imageHeight: 630, imageType: 'image/jpeg',
   },
   tracker: {
@@ -149,10 +149,10 @@ export const identityGraph = [
   { '@type': 'Organization', '@id': `${ORIGIN}/#organization`, name: 'Santa Radio', url: `${ORIGIN}/`, logo: { '@type': 'ImageObject', url: absolute(brandImage), width: 827, height: 190 } },
   { '@type': 'WebSite', '@id': `${ORIGIN}/#website`, name: 'Santa Radio', url: `${ORIGIN}/`, inLanguage: 'en-GB', publisher: { '@id': `${ORIGIN}/#organization` } },
 ];
-export function pageMetadata({ path, title, description, image = shareImage, imageAlt = image === shareImage ? shareImageAlt : 'Santa Radio', imageWidth = image === shareImage ? 1200 : undefined, imageHeight = image === shareImage ? 630 : undefined, imageType = image === shareImage ? 'image/jpeg' : undefined, imageLicense, crumbs = [], nodes = [], collection = false, noindex = false }) {
+export function pageMetadata({ path, title, description, image = shareImage, imageAlt = image === shareImage ? shareImageAlt : 'Santa Radio', imageWidth = image === shareImage ? 1200 : undefined, imageHeight = image === shareImage ? 630 : undefined, imageType = image === shareImage ? 'image/jpeg' : undefined, imageLicense, socialCard, crumbs = [], nodes = [], collection = false, noindex = false }) {
   const url = absolute(path);
   const dimensions = imageWidth && imageHeight ? { width: imageWidth, height: imageHeight } : {};
-  return { path, title, description, image: absolute(image), imageAlt, imageWidth, imageHeight, imageType, url, noindex, graph: [
+  return { path, title, description, image: absolute(image), imageAlt, imageWidth, imageHeight, imageType, url, noindex, ...(socialCard?{...socialCard,image:absolute(socialCard.image)}:{}), graph: [
     ...identityGraph,
     { '@type': collection ? 'CollectionPage' : 'WebPage', '@id': `${url}#webpage`, url, name: title, description, inLanguage: 'en-GB', isPartOf: { '@id': `${ORIGIN}/#website` }, publisher: { '@id': `${ORIGIN}/#organization` }, primaryImageOfPage: { '@id': `${url}#image` }, ...(nodes[0] ? { mainEntity: { '@id': nodes[0]['@id'] } } : {}) },
     { '@type': 'ImageObject', '@id': `${url}#image`, contentUrl: absolute(image), url: absolute(image), caption: imageAlt, description: imageAlt, ...(imageType ? { encodingFormat: imageType } : {}), ...dimensions, ...(imageLicense ? { license: imageLicense } : {}) },
@@ -211,7 +211,7 @@ export function appsMetadata(apps) {
 }
 export function songMetadata(song) {
   const path = songPath(song), url = absolute(path), artist = performers(song);
-  return pageMetadata({ path, title: `${song.song} — ${song.artist} | Santa Radio`, description: songDescription(song), image: songArtwork(song), imageAlt: artworkAlt(song),
+  return pageMetadata({ path, title: `${song.song} — ${song.artist} | Santa Radio`, description: songDescription(song), image: songArtwork(song), imageAlt: artworkAlt(song), socialCard: sectionShareCards.music,
     crumbs: [['Home', '/'], ['Christmas Music', '/christmas-music'], [`${song.song} — ${song.artist}`, path]],
     nodes: [{ '@type': 'MusicRecording', '@id': `${url}#recording`, name: song.song, url, description: songDescription(song), creditText: `Catalogue performer credit: ${song.artist}`, ...(artist.length ? { byArtist: artist } : {}), image: { '@id': `${url}#image` } }] });
 }
@@ -223,7 +223,7 @@ export function mugMetadata(mug) {
       ? [{ '@type': 'Character', '@id': `${ORIGIN}/#character-steve-bracknall`, name: mug.artist, description: mug.info }]
       : [identity(mug.artist, mug.info, mug.link)].filter(Boolean);
   const subject = entities.length === 1 ? entities[0] : entities;
-  return pageMetadata({ path, title: `${mug.artist} — Mug Photo | Santa Radio`, description: mugDescription(mug), image: mug.image, imageAlt: mugImageAlt(mug), imageLicense: mugPhotoLicense,
+  return pageMetadata({ path, title: `${mug.artist} — Mug Photo | Santa Radio`, description: mugDescription(mug), image: mug.image, imageAlt: mugImageAlt(mug), imageLicense: mugPhotoLicense, socialCard: sectionShareCards.mugs,
     crumbs: [['Home', '/'], ['Mug Shots', '/mugshots/all'], [mug.artist, path]],
     nodes: [
       { '@type': 'ImageObject', '@id': `${url}#photograph`, contentUrl: absolute(mug.image), license: mugPhotoLicense, caption: mugImageAlt(mug), ...(mug.credit ? { creditText: `Photo credit: ${mug.credit}` } : {}), ...(entities.length ? { about: subject } : {}) },
