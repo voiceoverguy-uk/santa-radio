@@ -1,11 +1,41 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useCookieConsent } from '../privacy/CookieConsentProvider.jsx';
 import ExternalMediaConsent from '../components/ExternalMediaConsent.jsx';
 import './YouTubeLive.css';
 export default function YouTubeLive() {
   const {ready,homepageTVAllowed}=useCookieConsent();
   const [feed,setFeed]=useState({videoId:'mMrHniQJNCM',messages:[]});
-  const [index,setIndex]=useState(0),[paused,setPaused]=useState(false);
+  const [paused,setPaused]=useState(false);
+  const track=useRef(null), group=useRef(null), offset=useRef(0);
+  const hasMessages=feed.messages.length>0;
+  useEffect(()=>{
+    const preference=window.matchMedia('(prefers-reduced-motion: reduce)');
+    const update=()=>setPaused(preference.matches);
+    update();preference.addEventListener('change',update);
+    return()=>preference.removeEventListener('change',update);
+  },[]);
+  useEffect(()=>{
+    if(!hasMessages)return;
+    const windowElement=track.current?.parentElement;
+    if(!windowElement)return;
+    const resize=()=>track.current?.style.setProperty('--ticker-width',`${windowElement.clientWidth}px`);
+    resize();const observer=new ResizeObserver(resize);observer.observe(windowElement);
+    return()=>observer.disconnect();
+  },[hasMessages]);
+  useEffect(()=>{
+    if(paused||!hasMessages)return;
+    let frame, previous;
+    const move=now=>{
+      const width=group.current?.getBoundingClientRect().width || 0;
+      if(previous!==undefined&&width){
+        offset.current=(offset.current+Math.min(now-previous,100)*.045)%width;
+        if(track.current)track.current.style.transform=`translateX(-${offset.current}px)`;
+      }
+      previous=now;frame=requestAnimationFrame(move);
+    };
+    frame=requestAnimationFrame(move);
+    return()=>cancelAnimationFrame(frame);
+  },[paused,hasMessages]);
   useEffect(()=>{
     let alive=true, timer, controller;
     async function refresh(){
@@ -14,17 +44,29 @@ export default function YouTubeLive() {
       try {
         const response=await fetch('/api/message-statistics?view=youtube-ticker',{cache:'no-store',signal:controller.signal});
         if(!response.ok)throw Error();const result=await response.json();
-        if(alive)setFeed(result);
+        if(alive)setFeed(previous=>{
+          const incoming=new Map(result.messages.map(message=>[message.id,message]));
+          const retained=previous.messages.filter(message=>incoming.has(message.id)).map(message=>incoming.get(message.id));
+          const known=new Set(retained.map(message=>message.id));
+          return {...result,messages:[...retained,...result.messages.filter(message=>!known.has(message.id)).reverse()]};
+        });
       } catch {if(alive)setFeed(previous=>({...previous,messages:[]}));}
       finally {clearTimeout(timeout);if(alive)timer=setTimeout(refresh,15000);}
     }
     refresh();return()=>{alive=false;clearTimeout(timer);controller?.abort();};
   },[]);
-  useEffect(()=>{if(paused||feed.messages.length<2)return;const timer=setInterval(()=>setIndex(i=>i+1),8000);return()=>clearInterval(timer);},[paused,feed.messages.length]);
-  const current=feed.messages[index%Math.max(1,feed.messages.length)];
   return <main className="youtube-live-page"><header><p>SANTA RADIO · NORTH POLE TV</p><h1><img className="youtube-live-badge" src="/images/north-pole-live-badge-v1.webp" width="1000" height="667" alt="Watch the North Pole live" fetchPriority="high" /></h1><p>A little Christmas magic, with wishes from our viewers.</p></header>
     <div className="youtube-live-player">{ready&&(homepageTVAllowed?<iframe src={`https://www.youtube.com/embed/${feed.videoId}?playsinline=1`} title="Santa Radio live from the North Pole" allow="encrypted-media; fullscreen; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/>:<ExternalMediaConsent provider="YouTube" href={`https://www.youtube.com/watch?v=${feed.videoId}`}/>)}</div>
-    {current&&<section className="youtube-live-ticker" aria-label="Approved viewer wishes"><span className="youtube-live-ticker__label">Christmas wishes</span><p>{current.text}</p><button onClick={()=>setPaused(p=>!p)} aria-pressed={paused}>{paused?'Resume':'Pause'}</button></section>}
+    {hasMessages&&<section className="youtube-live-ticker" aria-label="Approved viewer wishes">
+      <span className="youtube-live-ticker__label">Christmas wishes</span>
+      <div className="youtube-live-ticker__window" tabIndex={0} aria-label="Approved Christmas wishes">
+        <div className="youtube-live-ticker__track" ref={track}>
+          <div className="youtube-live-ticker__group" ref={group}>{feed.messages.map(message=><span className="youtube-live-ticker__wish" key={message.id}>{message.text}<span aria-hidden="true"> ✦ </span></span>)}</div>
+          <div className="youtube-live-ticker__group" aria-hidden="true">{feed.messages.map(message=><span className="youtube-live-ticker__wish" key={message.id}>{message.text}<span> ✦ </span></span>)}</div>
+        </div>
+      </div>
+      <button onClick={()=>setPaused(p=>!p)} aria-pressed={paused}>{paused?'Resume':'Pause'}</button>
+    </section>}
     <p className="youtube-live-invite">Leave your Christmas wish in the <a href={`https://www.youtube.com/watch?v=${feed.videoId}`} target="_blank" rel="noreferrer">YouTube live chat</a>. Selected messages appear here after review.</p>
   </main>;
 }
