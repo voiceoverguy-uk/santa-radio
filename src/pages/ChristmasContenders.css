@@ -712,7 +712,7 @@
 @media (max-width: 850px) { .contenders-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .contenders-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; } }
 
-.contenders-hero__logo { display: block; width: clamp(200px, 25vw, 290px); height: auto; margin: 0 auto 18px; }
+.contenders-hero__logo { display: block; width: clamp(240px, 32vw, 390px); max-width: 100%; height: auto; margin: 0 auto 18px; }
 .contenders-sort { display: flex; flex-wrap: wrap; gap: 8px; }
 .contenders-sort button {
   min-height: 44px; padding: 10px 15px; border: 1px solid #ead39a70;
