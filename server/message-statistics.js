@@ -1,3 +1,4 @@
+import { advertReport, advertAction, advertImage } from './youtube-adverts.js';
 import { youtubeLive } from './youtube-live.js';
 import { recordElfShareClick, elfShareClickReport } from './elf-share-statistics.js';
 import { recordElfDownload, elfDownloadReport } from './elf-download-statistics.js';
@@ -78,6 +79,12 @@ export function createStatisticsHandler({ allowed=validOwnerToken, youtube=youtu
         if (action === 'download') await download(id); else await engagement(id, action);
         return res.json({ok:true});
       }
+      if(req.method==='GET' && req.query?.view==='youtube-adverts') return res.json(await advertReport());
+      if(req.method==='GET' && req.query?.view==='youtube-ad-image'){const image=await advertImage(req.query.id);return image?res.type('image/webp').send(image):res.status(404).end();}
+      if(req.query?.view==='youtube-ads'){
+        if(!allowed(req))return res.status(401).json({error:'Unlock the dashboard first.'});
+        try{return res.json(req.method==='PATCH'?await advertAction(req.body):await advertReport());}catch(error){return res.status(400).json({error:error.message});}
+      }
       if(req.method==='GET' && req.query?.view==='youtube-ticker') return res.json(await youtube.ticker());
       if(!allowed(req)) return res.status(401).json({error:'Enter your private Studio owner token to view this dashboard.'});
       if(req.query?.view==='youtube') {
@@ -152,6 +159,6 @@ export function createStatisticsHandler({ allowed=validOwnerToken, youtube=youtu
     }catch {return res.status(503).json({error:'The dashboard is temporarily unavailable. Please try again.'});}
   };
 }
-const app=express();app.disable('x-powered-by');app.use(express.json({limit:'2kb',inflate:false}));app.use(createStatisticsHandler());
+const app=express();app.disable('x-powered-by');app.use((req,res,next)=>express.json({limit:req.query?.view==='youtube-ads'?'2mb':'2kb',inflate:false})(req,res,next));app.use(createStatisticsHandler());
 app.use((_err,_req,res,_next)=>res.status(400).json({error:'Invalid request.'}));
 export default app;
