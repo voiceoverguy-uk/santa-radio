@@ -17,7 +17,25 @@
 .lower-third{column-gap:8px}.scroll-box{z-index:2}
 @media(min-width:1700px){.lower-third{column-gap:10px}.machine:before{left:-26px;width:36px}}
 @media(max-width:900px){.machine{height:150px}.machine:before{top:98px}}
-</style></head><body><main class="lower-third"><div class="brand"><img src="/images/north-pole-live-badge-v1.webp" alt="Watch the North Pole Live"></div><section class="scroll-box"><h1 class="title">Confirmed Nice Gift List</h1><div class="window" aria-label="Approved Christmas wishes"><div class="track" id="track"><div class="group" id="group"></div><div class="group" id="copy" aria-hidden="true"></div></div><p class="empty" id="empty">Christmas wishes from our viewers</p></div></section><div class="machine"><img src="/images/north-pole-message-control-v3.webp" alt="North Pole message control cabinet"></div></main>
+
+.machine{isolation:isolate}.machine:before{display:none}
+.outlet-cover{position:absolute;left:0;top:57%;width:17%;height:26%;background:linear-gradient(110deg,#173c27,#092516);border:2px solid #ba8b39;border-radius:3px;z-index:4}
+.outlet{position:absolute;left:-30px;top:82px;width:65px;height:45px;z-index:5;border-top:6px solid #d4aa52;border-bottom:6px solid #99702c;background:linear-gradient(#322613,#060b07 40%,#14251b 70%,#4b381a);box-shadow:0 2px 3px #0008,inset 0 2px #000;}
+.outlet:before,.outlet:after{content:'';position:absolute;top:-9px;bottom:-9px;width:8px;background:linear-gradient(90deg,#71501c,#ffe29a,#b98b34);border:1px solid #624113;border-radius:3px}.outlet:before{left:-3px}.outlet:after{right:0}
+.lamp{position:absolute;width:3%;aspect-ratio:1;border-radius:50%;background:#c9ff7e;box-shadow:0 0 5px 2px #83ff59;opacity:.2;animation:lamp-idle 3.7s ease-in-out infinite;animation-delay:var(--delay);pointer-events:none;z-index:3}.lamp.amber{background:#fff3a2;box-shadow:0 0 6px 2px #ffb132}
+@keyframes lamp-idle{0%,65%,100%{opacity:.18}25%,45%{opacity:.85}}
+.needle{position:absolute;width:7%;height:2px;background:#272012;transform-origin:0 50%;border-radius:1px;animation:needle-idle 6s ease-in-out infinite alternate;animation-delay:var(--delay);z-index:3;pointer-events:none;box-shadow:0 0 1px #f9de8a}
+@keyframes needle-idle{from{transform:rotate(-60deg)}to{transform:rotate(-25deg)}}
+.smoke{position:absolute;top:8%;left:var(--left);width:19px;height:16px;border-radius:50%;background:radial-gradient(ellipse,#ecf5ed85, #c9e1d130 45%,transparent 72%);pointer-events:none;z-index:6;opacity:0;animation:smoke-idle 5s linear infinite;animation-delay:var(--delay)}
+@keyframes smoke-idle{0%{opacity:0;transform:translate(0,15px) scale(.4)}15%{opacity:.4}100%{opacity:0;transform:translate(20px,-28px) scale(2)}}
+.machine.processing .lamp{animation:lamp-burst .65s ease-in-out infinite alternate;animation-delay:var(--delay)}
+@keyframes lamp-burst{from{opacity:.2;filter:brightness(.8)}to{opacity:1;filter:brightness(1.6)}}
+.machine.processing .needle{animation:needle-burst .5s ease-in-out infinite alternate;animation-delay:var(--delay)}
+@keyframes needle-burst{from{transform:rotate(-85deg)}to{transform:rotate(10deg)}}
+.machine.processing .smoke{animation-name:smoke-burst;animation-duration:1.2s}
+@keyframes smoke-burst{0%{opacity:0;transform:translate(-5px,22px) scale(.6)}20%{opacity:.8}100%{opacity:0;transform:translate(30px,-30px) scale(3)}}
+@media(prefers-reduced-motion:reduce){.lamp,.needle,.smoke,.machine.processing .lamp,.machine.processing .needle,.machine.processing .smoke{animation:none}.lamp{opacity:.5}.smoke{display:none}.needle{transform:rotate(-45deg)}}
+</style></head><body><main class="lower-third"><div class="brand"><img src="/images/north-pole-live-badge-v1.webp" alt="Watch the North Pole Live"></div><section class="scroll-box"><h1 class="title">Confirmed Nice Gift List</h1><div class="window" aria-label="Approved Christmas wishes"><div class="track" id="track"><div class="group" id="group"></div><div class="group" id="copy" aria-hidden="true"></div></div><p class="empty" id="empty">Christmas wishes from our viewers</p></div></section><div class="machine"><img src="/images/north-pole-message-control-v3.webp" alt="North Pole message control cabinet"><span class="outlet-cover" aria-hidden="true"></span><span class="outlet" aria-hidden="true"></span></div></main>
 <script>
 const track=document.getElementById('track'),group=document.getElementById('group'),copy=document.getElementById('copy'),empty=document.getElementById('empty');
 const resize=()=>track.style.setProperty('--window-width',`${track.parentElement.clientWidth}px`);resize();new ResizeObserver(resize).observe(track.parentElement);
@@ -32,5 +50,20 @@ async function refresh(){
  catch{render([]);}finally{setTimeout(refresh,15000);}
 }
 function animate(now){const width=group.getBoundingClientRect().width;if(previous!==undefined&&messages.length&&width){offset=(offset+Math.min(now-previous,100)*.075)%width;track.style.transform=`translateX(-${offset}px)`;}previous=now;requestAnimationFrame(animate);}
+
+const machine=document.querySelector('.machine');
+const decorations=document.createElement('div');decorations.setAttribute('aria-hidden','true');
+for(const [index,[x,y,amber]] of [[28,8,1],[28,21,0],[70,8,1],[70,21,0],[24,63,0],[29,63,0],[35,63,0],[65,65,1],[70,65,1],[76,65,1],[82,65,1],[91,85,0]].entries()){
+ const lamp=document.createElement('i');lamp.className='lamp'+(amber?' amber':'');lamp.style.cssText=`left:${x}%;top:${y}%;--delay:-${index*.23}s`;decorations.append(lamp);
+}
+for(const [index,[x,y]] of [[14,21],[88,21],[34,46],[50,46],[66,46],[34,87],[66,87]].entries()){
+ const needle=document.createElement('i');needle.className='needle';needle.style.cssText=`left:${x}%;top:${y}%;--delay:-${index*.37}s`;decorations.append(needle);
+}
+for(let i=0;i<9;i++){const puff=document.createElement('i');puff.className='smoke';puff.style.cssText=`--left:${40+(i%3)*16}%;--delay:-${i*.47}s`;decorations.append(puff);}
+machine.append(decorations);
+const cycleStart=performance.now();
+function updateProcessing(){const phase=(performance.now()-cycleStart)%20000;machine.classList.toggle('processing',phase>=16000);}
+setInterval(updateProcessing,100);updateProcessing();
+
 refresh();requestAnimationFrame(animate);
 </script></body></html>
