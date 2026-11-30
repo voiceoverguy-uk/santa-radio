@@ -40,7 +40,15 @@
 .machine{margin-left:-10px;width:calc(100% + 10px)}
 .scroll-box{border-right:0;border-top-right-radius:0;border-bottom-right-radius:0;box-shadow:0 0 0 2px #f4d784,inset 0 0 0 3px #9b2624,inset 0 0 24px #c5964070}
 @media(min-width:1700px){.machine{margin-left:-12px;width:calc(100% + 12px)}}
-</style></head><body><main class="lower-third"><div class="brand"><img src="/images/north-pole-live-badge-v1.webp" alt="Watch the North Pole Live"></div><section class="scroll-box"><h1 class="title">Confirmed Nice Gift List</h1><div class="window" aria-label="Approved Christmas wishes"><div class="track" id="track"><div class="group" id="group"></div><div class="group" id="copy" aria-hidden="true"></div></div><p class="empty" id="empty">Christmas wishes from our viewers</p></div></section><div class="machine"><img src="/images/north-pole-message-control-v4.webp" alt="North Pole message control cabinet"></div></main>
+
+.needle{height:2px;margin-top:-1px;background:linear-gradient(#5a482c,#15120e);box-shadow:0 1px 1px #0005}
+.needle:after{content:'';position:absolute;left:-2px;top:-1px;width:4px;height:4px;border:1px solid #bb984c;background:#3e301b;border-radius:50%}
+@keyframes needle-idle{from{transform:rotate(-115deg)}to{transform:rotate(-65deg)}}
+@keyframes needle-burst{from{transform:rotate(-140deg)}to{transform:rotate(-40deg)}}
+.lower-third.processing .window{animation:ticker-tremble .19s linear infinite}
+@keyframes ticker-tremble{0%,100%{transform:translateY(0)}25%{transform:translateY(-.7px)}75%{transform:translateY(.7px)}}
+@media(prefers-reduced-motion:reduce){.lower-third.processing .window{animation:none}.needle{transform:rotate(-90deg)}}
+</style></head><body><main class="lower-third"><div class="brand"><img src="/images/north-pole-live-badge-v1.webp" alt="Watch the North Pole Live"></div><section class="scroll-box"><h1 class="title">Confirmed Nice Gift List</h1><div class="window" aria-label="Approved Christmas wishes"><div class="track" id="track"><div class="group" id="group"></div><div class="group" id="copy" aria-hidden="true"></div></div><p class="empty" id="empty">Christmas wishes from our viewers</p></div></section><div class="machine"><img src="/images/north-pole-message-control-v5.webp" alt="North Pole message control cabinet"></div></main>
 <script>
 const track=document.getElementById('track'),group=document.getElementById('group'),copy=document.getElementById('copy'),empty=document.getElementById('empty');
 const resize=()=>track.style.setProperty('--window-width',`${track.parentElement.clientWidth}px`);resize();new ResizeObserver(resize).observe(track.parentElement);
@@ -54,20 +62,20 @@ async function refresh(){
  try{const response=await fetch('/api/message-statistics?view=youtube-ticker',{cache:'no-store',signal:AbortSignal.timeout(12000)});if(!response.ok)throw Error();const data=await response.json();if(!Array.isArray(data.messages))throw Error();const incoming=new Map(data.messages.map(m=>[m.id,m]));const retained=messages.filter(m=>incoming.has(m.id)).map(m=>incoming.get(m.id));const ids=new Set(retained.map(m=>m.id));render([...retained,...data.messages.filter(m=>!ids.has(m.id)).reverse()]);}
  catch{render([]);}finally{setTimeout(refresh,15000);}
 }
-function animate(now){const width=group.getBoundingClientRect().width;if(previous!==undefined&&messages.length&&width){offset=(offset+Math.min(now-previous,100)*.075)%width;track.style.transform=`translateX(-${offset}px)`;}previous=now;requestAnimationFrame(animate);}
+function animate(now){const width=group.getBoundingClientRect().width;if(previous!==undefined&&messages.length&&width){offset=(offset+Math.min(now-previous,100)*.075*(machine.classList.contains('processing')?1.2:1))%width;track.style.transform=`translateX(-${offset}px)`;}previous=now;requestAnimationFrame(animate);}
 
 const machine=document.querySelector('.machine');
 const decorations=document.createElement('div');decorations.setAttribute('aria-hidden','true');
 for(const [index,[x,y,amber]] of [[28,8,1],[28,21,0],[70,8,1],[70,21,0],[24,63,0],[29,63,0],[35,63,0],[65,65,1],[70,65,1],[76,65,1],[82,65,1],[91,85,0]].entries()){
  const lamp=document.createElement('i');lamp.className='lamp'+(amber?' amber':'');lamp.style.cssText=`left:${x}%;top:${y}%;--delay:-${index*.23}s`;decorations.append(lamp);
 }
-for(const [index,[x,y]] of [[14,21],[88,21],[34,46],[50,46],[66,46],[34,87],[66,87]].entries()){
- const needle=document.createElement('i');needle.className='needle';needle.style.cssText=`left:${x}%;top:${y}%;--delay:-${index*.37}s`;decorations.append(needle);
+for(const [index,[x,y]] of [[13.36,26.1],[86.58,26.1],[34.1,51.2],[49.92,51.2],[66,51.2],[31.7,93.1],[69.85,93.1]].entries()){
+ const needle=document.createElement('i');needle.className='needle';needle.style.cssText=`left:${x}%;top:${y}%;width:${index<2?8:index<5?5.6:6.8}%;--delay:-${index*.37}s`;decorations.append(needle);
 }
 for(let i=0;i<9;i++){const puff=document.createElement('i');puff.className='smoke';puff.style.cssText=`--left:${40+(i%3)*16}%;--delay:-${i*.47}s`;decorations.append(puff);}
 machine.append(decorations);
 const cycleStart=performance.now();
-function updateProcessing(){const phase=(performance.now()-cycleStart)%20000;machine.classList.toggle('processing',phase>=16000);}
+function updateProcessing(){const phase=(performance.now()-cycleStart)%20000;machine.classList.toggle('processing',phase>=16000);document.querySelector('.lower-third').classList.toggle('processing',phase>=16000);}
 setInterval(updateProcessing,100);updateProcessing();
 
 refresh();requestAnimationFrame(animate);
