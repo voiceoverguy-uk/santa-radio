@@ -115,6 +115,10 @@ export function createContendersHandler({ read = competitionState, vote = demoBa
       }
       const b = req.body;
       if (b?.mode === 'live') {
+        if (b.action === 'switch-voter') {
+          res.append('Set-Cookie', `contenders-live=; Path=/api/christmas-contenders; HttpOnly; SameSite=Lax; Max-Age=0${req.secure || req.headers['x-forwarded-proto'] === 'https' ? '; Secure' : ''}`);
+          return res.json({state:'new-voter'});
+        }
         if (!liveEnabled()) return res.status(503).json({ error: 'Voting is temporarily unavailable.' });
         if (b.website || !['request-code','confirm-code'].includes(b.action)) return res.status(400).json({error:'Check your vote details.'});
         stage = 'live_vote';

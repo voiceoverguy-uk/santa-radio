@@ -40,5 +40,8 @@ test('verified ballots persist once, including repeat challenges and invalidated
     await pool.query("UPDATE christmas_contenders_entries SET approved=false WHERE id=$1",[songs[0].id]);
     await assert.rejects(confirmVotingCode({id:closed.verificationId,code:delivered.code,digest},pool), /available song/);
     assert.equal((await pool.query('SELECT * FROM christmas_contenders_ballots')).rowCount,1);
+    const household=await request('another-person@example.com',songs[1].id);
+    assert.equal((await confirmVotingCode({id:household.verificationId,code:delivered.code,digest},pool)).state,'success');
+    assert.equal((await pool.query('SELECT * FROM christmas_contenders_ballots')).rowCount,2);
   } finally {await db.close();}
 });

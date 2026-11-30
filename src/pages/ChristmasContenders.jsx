@@ -396,6 +396,20 @@ export default function ChristmasContenders() {
     }
   };
 
+  const switchVoter = async () => {
+    if (pending) return;
+    setPending(true);
+    try {
+      await fetchJson(API, {method:'POST',body:JSON.stringify({mode:'live',action:'switch-voter'})});
+      window.location.reload();
+    } catch {
+      if (alive.current) {
+        setMessage({type:'error',text:'We couldn’t start a new voter session. Your original vote is safe. Please try again.'});
+        setPending(false);
+      }
+    }
+  };
+
   const submitLiveVote = async event => {
     if (pending || alreadyUsed || votingState !== 'open' || selectedEntry?.mode !== 'live') return;
     setPending(true); setMessage(null);
@@ -564,6 +578,12 @@ export default function ChristmasContenders() {
             {storageUnavailable && <p className="ballot-unavailable">Voting is temporarily unavailable. Please try again later.</p>}
             {!storageUnavailable && (alreadyUsed || ballotStatus?.state === 'confirmed') ? <div className="ballot-terminal" role="status">
               <p>{message?.text || 'You’ve already voted.'}</p>
+              {data?.realVotingEnabled && <>
+                <button className="contender-cancel-button" type="button" disabled={pending} onClick={switchVoter}>
+                  {pending ? 'Please wait…' : 'Someone else voting on this device?'}
+                </button>
+                <p>Your vote stays saved. Another person can vote using their own email address. One vote per person.</p>
+              </>}
               {repeatDemo && <button className="contender-vote-button" type="button"
                 disabled={pending || storageUnavailable || data?.demoStatus !== 'open' || !data?.ready}
                 onClick={() => {
