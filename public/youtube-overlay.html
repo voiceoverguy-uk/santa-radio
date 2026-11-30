@@ -32,8 +32,9 @@
 @keyframes lamp-burst{from{opacity:.2;filter:brightness(.8)}to{opacity:1;filter:brightness(1.6)}}
 .machine.processing .needle{animation:needle-burst .5s ease-in-out infinite alternate;animation-delay:var(--delay)}
 @keyframes needle-burst{from{transform:rotate(-85deg)}to{transform:rotate(10deg)}}
-.machine.processing .smoke{animation-name:smoke-burst;animation-duration:1.2s}
-@keyframes smoke-burst{0%{opacity:0;transform:translate(-5px,22px) scale(.6)}20%{opacity:.8}100%{opacity:0;transform:translate(30px,-30px) scale(3)}}
+.machine.processing .smoke{top:22%;width:38px;height:30px;background:radial-gradient(ellipse,#fff 0%,#f4f7f0d9 28%,#e0e9df70 53%,transparent 73%);filter:blur(1px);animation-name:smoke-burst;animation-duration:1.65s}
+@keyframes smoke-burst{0%{opacity:0;transform:translate(-12px,24px) scale(.4)}18%{opacity:.95}55%{opacity:.7}100%{opacity:0;transform:translate(18px,-65px) scale(2.5)}}
+.smoke.extra{display:none}.machine.processing .smoke.extra{display:block}
 @media(prefers-reduced-motion:reduce){.lamp,.needle,.smoke,.machine.processing .lamp,.machine.processing .needle,.machine.processing .smoke{animation:none}.lamp{opacity:.5}.smoke{display:none}.needle{transform:rotate(-45deg)}}
 
 /* The outlet is part of the artwork; no graphic pipe is layered over it. */
@@ -48,7 +49,13 @@
 .lower-third.processing .window{animation:ticker-tremble .19s linear infinite}
 @keyframes ticker-tremble{0%,100%{transform:translateY(0)}25%{transform:translateY(-.7px)}75%{transform:translateY(.7px)}}
 @media(prefers-reduced-motion:reduce){.lower-third.processing .window{animation:none}.needle{transform:rotate(-90deg)}}
-</style></head><body><main class="lower-third"><div class="brand"><img src="/images/north-pole-live-badge-v1.webp" alt="Watch the North Pole Live"></div><section class="scroll-box"><h1 class="title">Confirmed Nice Gift List</h1><div class="window" aria-label="Approved Christmas wishes"><div class="track" id="track"><div class="group" id="group"></div><div class="group" id="copy" aria-hidden="true"></div></div><p class="empty" id="empty">Christmas wishes from our viewers</p></div></section><div class="machine"><img src="/images/north-pole-message-control-v5.webp" alt="North Pole message control cabinet"></div></main>
+
+/* Evergreen and gold trim stays outside the scrolling text area. */
+.scroll-box:before,.scroll-box:after{content:'';position:absolute;left:6px;right:6px;height:7px;z-index:4;pointer-events:none;background:repeating-linear-gradient(65deg,transparent 0 3px,#f6d878 3px 5px,transparent 5px 8px),repeating-linear-gradient(-65deg,#173f25 0 3px,#36804a 3px 5px,#b78a32 5px 7px);box-shadow:0 1px 2px #4b351a80;border-radius:8px}
+.scroll-box:before{top:0}.scroll-box:after{bottom:0}
+.holly{position:absolute;top:3px;width:73px;height:43px;z-index:5;pointer-events:none;filter:drop-shadow(0 2px 1px #402c2670)}.holly.left{left:3px}.holly.right{right:3px;transform:scaleX(-1)}
+@media(max-width:900px){.holly{width:43px;height:29px}}
+</style></head><body><main class="lower-third"><div class="brand"><img src="/images/north-pole-live-badge-v1.webp" alt="Watch the North Pole Live"></div><section class="scroll-box"><svg class="holly left" viewBox="0 0 90 52" aria-hidden="true"><defs><linearGradient id="leafleft" x2="1" y2="1"><stop stop-color="#60934b"/><stop offset=".5" stop-color="#215832"/><stop offset="1" stop-color="#0b321e"/></linearGradient><radialGradient id="berryleft" cx=".3" cy=".25"><stop stop-color="#ff9c76"/><stop offset=".3" stop-color="#d42d26"/><stop offset="1" stop-color="#810f18"/></radialGradient></defs><g fill="url(#leafleft)" stroke="#b7a251" stroke-width=".7"><path d="M33 33Q14 36 4 13L14 14 13 4 24 11 30 5 31 18 40 19Z"/><path d="M35 32Q44 10 80 8L73 18 86 22 74 28 76 36 61 33 57 42Z"/></g><path d="M12 14L34 33 77 18" fill="none" stroke="#d0b765" stroke-width="1"/><g fill="url(#berryleft)" stroke="#7f151b" stroke-width=".6"><circle cx="30" cy="32" r="7"/><circle cx="42" cy="30" r="7"/><circle cx="37" cy="41" r="7"/></g></svg><svg class="holly right" viewBox="0 0 90 52" aria-hidden="true"><defs><linearGradient id="leafright" x2="1" y2="1"><stop stop-color="#60934b"/><stop offset=".5" stop-color="#215832"/><stop offset="1" stop-color="#0b321e"/></linearGradient><radialGradient id="berryright" cx=".3" cy=".25"><stop stop-color="#ff9c76"/><stop offset=".3" stop-color="#d42d26"/><stop offset="1" stop-color="#810f18"/></radialGradient></defs><g fill="url(#leafright)" stroke="#b7a251" stroke-width=".7"><path d="M33 33Q14 36 4 13L14 14 13 4 24 11 30 5 31 18 40 19Z"/><path d="M35 32Q44 10 80 8L73 18 86 22 74 28 76 36 61 33 57 42Z"/></g><path d="M12 14L34 33 77 18" fill="none" stroke="#d0b765" stroke-width="1"/><g fill="url(#berryright)" stroke="#7f151b" stroke-width=".6"><circle cx="30" cy="32" r="7"/><circle cx="42" cy="30" r="7"/><circle cx="37" cy="41" r="7"/></g></svg><h1 class="title">Confirmed Nice Gift List</h1><div class="window" aria-label="Approved Christmas wishes"><div class="track" id="track"><div class="group" id="group"></div><div class="group" id="copy" aria-hidden="true"></div></div><p class="empty" id="empty">Christmas wishes from our viewers</p></div></section><div class="machine"><img src="/images/north-pole-message-control-v5.webp" alt="North Pole message control cabinet"></div></main>
 <script>
 const track=document.getElementById('track'),group=document.getElementById('group'),copy=document.getElementById('copy'),empty=document.getElementById('empty');
 const resize=()=>track.style.setProperty('--window-width',`${track.parentElement.clientWidth}px`);resize();new ResizeObserver(resize).observe(track.parentElement);
@@ -73,7 +80,7 @@ for(const [index,[x,y,amber]] of [[28,8,1],[28,21,0],[70,8,1],[70,21,0],[24,63,0
 for(const [index,[x,y]] of [[13.36,26.1],[86.58,26.1],[34.1,51.2],[49.92,51.2],[66,51.2],[31.7,93.1],[69.85,93.1]].entries()){
  const needle=document.createElement('i');needle.className='needle';needle.style.cssText=`left:${x}%;top:${y}%;width:${index<2?8:index<5?5.6:6.8}%;--delay:-${index*.37}s`;decorations.append(needle);
 }
-for(let i=0;i<9;i++){const puff=document.createElement('i');puff.className='smoke';puff.style.cssText=`--left:${40+(i%3)*16}%;--delay:-${i*.47}s`;decorations.append(puff);}
+for(let i=0;i<18;i++){const puff=document.createElement('i');puff.className='smoke'+(i>=9?' extra':'');puff.style.cssText=`--left:${40+(i%3)*16}%;--delay:-${i*.47}s`;decorations.append(puff);}
 machine.append(decorations);
 const cycleStart=performance.now();
 function updateProcessing(){const phase=(performance.now()-cycleStart)%20000;machine.classList.toggle('processing',phase>=16000);document.querySelector('.lower-third').classList.toggle('processing',phase>=16000);}
