@@ -17,3 +17,15 @@ test('chosen song appears in both formats and is escaped in HTML', () => {
   assert.match(result.html, /A &amp; B — &lt;Christmas&gt;/);
   assert.ok(!result.html.includes('<Christmas>'));
 });
+const ready={CONTENDERS_LIVE_ENABLED:'true',BREVO_API_KEY:'mock-brevo',RESEND_API_KEY:'mock-resend',STUDIO_EMAIL_SENDER_APPROVED:'true',STUDIO_EMAIL_FROM:'santa@santaradio.co.uk'};
+const vote={email:'test@example.com',code:'001234',id:'test-only',artist:'Test Artist',title:'Test Song'};
+test('existing Brevo service takes priority and receives the same verification code',async()=>{
+ let calls=0;
+ await sendVotingCode(vote,async(url,options)=>{calls++;assert.equal(url,'https://api.brevo.com/v3/smtp/email');assert.equal(options.headers['api-key'],'mock-brevo');const body=JSON.parse(options.body);assert.equal(body.to[0].email,vote.email);assert.match(body.htmlContent,/001234/);assert.match(body.textContent,/Test Artist — Test Song/);return {ok:true,json:async()=>({messageId:'mock-accepted'})};},ready);
+ assert.equal(calls,1);
+});
+test('quota, malformed replies and uncertain delivery fail safely without fallback or retries',async()=>{
+ for(const outcome of [async()=>({ok:false,status:429}),async()=>({ok:true,json:async()=>({})}),async()=>{throw Error('PRIVATE PROVIDER DATA');}]){
+  let calls=0;await assert.rejects(sendVotingCode(vote,async()=>{calls++;return outcome();},ready),error=>error.status===503&&error.code==='CONTENDERS_EMAIL_UNAVAILABLE'&&!error.message.includes('PRIVATE'));assert.equal(calls,1);
+ }
+});

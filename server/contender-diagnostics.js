@@ -3,7 +3,7 @@
 const stages = new Set([
   'request_setup', 'request_signing', 'rate_limit_storage', 'competition_state',
   'ballot_cookie', 'ballot_restore', 'competition_management', 'vote_signing',
-  'demo_submission',
+  'demo_submission', 'live_vote',
 ]);
 const connectivityCodes = new Set([
   'DATABASE_NOT_CONFIGURED', 'ECONNREFUSED', 'ECONNRESET', 'ENOTFOUND',
@@ -20,6 +20,7 @@ export function contenderFailureDiagnostic(error, stage) {
   let category = 'unclassified';
   if (code === 'CONTENDERS_SIGNING_UNAVAILABLE' ||
       ['request_signing', 'vote_signing'].includes(safeStage)) category = 'signing_configuration';
+  else if (code === 'CONTENDERS_EMAIL_UNAVAILABLE') category = 'email_delivery';
   else if (code === 'CONTENDERS_SETTINGS_MISSING') category = 'competition_settings';
   else if (['42P01', '42703', '3F000'].includes(code)) category = 'missing_schema';
   else if (code === '42501') category = 'permissions';

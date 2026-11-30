@@ -163,6 +163,7 @@ export function createContendersHandler({ read = competitionState, vote = demoBa
       if ([400,409,429].includes(error.status)) return res.status(error.status).json({error:error.message});
       // Never log addresses, identities, bodies, secrets or raw database errors.
       try { logDiagnostic(contenderFailureDiagnostic(error, stage)); } catch { /* Logging must not change the response. */ }
+      if (error.code === 'CONTENDERS_EMAIL_UNAVAILABLE') return res.status(503).json({error:'We couldn’t send your verification email. Please try again shortly. Your vote has not been counted yet.'});
       if (req.method === 'GET' && !staff) return res.status(503).json({
         settings:defaultSettings,entries:sourceContenderCatalogue.map(entry => ({
           ...entry, total:null, waveform:waveformCatalogue[entry.audio] || null,

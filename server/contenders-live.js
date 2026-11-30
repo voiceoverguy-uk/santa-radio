@@ -6,7 +6,7 @@ import { normalizeVotingEmail } from './contender-consent.js';
 
 const problem = (message, status = 400) => Object.assign(new Error(message), { status });
 export const liveVotingConfigured = (env = process.env) => env.CONTENDERS_LIVE_ENABLED === 'true'
-  && !!env.RESEND_API_KEY && env.STUDIO_EMAIL_SENDER_APPROVED === 'true'
+  && !!(env.BREVO_API_KEY || env.RESEND_API_KEY) && env.STUDIO_EMAIL_SENDER_APPROVED === 'true'
   && env.STUDIO_EMAIL_FROM === 'santa@santaradio.co.uk';
 
 export function voterIdentity(value) {
@@ -21,15 +21,25 @@ export function voterIdentity(value) {
 }
 export async function sendVotingCode({ email, code, id, artist, title }, fetcher = fetch, env = process.env) {
   if (!liveVotingConfigured(env)) throw problem('Voting is temporarily unavailable.', 503);
-  const response = await fetcher('https://api.resend.com/emails', {
-    method: 'POST', redirect: 'error', signal: AbortSignal.timeout(8000),
-    headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json',
-      'Idempotency-Key': `contenders-code:${id}` },
-    body: JSON.stringify({ from: 'Santa Radio <santa@santaradio.co.uk>', to: [email],
-      subject: 'Your Santa Radio voting code',
-      ...votingCodeEmail(code, { artist, title }) }),
-  });
-  if (!response.ok || typeof (await response.json()).id !== 'string') throw problem('We couldn’t send your code. Please try again shortly.', 503);
+  const brevo = Boolean(env.BREVO_API_KEY);
+  const content = votingCodeEmail(code, { artist, title });
+  let accepted = false;
+  try {
+    const response = await fetcher(brevo ? 'https://api.brevo.com/v3/smtp/email' : 'https://api.resend.com/emails', {
+      method: 'POST', redirect: 'error', signal: AbortSignal.timeout(8000),
+      headers: brevo ? { 'api-key': env.BREVO_API_KEY, 'Content-Type': 'application/json' } : {
+        Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json', 'Idempotency-Key': `contenders-code:${id}` },
+      body: JSON.stringify(brevo ? {
+        sender: { name: 'Santa Radio', email: 'santa@santaradio.co.uk' }, to: [{ email }],
+        subject: 'Your Santa Radio voting code', htmlContent: content.html, textContent: content.text,
+      } : { from: 'Santa Radio <santa@santaradio.co.uk>', to: [email],
+        subject: 'Your Santa Radio voting code', ...content }),
+    });
+    const result = response.ok ? await response.json() : null;
+    accepted = typeof result?.[brevo ? 'messageId' : 'id'] === 'string' && Boolean(result[brevo ? 'messageId' : 'id']);
+  } catch { /* Do not retry or switch providers after uncertain delivery. Never expose provider payloads. */ }
+  if (!accepted) throw Object.assign(problem('We couldn’t send your verification email. Please try again shortly. Your vote has not been counted yet.', 503), { code: 'CONTENDERS_EMAIL_UNAVAILABLE' });
+
 }
 async function openEntry(client, entryId) {
   const settings = (await client.query('SELECT settings FROM christmas_contenders_settings WHERE competition=$1 FOR SHARE', [COMPETITION])).rows[0]?.settings;

@@ -85,3 +85,12 @@ test('a logging failure cannot replace the existing unavailable response', async
   assert.equal(res.statusCode,503);
   assert.equal(res.body.ready,false);
 });
+test('email failures retain live-vote diagnostics and show an email-specific response',async()=>{
+ const events=[];
+ const handler=createContendersHandler({digest:()=> 'a'.repeat(64),limit:async()=>{},liveEnabled:()=>true,
+ requestCode:async()=>{throw Object.assign(new Error('PRIVATE PROVIDER DATA'),{code:'CONTENDERS_EMAIL_UNAVAILABLE',status:503});},logDiagnostic:event=>events.push(event)});
+ const res=response();
+ await handler({method:'POST',protocol:'https',headers:{origin:'https://www.santaradio.co.uk',host:'www.santaradio.co.uk','x-forwarded-proto':'https'},query:{},body:{mode:'live',action:'request-code',entryId:'test-song',email:'test@example.com'}},res);
+ assert.equal(res.statusCode,503);assert.match(res.body.error,/verification email/);assert.doesNotMatch(res.body.error,/storage|PRIVATE/);
+ assert.deepEqual(events,[{event:'christmas_contenders_unavailable',stage:'live_vote',category:'email_delivery'}]);
+});
