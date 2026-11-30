@@ -9,13 +9,13 @@ function Message({message, busy, onReview}) {
   return <article className="youtube-message">
     <header><strong>{message.author}</strong><time dateTime={message.publishedAt}>{time(message.publishedAt)}</time></header>
     <p className="youtube-message__original">{message.message}</p>
-    {message.status!=='removed' && <>
+    {message.status!=='removed' && <div className="youtube-message__review">
       
-      <textarea aria-label="Edit wish before approval" id={`yt-${message.id}`} maxLength={500} rows={2} value={text} onChange={e=>setText(e.target.value)} disabled={busy}/>
+      <textarea aria-label="Edit wish before approval" id={`yt-${message.id}`} maxLength={500} rows={1} value={text} onChange={e=>setText(e.target.value)} disabled={busy}/>
       <div className="youtube-actions"><button disabled={busy||!text.trim()} onClick={()=>onReview(message,'approved',text)}>{message.status==='approved'?'Save approved text':'Approve for ticker'}</button>
         {message.status!=='dismissed'&&<button disabled={busy} onClick={()=>onReview(message,'dismissed')}>{message.status==='approved'?'Remove from ticker':'Dismiss'}</button>}
         {message.status!=='pending'&&<button disabled={busy} onClick={()=>onReview(message,'pending')}>Return to pending</button>}</div>
-    </>}
+    </div>}
   </article>;
 }
 export default function YouTubeDashboard({ownerToken}) {
