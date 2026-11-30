@@ -1,3 +1,4 @@
+import ContenderSocialIcon from './ContenderSocialIcon.jsx';
 import { useEffect, useRef, useState } from 'react';
 
 export default function ContenderPictureDownload({ entry, instagram = false, shareUrl }) {
@@ -33,7 +34,7 @@ export default function ContenderPictureDownload({ entry, instagram = false, sha
   }
 
   return <>
-    <button className="contender-share" type="button" onClick={download}>{instagram ? 'Instagram' : 'Download voting image'}</button>
+    <button className="contender-share" type="button" onClick={download} aria-label={instagram ? 'Share on Instagram' : 'Download voting image'} title={instagram ? 'Share on Instagram' : 'Download voting image'}>{instagram ? <ContenderSocialIcon platform="instagram" /> : 'Download voting image'}</button>
     <dialog ref={dialog} aria-label={'Voting image for ' + entry.title}
       style={{width:'min(90vw, 480px)',boxSizing:'border-box',border:'1px solid #cfad67',borderRadius:16,background:'#10382a',color:'#fff6db',textAlign:'center'}}
       onClose={() => { attempt.current++; setPreview(null); }}>

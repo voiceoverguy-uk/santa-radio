@@ -1,5 +1,5 @@
 // Run after publishing/replacing contenders. Downloads approved public media only;
-// originals remain untouched. Cached derivatives are keyed by the source URL.
+// originals remain untouched. Display names identify the artist and song.
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
@@ -24,15 +24,16 @@ async function bytes(value) {
   if (!r.ok) throw new Error(`Media failed: ${value}`);
   return Buffer.from(await r.arrayBuffer());
 }
+const slug = value => String(value).normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 130).replace(/-$/, '');
 const key = value => createHash('sha256').update(value).digest('hex').slice(0,24);
 for (const entry of entries) {
-  if (entry.artwork && (!manifest.artwork[entry.artwork] || process.argv.includes('--refresh-artwork'))) {
+  const name = `${slug(`${entry.artist} ${entry.title}`) || 'christmas-contender'}-${key(entry.artwork || entry.id).slice(0, 8)}.webp`;
+  if (entry.artwork && (manifest.artwork[entry.artwork] !== `/contenders/display/${name}` || process.argv.includes('--refresh-artwork'))) {
     const input = await bytes(entry.artwork);
-    const name = `${key(entry.artwork)}.webp`;
     await sharp(input).rotate().resize(320,320,{fit:'inside',withoutEnlargement:true}).webp({quality:75}).toFile(new URL(name,output).pathname);
     manifest.artwork[entry.artwork] = `/contenders/display/${name}`;
   }
-  if (entry.audio && !manifest.waveforms[entry.audio]) {
+  if (!process.argv.includes('--artwork-only') && entry.audio && !manifest.waveforms[entry.audio]) {
     const name = `${key(entry.audio)}.json`;
     let wave;
     if (entry.waveform?.url) wave = JSON.parse((await bytes(entry.waveform.url)).toString());

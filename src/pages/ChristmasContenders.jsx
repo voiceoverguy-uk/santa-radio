@@ -1,3 +1,4 @@
+import ContenderSocialIcon from '../components/ContenderSocialIcon.jsx';
 import contenderDisplay from '../lib/contender-display.json';
 import { formatUkDate, ukDateFields } from '../lib/ukDates.js';
 import ContenderPictureDownload from '../components/ContenderPictureDownload.jsx';
@@ -512,22 +513,22 @@ export default function ChristmasContenders() {
                     <strong>{Number.isFinite(entry.total) ? entry.total.toLocaleString('en-GB') : '—'}</strong>
                   </div>
                   <div className="contender-social" role="group" aria-label={`Share ${entry.title}`}>
-                    <a className="contender-share" href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(contenderUrl(entry))}`} target="_blank" rel="noopener noreferrer">Facebook</a>
-                    <a className="contender-share" href={`https://x.com/intent/tweet?url=${encodeURIComponent(contenderUrl(entry))}&text=${encodeURIComponent(`Listen to ${entry.title} by ${entry.artist} on Santa Radio’s Christmas Contenders!`)}`} target="_blank" rel="noopener noreferrer">X / Twitter</a>
+                    <a className="contender-share" href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(contenderUrl(entry))}`} target="_blank" rel="noopener noreferrer" aria-label="Share on Facebook" title="Share on Facebook"><ContenderSocialIcon platform="facebook" /></a>
+                    <a className="contender-share" href={`https://x.com/intent/tweet?url=${encodeURIComponent(contenderUrl(entry))}&text=${encodeURIComponent(`Listen to ${entry.title} by ${entry.artist} on Santa Radio’s Christmas Contenders!`)}`} target="_blank" rel="noopener noreferrer" aria-label="Share on X / Twitter" title="Share on X / Twitter"><ContenderSocialIcon platform="x" /></a>
                     {!demo && <ContenderPictureDownload entry={entry} instagram shareUrl={contenderUrl(entry)} />}
-                    <button className="contender-share" type="button" onClick={() => shareEntry(entry)}>Share link</button>
+                    <button className="contender-share" type="button" onClick={() => shareEntry(entry)} aria-label="Share song link" title="Share song link"><ContenderSocialIcon platform="share" /></button>
                   </div>
                   <label className={`contender-select${!selectable ? ' contender-select--disabled' : ''}`}>
                     <input
                       type="checkbox" name="contender-selection"
-                      aria-label={`Select ${entry.title} by ${entry.artist}`}
+                      aria-label={`Vote for ${entry.title} by ${entry.artist}`}
                       value={entry.id}
                       checked={selectedEntryId === entry.id}
                       disabled={!selectable}
                       onChange={() => chooseEntry(entry.id)}
                     />
                     <span className="contender-select__tick" aria-hidden="true" />
-                    <span>{demo && data?.realVotingEnabled ? 'Demo — listen only' : 'Select song'}</span>
+                    <span>{demo && data?.realVotingEnabled ? 'Demo — listen only' : 'Vote for Song'}</span>
                   </label>
                 </div>
               </article>;
