@@ -13,6 +13,7 @@ import { normalizeVotingEmail } from './contender-consent.js';
 import { syncTreeSubscriber } from './tree-subscriber.js';
 import { liveVotingConfigured, requestVotingCode, confirmVotingCode } from './tree-voting.js';
 import { COMPETITION, votingStatus } from '../src/lib/treeContest.js';
+import { EXAMPLE_TREES } from '../src/lib/treeExamples.js';
 const fail=(message,status=400)=>{throw Object.assign(new Error(message),{status});};
 const digest=value=>{if(!process.env.SESSION_SECRET||process.env.SESSION_SECRET.length<32)fail('Verification is temporarily unavailable.',503);return createHmac('sha256',process.env.SESSION_SECRET).update(`trees:${value}`).digest('hex');};
 const text=(value,max)=>{if(typeof value!=='string'||!value.trim()||value.trim().length>max||/[\x00-\x1f]/.test(value))fail('Check your name and tree title.');return value.trim();};
@@ -71,7 +72,20 @@ export function createTreeHandler({pool=databasePool,allowed=validOwnerToken,lim
   if(req.method==='GET')return res.json(await treeList(staff,db));
   const b=req.body||{};
   if(req.method==='PATCH') {
-   if(b.action==='settings') {
+   if(b.action==='examples') {
+    const ids=b.ids;
+    if(!Array.isArray(ids)||!ids.length||ids.length>EXAMPLE_TREES.length||typeof b.visible!=='boolean'||ids.some(id=>!EXAMPLE_TREES.some(e=>e.id===id)))fail('Choose valid AI examples.');
+    const client=await db.connect();
+    try {
+     await client.query('BEGIN');
+     const config=(await client.query('SELECT settings FROM tree_contest_settings WHERE competition=$1 FOR UPDATE',[COMPETITION])).rows[0]?.settings;
+     if(!config)fail('Competition settings are unavailable.',503);
+     const hidden=new Set(Array.isArray(config.hiddenExampleIds)?config.hiddenExampleIds:[]);
+     for(const id of ids){if(b.visible)hidden.delete(id);else hidden.add(id);}
+     await client.query("UPDATE tree_contest_settings SET settings=jsonb_set(settings,'{hiddenExampleIds}',$2::jsonb) WHERE competition=$1",[COMPETITION,JSON.stringify([...hidden])]);
+     await client.query('COMMIT');
+    }catch(error){await client.query('ROLLBACK');throw error;}finally{client.release();}
+   }else if(b.action==='settings') {
     const s=b.settings;
     if(!s||!['closed','scheduled'].includes(s.availability)||typeof s.submissionsOpen!=='boolean'||
      ![s.opensAt,s.closesAt,s.submissionCutoff].every(d=>typeof d==='string'&&/T.*(?:Z|[+-]\d{2}:\d{2})$/.test(d)&&Number.isFinite(Date.parse(d)))||

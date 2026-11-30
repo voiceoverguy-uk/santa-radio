@@ -4,12 +4,8 @@ import { Link } from 'react-router-dom';
 import TreeCarousel from '../components/TreeCarousel.jsx';
 import { prepareTreePhoto, treeRequest } from '../lib/treePhoto.js';
 import { TREE_PERMISSION } from '../lib/treeContest.js';
+import { visibleExampleTrees } from '../lib/treeExamples.js';
 import './ChristmasTreeCompetition.css';
-const EXAMPLE_TREES=[
- {id:'example-davis',artist:'Davis Family',title:'A Very Merry Sparkle',artwork:'/images/tree-mendous/lounge-tree-red-gold.webp',example:true},
- {id:'example-freckle',artist:'Freckle Family',title:'All That Glitters',artwork:'/images/tree-mendous/lounge-tree-silver-gold.webp',example:true},
- {id:'example-wilks',artist:'Wilks Family',title:'A for Effort!',artwork:'/images/tree-mendous/lounge-tree-scruffy.webp',example:true},
-];
 const date=value=>new Date(value).toLocaleString('en-GB',{timeZone:'Europe/London',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
 export default function ChristmasTreeCompetition() {
  const [data,setData]=useState(null),[error,setError]=useState(''),[selected,setSelected]=useState(null);
@@ -26,12 +22,13 @@ export default function ChristmasTreeCompetition() {
  async function verifyEntry(event){event.preventDefault();setBusy(true);try{const result=await treeRequest({action:'verify-entry',id:entryId,code:entryCode});setNotice('');setEntryComplete(true);setEntryId(null);setEntryCode('');}catch(e){setNotice(e.message);}finally{setBusy(false);}}
  function choose(entry){setSelected(entry);setVerification(null);setCode('');setVoteNotice('');requestAnimationFrame(()=>ballot.current?.focus());}
  async function vote(event){event.preventDefault();setVoting(true);setVoteNotice('');try{const result=await treeRequest(verification?{action:'confirm-code',verificationId:verification,code,email,marketingOptIn:optIn}:{action:'request-code',entryId:selected.id,email});if(result.verificationId){setVerification(result.verificationId);setVoteNotice('Check your inbox for your six-digit code.');}else{setVoteNotice(result.state==='success'?'Tree cheers! Your vote has been counted.':'You have already voted in this competition.');if(result.subscribed===false)setVoteNotice(current=>current+' Your newsletter signup could not be completed; your vote is unaffected.');setVerification(null);setSelected(null);}}catch(e){setVoteNotice(e.message);}finally{setVoting(false);}}
+ const galleryEntries=data?[...data.entries,...visibleExampleTrees(data.settings)]:[];
  const winner=data?.entries.find(e=>e.id===data.settings.winnerId);
  return <main className="tree-page"><Helmet><title>Christmas Tree Competition | Tree-mendous Effort! | Santa Radio</title><meta name="description" content="Enter Santa Radio’s Christmas tree competition. Share your tree photo, browse the gallery and vote for your favourite. The winner stars on our homepage and gets a Christmas Eve mention."/><link rel="canonical" href="https://www.santaradio.co.uk/christmas-tree-competition"/></Helmet>
  <header className="tree-hero"><p className="tree-eyebrow">SANTA RADIO’S CHRISTMAS TREE COMPETITION</p><h1 className="tree-logo-heading"><img className="tree-logo" src="/images/tree-mendous/tree-mendous-effort-logo.webp" alt="Tree-mendous Effort!" width="1536" height="1024" fetchPriority="high"/></h1><p className="tree-lead">Vote for your favourite Christmas tree</p><p>Big or small. Perfectly coordinated or lovingly chaotic.<br/>Show us the tree that makes your Christmas.</p><div className="tree-actions"><a href="#enter-tree" onClick={()=>{if(entryPanel.current)entryPanel.current.open=true;}}>Enter your tree</a><a href="#tree-gallery">Explore the trees</a></div><p className="tree-prize">Your tree on our homepage. Your name on Santa Radio this Christmas Eve.</p></header>
  {error&&<p role="alert">{error}</p>}{!data&&!error&&<p role="status">Gathering the greenery…</p>}
  {winner&&<section className="tree-winner"><h2>Our Tree-mendous winner!</h2><img src={winner.artwork} alt={winner.title}/><h3>{winner.title} · {winner.artist}{winner.location&&` · ${winner.location}`}</h3><p>Tree cheers for our Christmas Eve winner!</p></section>}
- <div id="tree-gallery"><TreeCarousel entries={[...(data?.entries||[]),...EXAMPLE_TREES]} onChoose={data?.status==='open'?choose:null}/></div>
+ <div id="tree-gallery">{galleryEntries.length?<TreeCarousel entries={galleryEntries} onChoose={data?.status==='open'?choose:null}/>:data&&<p className="tree-empty">The branches are ready for their close-up. Be among the first to enter!</p>}</div>
  {data&&<p className="tree-dates">Voting {data.status==='open'?'is open':'is currently closed'}. Closes {date(data.settings.closesAt)} (UK time). One confirmed vote per email address.</p>}
  <section ref={ballot} tabIndex={-1} className="tree-ballot" aria-label="Vote for your favourite tree">
  {selected&&<form onSubmit={vote}><h2>A vote for {selected.title}</h2><p>Shared by {selected.artist}. We’ll email a code to confirm your vote.</p><fieldset disabled={voting}>

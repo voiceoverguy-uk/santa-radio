@@ -35,3 +35,6 @@ Unverified and rejected photos remain private stored records. Establish the comp
 - `PGLITE_TEST_MODULE=/path/to/@electric-sql/pglite/dist/index.js node --test scripts/tree-contest.test.mjs` exercises actual SQL for verification, approval, private/public views, duplicate votes and rejected entries, plus image decoding and Brevo identity checks. Without PGlite the SQL test is skipped.
 - `CHROMIUM_PATH=/path/to/chrome PLAYWRIGHT_BASE_URL=http://127.0.0.1:5178 node scripts/tree-contest-browser.mjs` exercises mobile upload, browser WebP conversion, optional location, entry verification and voting against local mock APIs. No real email is sent.
 - Client and SSR builds passed. Dependency portability and whitespace checks passed. The runtime available for checks was Node 24; the project declares Node 22.
+
+## AI example trees
+The owner dashboard has a separate AI example section with checkboxes, per-example removal/restoration, Remove selected, and Remove all AI examples. Visibility is saved in the competition settings (`hiddenExampleIds`) and survives page reloads and deployments. Removal hides gallery examples, retaining their assets for restoration next season; it never changes submitted entries or votes. The public page waits for saved settings before showing examples, so removed examples do not flash during loading.

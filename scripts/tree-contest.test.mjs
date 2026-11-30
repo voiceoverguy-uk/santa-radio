@@ -5,6 +5,7 @@ import { readFile } from 'node:fs/promises';
 import sharp from 'sharp';
 import { optimiseTreePhoto,createTreeHandler,treeList } from '../server/tree-contest.js';
 import { requestVotingCode,confirmVotingCode } from '../server/tree-voting.js';
+import { EXAMPLE_TREES,visibleExampleTrees } from '../src/lib/treeExamples.js';
 import { syncTreeSubscriber } from '../server/tree-subscriber.js';
 const modulePath=process.env.PGLITE_TEST_MODULE;
 const secret='test-only-secret-with-more-than-32-characters';
@@ -35,6 +36,19 @@ test('real SQL: private moderation, entry email verification, atomic duplicate v
   assert.equal((await treeList(false,pool)).entries.length,0);assert.equal((await treeList(true,pool)).entries.length,0);
   const handler=createTreeHandler({pool:()=>pool,allowed:req=>req.headers.authorization==='owner',limit:async()=>{}});
   async function call(method,body,auth){const req={method,query:{},protocol:'https',headers:{host:'www.santaradio.co.uk',origin:'https://www.santaradio.co.uk',authorization:auth},body};let status=200,payload;const res={set(){return this;},status(s){status=s;return this;},json(p){payload=p;return this;}};await handler(req,res);return {status,payload};}
+  assert.equal((await call('PATCH',{action:'examples',ids:['example-davis'],visible:false})).status,401);
+  assert.equal((await call('PATCH',{action:'examples',ids:[id],visible:false},'owner')).status,400);
+  assert.equal((await call('PATCH',{action:'examples',ids:['example-davis'],visible:false},'owner')).status,200);
+  let config=(await treeList(false,pool)).settings;
+  assert.deepEqual(visibleExampleTrees(config).map(e=>e.id),['example-freckle','example-wilks']);
+  assert.equal(config.closesAt,settings.closesAt);
+  assert.equal((await pool.query('SELECT count(*)::int AS count FROM tree_contest_entries')).rows[0].count,1);
+  await call('PATCH',{action:'examples',ids:EXAMPLE_TREES.map(e=>e.id),visible:false},'owner');
+  assert.equal(visibleExampleTrees((await treeList(false,pool)).settings).length,0);
+  await call('PATCH',{action:'examples',ids:['example-davis'],visible:true},'owner');
+  assert.deepEqual(visibleExampleTrees((await treeList(false,pool)).settings).map(e=>e.id),['example-davis']);
+  await call('PATCH',{action:'settings',settings},'owner');
+  assert.deepEqual(visibleExampleTrees((await treeList(false,pool)).settings).map(e=>e.id),['example-davis']);
   assert.equal((await call('PATCH',{action:'approve',id})).status,401);
   assert.equal((await call('PATCH',{action:'approve',id},'owner')).status,404);
   assert.equal((await call('POST',{action:'verify-entry',id,code:'000000'})).status,400);
