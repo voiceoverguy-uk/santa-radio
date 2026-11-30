@@ -15,3 +15,4 @@ CREATE TABLE IF NOT EXISTS santa_youtube_adverts(id text PRIMARY KEY,title text 
 CREATE TABLE IF NOT EXISTS santa_youtube_ad_control(id integer PRIMARY KEY CHECK(id=1),advert_id text NOT NULL,command_id text NOT NULL,expires_at timestamptz NOT NULL);
 CREATE TABLE IF NOT EXISTS santa_youtube_ad_settings(id integer PRIMARY KEY CHECK(id=1),automatic boolean NOT NULL DEFAULT true,interval_minutes integer NOT NULL DEFAULT 4 CHECK(interval_minutes IN (1,2,3,4,5,10,15)));
 CREATE TABLE IF NOT EXISTS santa_youtube_ad_preferences(advert_id text PRIMARY KEY,enabled boolean NOT NULL DEFAULT true);
+ALTER TABLE santa_youtube_ad_preferences ADD COLUMN IF NOT EXISTS duration_seconds integer NOT NULL DEFAULT 10 CHECK(duration_seconds IN (5,10,15,20,30,45,60));
