@@ -1,3 +1,4 @@
+import { filterYouTubeText, filterYouTubeMessage } from './youtube-profanity.js';
 import { databasePool } from './name-request-store.js';
 const fail = (message, status=400) => Object.assign(new Error(message), {status});
 const count = value => value == null ? null : Number(value);
@@ -17,7 +18,7 @@ export function validateReview(body) {
   const text = typeof body.text === 'string' ? body.text.trim() : '';
   if (body.status === 'approved' && (!text || text.length > 500 || /[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(text)))
     throw fail('Enter display text of 1–500 characters.');
-  return {...body, text};
+  return {...body, text:filterYouTubeText(text)};
 }
 export async function ingestYouTubeMessages(client, videoId, items) {
   const textMessages=(items || []).filter(item=>item.snippet?.type==='textMessageEvent' && item.id &&
@@ -134,13 +135,13 @@ export function createYouTubeService({env=process.env, pool=databasePool, fetche
     const duplicates=[...users.values()].filter(group=>group.messages.length>1).sort((a,b)=>b.messages.length-a.messages.length);
     const s=state.rows[0] || {};
     return {configured:!!env.YOUTUBE_API_KEY,videoId:id,stats:s.stats || null,syncedAt:s.synced_at || null,
-      notice:s.notice || null,nextPollAt:s.next_poll_at || null,counts:{...Object.fromEntries(counts.rows.map(r=>[r.status,r.count])),duplicates:duplicates.length},groupCounts:Object.fromEntries(counts.rows.map(r=>[r.status,r.groups])),messages:requestedStatus==='duplicates'?duplicates:items.rows,page,status:requestedStatus};
+      notice:s.notice || null,nextPollAt:s.next_poll_at || null,counts:{...Object.fromEntries(counts.rows.map(r=>[r.status,r.count])),duplicates:duplicates.length},groupCounts:Object.fromEntries(counts.rows.map(r=>[r.status,r.groups])),messages:(requestedStatus==='duplicates'?duplicates:items.rows).map(filterYouTubeMessage),page,status:requestedStatus};
   }
   async function ticker() {
     const {rows}=await pool().query(`SELECT id,display_text AS text FROM santa_youtube_messages
       WHERE video_id=$1 AND status='approved' AND reviewed_at>now()-interval '24 hours' AND display_text IS NOT NULL AND captured_at>now()-interval '7 days'
       ORDER BY reviewed_at DESC,id LIMIT 50`,[videoId()]);
-    return {videoId:videoId(),messages:rows};
+    return {videoId:videoId(),messages:rows.map(filterYouTubeMessage)};
   }
   return {sync,review,report,ticker};
 }
