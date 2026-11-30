@@ -41,6 +41,17 @@ test('durable collection deduplicates, approvals stay private until approved, st
  assert.deepEqual((await service.ticker()).messages,[{id:'two',text:'Selected wish'}]);
  assert.equal((await service.report()).messages[0].id,'other','another author cannot be dismissed with the group');
  assert.equal((await service.report({status:'dismissed'})).messages[0].id,'three');
+ await service.review({id:'three',revision:1,status:'approved',text:'Another wish'});
+ const duplicates=await service.report({status:'duplicates'});assert.equal(duplicates.counts.duplicates,1);assert.equal(duplicates.messages[0].messages.length,2);
+ await service.review({id:'three',revision:2,status:'dismissed'});
+ assert.equal((await service.report({status:'duplicates'})).messages.length,0,'removed extra no longer appears as a ticker duplicate');
+ await query("UPDATE santa_youtube_messages SET reviewed_at=now()-interval '25 hours' WHERE id='two'");
+ await service.review({id:'two',revision:1,status:'approved',text:'Edited old wish'});
+ assert.equal((await service.ticker()).messages.length,0,'editing does not extend the 24-hour approval');
+ assert.equal((await service.report({status:'approved'})).messages.length,0,'expired approvals disappear from active approved list');
+ await service.review({id:'two',revision:2,status:'pending'});
+ await service.review({id:'two',revision:3,status:'approved',text:'Fresh approval'});
+ assert.equal((await service.ticker()).messages.length,1,'reapproval starts a fresh 24-hour window');
  await query("UPDATE santa_youtube_state SET next_poll_at=now()-interval '1 second'");
  const failing=createYouTubeService({pool:()=>pool,env:{YOUTUBE_API_KEY:'secret'},fetcher:async()=>({ok:false,json:async()=>({error:{errors:[{reason:'quotaExceeded'}]}})})});
  await failing.sync();assert.match((await failing.report()).notice,/quota/);

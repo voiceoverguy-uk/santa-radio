@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useCookieConsent } from '../privacy/CookieConsentProvider.jsx';
 import ExternalMediaConsent from '../components/ExternalMediaConsent.jsx';
 import './YouTubeLive.css';
+function shuffleWishes(items){const result=[...items];for(let i=result.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[result[i],result[j]]=[result[j],result[i]];}return result;}
 export default function YouTubeLive() {
   const {ready,homepageTVAllowed}=useCookieConsent();
   const [feed,setFeed]=useState({videoId:'mMrHniQJNCM',messages:[]});
@@ -48,7 +49,7 @@ export default function YouTubeLive() {
           const incoming=new Map(result.messages.map(message=>[message.id,message]));
           const retained=previous.messages.filter(message=>incoming.has(message.id)).map(message=>incoming.get(message.id));
           const known=new Set(retained.map(message=>message.id));
-          return {...result,messages:[...retained,...result.messages.filter(message=>!known.has(message.id)).reverse()]};
+          return {...result,messages:previous.messages.length?[...retained,...result.messages.filter(message=>!known.has(message.id)).reverse()]:shuffleWishes(result.messages)};
         });
       } catch {if(alive)setFeed(previous=>({...previous,messages:[]}));}
       finally {clearTimeout(timeout);if(alive)timer=setTimeout(refresh,15000);}

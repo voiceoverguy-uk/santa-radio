@@ -97,7 +97,7 @@ export function createYouTubeService({env=process.env, pool=databasePool, fetche
     const client=await pool().connect();
     try {
       await client.query('BEGIN');
-      const result=await client.query(`UPDATE santa_youtube_messages SET status=$3,display_text=$4,reviewed_at=now(),revision=revision+1
+      const result=await client.query(`UPDATE santa_youtube_messages SET status=$3,display_text=$4,reviewed_at=CASE WHEN status='approved' AND $3='approved' THEN reviewed_at ELSE now() END,revision=revision+1
         WHERE id=$1 AND video_id=$2 AND revision=$5 AND status<>'removed' RETURNING id,author_id`,[b.id,videoId(),b.status,b.status==='approved'?b.text:null,b.revision]);
       if (!result.rowCount) throw fail('This message changed or was removed. Refresh before reviewing it.',409);
       if(result.rows[0].author_id && b.dismissIds?.length && ['approved','dismissed'].includes(b.status)) {
@@ -109,29 +109,36 @@ export function createYouTubeService({env=process.env, pool=databasePool, fetche
   }
 
   async function report(query={}) {
-    const status=query.status || 'pending';
+    const requestedStatus=query.status || 'pending';
+    const status=requestedStatus==='duplicates'?'approved':requestedStatus;
     const page=Number(query.page || 1);
     if (!['pending','approved','dismissed','removed'].includes(status) || !Number.isSafeInteger(page) || page<1 || page>10000) throw fail('Invalid queue page.');
     const db=pool(),id=videoId();
-    const [state,counts,items]=await Promise.all([
+    const [state,counts,items,activeApproved]=await Promise.all([
       db.query('SELECT stats,synced_at,notice,next_poll_at FROM santa_youtube_state WHERE video_id=$1',[id]),
-      db.query("SELECT status,count(*)::integer AS count,count(DISTINCT COALESCE(author_id,id))::integer AS groups FROM santa_youtube_messages WHERE video_id=$1 AND captured_at>now()-interval '7 days' GROUP BY status",[id]),
+      db.query("SELECT status,count(*)::integer AS count,count(DISTINCT COALESCE(author_id,id))::integer AS groups FROM santa_youtube_messages WHERE video_id=$1 AND captured_at>now()-interval '7 days' AND (status<>'approved' OR reviewed_at>now()-interval '24 hours') GROUP BY status",[id]),
       db.query(status==='pending'?`WITH ranked AS (
         SELECT *,row_number() OVER(PARTITION BY COALESCE(author_id,id) ORDER BY published_at DESC,id) AS rank
-        FROM santa_youtube_messages WHERE video_id=$1 AND status=$2 AND captured_at>now()-interval '7 days'
+        FROM santa_youtube_messages WHERE video_id=$1 AND status=$2 AND captured_at>now()-interval '7 days' AND (status<>'approved' OR reviewed_at>now()-interval '24 hours')
       ) SELECT r.id,r.author,r.message,r.published_at AS "publishedAt",r.status,r.display_text AS "displayText",r.revision,
-        (SELECT count(*)::integer FROM santa_youtube_messages a WHERE a.video_id=$1 AND a.author_id=r.author_id AND a.status='approved' AND a.captured_at>now()-interval '7 days') AS "approvedCount",
+        (SELECT count(*)::integer FROM santa_youtube_messages a WHERE a.video_id=$1 AND a.author_id=r.author_id AND a.status='approved' AND a.reviewed_at>now()-interval '24 hours' AND a.captured_at>now()-interval '7 days') AS "approvedCount",
         (SELECT jsonb_agg(x) FROM (SELECT id,author,message,published_at AS "publishedAt",status,display_text AS "displayText",revision FROM ranked a WHERE COALESCE(a.author_id,a.id)=COALESCE(r.author_id,r.id) ORDER BY published_at DESC,id LIMIT 50) x) AS alternatives
         FROM ranked r WHERE rank=1 ORDER BY published_at DESC,id LIMIT 25 OFFSET $3`:`SELECT id,author,message,published_at AS "publishedAt",status,display_text AS "displayText",revision
-        FROM santa_youtube_messages WHERE video_id=$1 AND status=$2 AND captured_at>now()-interval '7 days'
-        ORDER BY published_at DESC,id LIMIT 25 OFFSET $3`,[id,status,(page-1)*25])]);
+        FROM santa_youtube_messages WHERE video_id=$1 AND status=$2 AND captured_at>now()-interval '7 days' AND (status<>'approved' OR reviewed_at>now()-interval '24 hours')
+        ORDER BY published_at DESC,id LIMIT 25 OFFSET $3`,[id,status,(page-1)*25]),
+      db.query(`SELECT id,author,author_id AS "authorId",message,published_at AS "publishedAt",status,display_text AS "displayText",revision
+        FROM santa_youtube_messages WHERE video_id=$1 AND status='approved' AND reviewed_at>now()-interval '24 hours' AND display_text IS NOT NULL AND captured_at>now()-interval '7 days'
+        ORDER BY reviewed_at DESC,id LIMIT 50`,[id])]);
+    const users=new Map();
+    for(const message of activeApproved.rows){if(!message.authorId)continue;const group=users.get(message.authorId)||{id:message.authorId,author:message.author,messages:[]};group.messages.push(message);users.set(message.authorId,group);}
+    const duplicates=[...users.values()].filter(group=>group.messages.length>1).sort((a,b)=>b.messages.length-a.messages.length);
     const s=state.rows[0] || {};
     return {configured:!!env.YOUTUBE_API_KEY,videoId:id,stats:s.stats || null,syncedAt:s.synced_at || null,
-      notice:s.notice || null,nextPollAt:s.next_poll_at || null,counts:Object.fromEntries(counts.rows.map(r=>[r.status,r.count])),groupCounts:Object.fromEntries(counts.rows.map(r=>[r.status,r.groups])),messages:items.rows,page,status};
+      notice:s.notice || null,nextPollAt:s.next_poll_at || null,counts:{...Object.fromEntries(counts.rows.map(r=>[r.status,r.count])),duplicates:duplicates.length},groupCounts:Object.fromEntries(counts.rows.map(r=>[r.status,r.groups])),messages:requestedStatus==='duplicates'?duplicates:items.rows,page,status:requestedStatus};
   }
   async function ticker() {
     const {rows}=await pool().query(`SELECT id,display_text AS text FROM santa_youtube_messages
-      WHERE video_id=$1 AND status='approved' AND display_text IS NOT NULL AND captured_at>now()-interval '7 days'
+      WHERE video_id=$1 AND status='approved' AND reviewed_at>now()-interval '24 hours' AND display_text IS NOT NULL AND captured_at>now()-interval '7 days'
       ORDER BY reviewed_at DESC,id LIMIT 50`,[videoId()]);
     return {videoId:videoId(),messages:rows};
   }

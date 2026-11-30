@@ -49,7 +49,7 @@ export default function YouTubeDashboard({ownerToken}) {
   },[ownerToken,status,page]);
   useEffect(()=>{request(collect?{action:'sync'}:undefined);const timer=setInterval(()=>request(collect?{action:'sync'}:undefined),15000);
     return()=>{clearInterval(timer);version.current++;};},[request,collect]);
-  const pages=Math.max(1,Math.ceil(((status==='pending'?data?.groupCounts?.pending:data?.counts?.[status])||0)/25));
+  const pages=status==='duplicates'?1:Math.max(1,Math.ceil(((status==='pending'?data?.groupCounts?.pending:data?.counts?.[status])||0)/25));
   return <section className="youtube-dashboard" id="youtube-live"><header><p>YOUTUBE · SANTA RADIO</p><h2>Live chat & channel stats</h2>
     <a href="/santa-radio-youtube-live" target="_blank" rel="noreferrer">Open live page and ticker</a> · <a href="/santa-radio-youtube-overlay" target="_blank" rel="noreferrer">Open broadcast overlay</a></header>
     <p>Approve messages here to publish them on the website. Dismiss and remove only affect this site.</p>
@@ -61,10 +61,11 @@ export default function YouTubeDashboard({ownerToken}) {
     <p className="youtube-note">Stats updated: {time(data?.stats?.fetchedAt)}. Subscribers may be rounded. Missing figures mean YouTube hasn’t supplied them.</p>
     <div className="youtube-actions"><label><input type="checkbox" checked={collect} onChange={e=>setCollect(e.target.checked)}/> Collect while this dashboard is open</label>
       <button disabled={busy} onClick={()=>request({action:'sync'})}>{busy?'Refreshing…':'Refresh YouTube'}</button></div>
-    <p className="youtube-note">Chat checks at most once a minute; stats every five minutes. Last successful chat check: {time(data?.syncedAt)}. Recent history may be incomplete. Messages expire after seven days.</p>
-    <div className="youtube-actions" aria-label="Filter messages">{['pending','approved','dismissed','removed'].map(tab=><button key={tab} disabled={busy} aria-pressed={status===tab} onClick={()=>{setStatus(tab);setPage(1);}}>{tab[0].toUpperCase()+tab.slice(1)} ({data?.counts?.[tab]||0})</button>)}</div>
+    <p className="youtube-note">Chat checks at most once a minute; stats every five minutes. Last successful chat check: {time(data?.syncedAt)}. Recent history may be incomplete. Approved wishes leave the ticker after 24 hours. Chat records are kept for seven days.</p>
+    <div className="youtube-actions" aria-label="Filter messages">{['pending','approved','duplicates','dismissed','removed'].map(tab=><button key={tab} disabled={busy} aria-pressed={status===tab} onClick={()=>{setStatus(tab);setPage(1);}}>{tab[0].toUpperCase()+tab.slice(1)} ({data?.counts?.[tab]||0})</button>)}</div>
     <p>Pending messages are grouped by YouTube user. Only the selected, approved text is published. Check names and wording before approving.</p>
-    {data?.messages.map(message=><UserMessages key={message.id} message={message} busy={busy} onReview={(m,s,text,dismissIds)=>request({action:'review',id:m.id,revision:m.revision,status:s,text,dismissIds})}/>)}
+    {status==='duplicates'&&<p>Users with multiple wishes among the 50 messages currently in the ticker. Remove extras to stop them scrolling; they move to Dismissed.</p>}
+    {data?.status===status&&data.messages.map(message=>status==='duplicates'?<section key={message.id} className="youtube-duplicates"><h3>{message.author} · {message.messages.length} wishes in the ticker</h3>{message.messages.map(item=><Message key={item.id} message={item} busy={busy} onReview={(m,s,text)=>request({action:'review',id:m.id,revision:m.revision,status:s,text})}/>)}</section>:<UserMessages key={message.id} message={message} busy={busy} onReview={(m,s,text,dismissIds)=>request({action:'review',id:m.id,revision:m.revision,status:s,text,dismissIds})}/>)}
     {data&&!data.messages.length&&<p>No {status} messages{page>1?' on this page':''}.</p>}
     {!data&&!error&&<p role="status">Loading YouTube dashboard…</p>}
     <div className="youtube-actions"><button disabled={busy||page<=1} onClick={()=>setPage(n=>n-1)}>Previous</button><span>Page {page} of {pages}</span><button disabled={busy||page>=pages} onClick={()=>setPage(n=>n+1)}>Next</button></div>
