@@ -13,6 +13,7 @@ const API = '/api/christmas-contenders';
 const ATTEMPT_KEY = 'santa-radio-contender-attempt-v1';
 const REQUEST_TIMEOUT = 10_000;
 const POLL_INTERVAL = 30_000;
+const contenderUrl = entry => `https://www.santaradio.co.uk/christmas-contenders#${encodeURIComponent(entry.anchor || entry.id)}`;
 
 function dateLabel(value) {
   if (!value) return 'Date to be confirmed';
@@ -265,8 +266,7 @@ export default function ChristmasContenders() {
   }, []);
 
   const shareEntry = async entry => {
-    const url = new URL(window.location.href);
-    url.hash = entry.anchor || entry.id;
+    const url = new URL(contenderUrl(entry));
     const shareData = { title: `${entry.artist} — ${entry.title}`, url: url.toString() };
     if (navigator.share) {
       try {
@@ -511,8 +511,12 @@ export default function ChristmasContenders() {
                     <span>{demo ? 'Demo ballots' : Number.isFinite(entry.total) ? 'Votes' : 'Votes unavailable'}</span>
                     <strong>{Number.isFinite(entry.total) ? entry.total.toLocaleString('en-GB') : '—'}</strong>
                   </div>
-                  <button className="contender-share" type="button" onClick={() => shareEntry(entry)}>Share</button>
-                  {!demo && <ContenderPictureDownload entry={entry} />}
+                  <div className="contender-social" role="group" aria-label={`Share ${entry.title}`}>
+                    <a className="contender-share" href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(contenderUrl(entry))}`} target="_blank" rel="noopener noreferrer">Facebook</a>
+                    <a className="contender-share" href={`https://x.com/intent/tweet?url=${encodeURIComponent(contenderUrl(entry))}&text=${encodeURIComponent(`Listen to ${entry.title} by ${entry.artist} on Santa Radio’s Christmas Contenders!`)}`} target="_blank" rel="noopener noreferrer">X / Twitter</a>
+                    {!demo && <ContenderPictureDownload entry={entry} instagram shareUrl={contenderUrl(entry)} />}
+                    <button className="contender-share" type="button" onClick={() => shareEntry(entry)}>Share link</button>
+                  </div>
                   <label className={`contender-select${!selectable ? ' contender-select--disabled' : ''}`}>
                     <input
                       type="checkbox" name="contender-selection"

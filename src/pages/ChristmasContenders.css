@@ -670,3 +670,36 @@
   .contender-select__tick,
   .contender-vote-button { transition: none; }
 }
+
+/* Album cards keep listening, voting and sharing together. */
+.contenders-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.contender-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 14px;
+  min-width: 0;
+  padding: 16px;
+}
+.contender-card__art-wrap { width: 100%; align-self: stretch; }
+.contender-card__identity { display: block; }
+.contender-card h3 { font-size: 1.1rem; line-height: 1.35; }
+.contender-card__title { font-size: 1rem; margin-top: 6px; }
+.contender-card__eyebrow { font-size: .75rem; }
+.contender-card__audio, .contender-card__unavailable { margin-top: auto; }
+.contender-card__actions { flex-direction: column; align-items: stretch; gap: 12px; }
+.contender-card__count { width: 100%; justify-content: space-between; border-bottom: 1px solid #d4af3733; padding-bottom: 10px; }
+.contender-card__count span { font-size: .875rem; }
+.contender-card__count strong { font-size: 1.15rem; }
+.contender-social { display: flex; flex-wrap: wrap; gap: 6px; }
+.contender-social .contender-share {
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid #ead39a55; border-radius: 8px; padding: 8px 10px;
+  min-height: 44px; font-size: .875rem; text-decoration: none; margin: 0;
+}
+.contender-social .contender-share:hover { background: #ead39a15; border-color: var(--cc-gold); }
+.contender-social .contender-share:focus-visible { outline: 2px solid var(--cc-bright); outline-offset: 3px; }
+.contender-select { min-height: 44px; font-size: .875rem; align-self: stretch; }
+.contender-card:has(.contender-select input:checked) { border-color: var(--cc-gold); box-shadow: 0 0 0 1px var(--cc-gold); }
+@media (max-width: 1000px) { .contenders-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .contenders-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; } }
