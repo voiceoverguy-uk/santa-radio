@@ -152,7 +152,7 @@
   outline-offset: -2px;
 }
 
-.contender-wave-player__wave.is-unavailable .contender-wave-player__seek { cursor: pointer; }
+.contender-wave-player__wave.is-placeholder .contender-wave-player__bars { opacity: .65; }
 
 .contender-wave-player__notice {
   color: #c2cec0;

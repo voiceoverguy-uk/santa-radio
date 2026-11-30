@@ -7,7 +7,7 @@ import { Link } from 'react-router-dom';
 import { useRadio } from '../components/RadioProvider.jsx';
 import ContenderWaveformPlayer from '../components/ContenderWaveformPlayer.jsx';
 import { votingStatus } from '../lib/contenders.js';
-import { createContenderOrdering } from '../lib/contender-order.js';
+import { createContenderOrdering, sortContendersByVotes } from '../lib/contender-order.js';
 import './ChristmasContenders.css';
 
 const API = '/api/christmas-contenders';
@@ -90,6 +90,7 @@ export default function ChristmasContenders() {
   const radio = useRadio();
   const [data, setData] = useState(null);
   const [entries, setEntries] = useState([]);
+  const [orderMode, setOrderMode] = useState('random');
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const [serverOffset, setServerOffset] = useState(0);
@@ -288,6 +289,14 @@ export default function ChristmasContenders() {
     }
   };
 
+  const displayedEntries = orderMode === 'votes' ? sortContendersByVotes(entries) : entries;
+
+  const randomiseEntries = () => {
+    entryOrdering.current = createContenderOrdering();
+    setEntries(current => entryOrdering.current(current));
+    setOrderMode('random');
+  };
+
   const chooseEntry = entryId => {
     if (pending || alreadyUsed || unresolved) return;
     setSelectedEntryId(entryId);
@@ -452,6 +461,7 @@ export default function ChristmasContenders() {
     <main className="christmas-contenders" onFocusCapture={keepFocusClear}>
       <section className="contenders-hero starry-bg">
         <div className="contenders-hero__inner">
+          <img className="contenders-hero__logo" src="/contenders/christmas-contenders-logo.webp" alt="Santa Radio Christmas Contenders" width="760" height="422" />
           <p className="contenders-kicker">Christmas Contenders · 2026</p>
           <h1>Five artists will join our Christmas playlist</h1>
           <p className="contenders-intro">
@@ -471,6 +481,10 @@ export default function ChristmasContenders() {
               <p className="contenders-kicker">THE LISTENING ROOM - Studio C</p>
               <h2 id="contenders-list-title">Meet the contenders</h2>
             </div>
+            <div className="contenders-sort" role="group" aria-label="Sort contenders">
+              <button type="button" aria-pressed={orderMode === 'votes'} onClick={() => setOrderMode('votes')}>Most votes</button>
+              <button type="button" aria-pressed={orderMode === 'random'} onClick={randomiseEntries}>Random order</button>
+            </div>
           </header>
 
           {loading ? <div className="contender-skeleton" aria-label="Loading contenders">
@@ -482,7 +496,7 @@ export default function ChristmasContenders() {
             <button type="button" onClick={() => load(true)}>Try again</button>
           </div> : entries.length ? <fieldset className="contenders-grid">
             <legend className="sr-only">Choose one song for your vote</legend>
-            {entries.map(entry => {
+            {displayedEntries.map(entry => {
               const demo = entry.mode === 'demo';
               const selectable = !alreadyUsed && !pending && !unresolved && !(demo && data?.realVotingEnabled);
               return <article className={`contender-card${demo ? '' : ' contender-card--live'}`} id={entry.anchor || entry.id} key={entry.id}>
@@ -508,10 +522,6 @@ export default function ChristmasContenders() {
                   />
                 </div> : <p className="contender-card__unavailable">Recording unavailable.</p>}
                 <div className="contender-card__actions">
-                  <div className="contender-card__count">
-                    <span>{demo ? 'Demo ballots' : Number.isFinite(entry.total) ? 'Votes' : 'Votes unavailable'}</span>
-                    <strong>{Number.isFinite(entry.total) ? entry.total.toLocaleString('en-GB') : '—'}</strong>
-                  </div>
                   <div className="contender-social" role="group" aria-label={`Share ${entry.title}`}>
                     <a className="contender-share" href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(contenderUrl(entry))}`} target="_blank" rel="noopener noreferrer" aria-label="Share on Facebook" title="Share on Facebook"><ContenderSocialIcon platform="facebook" /></a>
                     <a className="contender-share" href={`https://x.com/intent/tweet?url=${encodeURIComponent(contenderUrl(entry))}&text=${encodeURIComponent(`Listen to ${entry.title} by ${entry.artist} on Santa Radio’s Christmas Contenders!`)}`} target="_blank" rel="noopener noreferrer" aria-label="Share on X / Twitter" title="Share on X / Twitter"><ContenderSocialIcon platform="x" /></a>
@@ -529,6 +539,7 @@ export default function ChristmasContenders() {
                     />
                     <span className="contender-select__tick" aria-hidden="true" />
                     <span>{demo && data?.realVotingEnabled ? 'Demo — listen only' : 'Vote for Song'}</span>
+                    <span className="contender-vote-count" title={Number.isFinite(entry.total) ? `${entry.total.toLocaleString('en-GB')} ${demo ? 'demo ballots' : 'votes'}` : 'Votes unavailable'} aria-label={Number.isFinite(entry.total) ? `${entry.total.toLocaleString('en-GB')} ${demo ? 'demo ballots' : 'votes'}` : 'Votes unavailable'}>{Number.isFinite(entry.total) ? entry.total.toLocaleString('en-GB') : '—'}</span>
                   </label>
                 </div>
               </article>;

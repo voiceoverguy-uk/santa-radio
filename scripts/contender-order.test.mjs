@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createContenderOrdering } from '../src/lib/contender-order.js';
+import { createContenderOrdering, sortContendersByVotes } from '../src/lib/contender-order.js';
 import { sourceContenderCatalogue } from '../src/lib/contenders.js';
 
 const ids = entries => entries.map(entry => entry.id);
@@ -56,4 +56,11 @@ test('new entries append without disturbing the first-load order', () => {
   const initial = ids(order(sourceContenderCatalogue));
   const result = order([{id:'new-recording',anchor:'new-recording'}, ...sourceContenderCatalogue]);
   assert.deepEqual(ids(result), [...initial, 'new-recording']);
+});
+
+test('most votes sorts descending, preserves ties and places unavailable totals last', () => {
+  const entries = [{id:'unknown',total:null},{id:'a',total:4},{id:'b',total:9},{id:'c',total:4},{id:'zero',total:0}];
+  assert.deepEqual(ids(sortContendersByVotes(entries)), ['b','a','c','zero','unknown']);
+  assert.equal(entries[0].id, 'unknown');
+  assert.deepEqual(ids(sortContendersByVotes(entries.map(e => e.id === 'a' ? {...e,total:12} : e))), ['a','b','c','zero','unknown']);
 });

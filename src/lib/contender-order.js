@@ -24,3 +24,9 @@ export function createContenderOrdering(random = Math.random) {
     return order.map(id => byId.get(id)).filter(Boolean);
   };
 }
+
+// Keep the visitor's random order for ties; unknown totals follow known counts.
+export function sortContendersByVotes(entries) {
+  const total = entry => Number.isFinite(entry.total) ? entry.total : -1;
+  return [...entries].sort((a, b) => total(b) - total(a));
+}
