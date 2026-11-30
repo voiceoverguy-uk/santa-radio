@@ -1,3 +1,4 @@
+import { youtubeLive } from './youtube-live.js';
 import { recordElfShareClick, elfShareClickReport } from './elf-share-statistics.js';
 import { recordElfDownload, elfDownloadReport } from './elf-download-statistics.js';
 import { copySharedVoucher, listSharedVouchers } from './shared-voucher-dashboard.js';
@@ -24,7 +25,7 @@ import { verifyReceipt, recordEngagement, recordDownload, statisticsReport } fro
 import { listNameRequests, recordNameRequest } from './name-request-store.js';
 import { normaliseRequestedName } from '../src/lib/santaNameRequests.js';
 import { getClerkProxyHost } from './middlewares/clerkProxyMiddleware.js';
-export function createStatisticsHandler({ allowed=validOwnerToken, todos=dashboardTodos, report=statisticsReport, download=recordDownload, engagement=recordEngagement,
+export function createStatisticsHandler({ allowed=validOwnerToken, youtube=youtubeLive, todos=dashboardTodos, report=statisticsReport, download=recordDownload, engagement=recordEngagement,
   androidInstalls=androidInstallReport, appleDownloads=appleDownloadReport, elfShares=elfShareClickReport, elfShare=recordElfShareClick, elfDownloads=elfDownloadReport, elfDownload=recordElfDownload, checkerDownloads=checkerDownloadReport, checkerDownload=recordCheckerDownload, checkerLimit=consumeNameAccess,
   requests=listNameRequests, complete=recordNameRequest, dismiss=dismissNameRequest, paid=paidStatistics, emails=websiteEmailStatistics, songs=songSubmissionStatistics, recordingStatus=requestRecordingStatus, friends=listFriendVouchers, dadVouchers=listDadVouchers, copyVoucher=markVoucherCopied, sharedVouchers=listSharedVouchers, copyShared=copySharedVoucher }={}) {
   return async (req,res) => {
@@ -77,7 +78,21 @@ export function createStatisticsHandler({ allowed=validOwnerToken, todos=dashboa
         if (action === 'download') await download(id); else await engagement(id, action);
         return res.json({ok:true});
       }
+      if(req.method==='GET' && req.query?.view==='youtube-ticker') return res.json(await youtube.ticker());
       if(!allowed(req)) return res.status(401).json({error:'Enter your private Studio owner token to view this dashboard.'});
+      if(req.query?.view==='youtube') {
+        try {
+          if(req.method==='PATCH') {
+            if(req.body?.action==='sync') await youtube.sync();
+            else if(req.body?.action==='review') await youtube.review(req.body);
+            else return res.status(400).json({error:'Invalid YouTube action.'});
+          }
+          return res.json(await youtube.report(req.query));
+        } catch(error) {
+          if([400,409,503].includes(error.status)) return res.status(error.status).json({error:error.message});
+          throw error;
+        }
+      }
       if (req.query?.view === 'dad-support') {
         try {
           if (req.method === 'GET') return res.json(await dadSupportReport(req.query.reference));

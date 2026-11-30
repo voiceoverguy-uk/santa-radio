@@ -1,3 +1,4 @@
+import YouTubeLive from './pages/YouTubeLive.jsx';
 import MyElfName from './pages/MyElfName.jsx';
 import KammyChristmasSpecial from './pages/KammyChristmasSpecial.jsx';
 import SantaReview from './pages/SantaReview.jsx';
@@ -91,6 +92,7 @@ function WebsiteLayout() {
         <Route path={STUDIO_PATH} element={<WorkshopAccessGate><SantaMessageWorkshop /></WorkshopAccessGate>} />
         {STUDIO_ALIASES.map(path => <Route key={path} path={path} element={<StudioRedirect />} />)}
         <Route path="/my-santa-messages/*" element={<MySantaMessages />} />
+        <Route path="/santa-radio-youtube-live" element={<YouTubeLive />} />
         <Route path="/santa-dashboard" element={<SantaDashboard />} />
         <Route path="/request-names" element={<Navigate to="/santa-dashboard" replace />} />
         <Route path="/sign-in/*" element={<SantaStaffShell mode="sign-in" />} />

@@ -30,8 +30,24 @@ if (process.env.VERCEL_ENV === 'production') {
     await client.query(await readFile(new URL('../database/app-promotions.sql', import.meta.url), 'utf8'));
     await seedPromotionLibrary(client, await readFile(new URL('../public/images/app-promotions/black-friday.jpg', import.meta.url)));
     await seedPromotionLibrary(client, await readFile(new URL('../public/images/app-promotions/santa-dash.jpg', import.meta.url)), 'santaDash');
+    await client.query(await readFile(new URL('../database/youtube-live.sql', import.meta.url), 'utf8'));
+    await client.query('SELECT video_id FROM santa_youtube_state LIMIT 0; SELECT id,status FROM santa_youtube_messages LIMIT 0');
+    console.log('YouTube live schema verified.');
     await client.query('COMMIT');
     console.log('Name-request schema verified; existing requests preserved.');
+    if (process.env.YOUTUBE_API_KEY) {
+      const { youtubeLive } = await import('../server/youtube-live.js');
+      const { databasePool } = await import('../server/name-request-store.js');
+      try {
+        const before = await youtubeLive.report();
+        if (!before.stats) {
+          await youtubeLive.sync();
+          const after = await youtubeLive.report();
+          if (!after.stats || after.notice) throw Object.assign(new Error('YouTube first-run verification failed'), {code:'YOUTUBE_SETUP_FAILED'});
+          console.log('YouTube live connection verified; pending messages:', after.counts.pending || 0);
+        }
+      } finally { await databasePool().end(); }
+    }
   } catch (error) {
     await client.query('ROLLBACK').catch(() => {});
     console.error('Name-request schema migration failed', { code: error.code || 'UNEXPECTED' });

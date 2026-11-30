@@ -1,3 +1,4 @@
+import YouTubeDashboard from './components/YouTubeDashboard.jsx';
 import { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
@@ -12,7 +13,7 @@ import SantaRequestLedger from './components/SantaRequestLedger.jsx';
 import './pages/SantaDashboard.css';
 
 const tool = new URLSearchParams(location.search).get('tool');
-const sections = ['contenders', 'vouchers', 'dad-support', 'useful-links', 'ledger'];
+const sections = ['youtube', 'contenders', 'vouchers', 'dad-support', 'useful-links', 'ledger'];
 
 function AppStats({ token }) {
   const [revision, setRevision] = useState(0);
@@ -52,9 +53,10 @@ function DashboardTool() {
   return <main className="santa-dashboard">
     {tool === 'contenders' && <ContenderManager ownerToken={token} onPublish={() => {}} />}
     {tool === 'dad-support' && <DadRecordingSupport ownerToken={token} />}
+    {tool === 'youtube' && <YouTubeDashboard ownerToken={token} />}
     {tool === 'useful-links' && <><details className="stats-app-tool" onToggle={event => setStatsOpen(event.currentTarget.open)}>
       <summary>Stats overview</summary>{statsOpen && <AppStats token={token} />}
-    </details><DashboardUsefulLinks /><CatalogueArtworkManager ownerToken={token} /></>}
+    </details><details><summary>YouTube live chat & stats</summary><YouTubeDashboard ownerToken={token} /></details><DashboardUsefulLinks /><CatalogueArtworkManager ownerToken={token} /></>}
     {(tool === 'vouchers' || tool === 'useful-links') && <FriendVouchers ownerToken={token} />}
   </main>;
 }

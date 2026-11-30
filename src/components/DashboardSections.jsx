@@ -9,6 +9,7 @@ const messageTools = [
 ];
 
 const sections = [
+  { id: 'youtube', label: 'YouTube live', icon: Film, anchors: ['youtube-live'] },
   { id: 'overview', label: 'Overview', icon: LayoutDashboard, anchors: ['stats-overview', 'website-visitors-title'] },
   { id: 'message-maker', label: 'Message Maker', icon: Mail, anchors: messageTools.map(([id]) => id) },
   { id: 'vouchers', label: 'Dads & Kids Vouchers', icon: Ticket, anchors: ['voucher-heading'] },
@@ -39,7 +40,7 @@ export function useDashboardAnchor() {
 const ActiveSection = createContext('overview');
 
 export function DashboardSections({ anchor, children }) {
-  const current = sections.find(s => s.id === anchor || s.anchors.includes(anchor)) ?? sections[0];
+  const current = sections.find(s => s.id === anchor || s.anchors.includes(anchor)) ?? sections.find(s => s.id === 'overview');
   const content = useRef(null);
   useEffect(() => {
     // A bookmark can point into a panel that did not exist until the dashboard unlocked.
