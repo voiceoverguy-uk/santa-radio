@@ -14,3 +14,25 @@
 .youtube-dashboard .youtube-effect-controls button{min-height:38px;margin:0;padding:.45rem .65rem;white-space:nowrap;font-size:.875rem;line-height:1.3}
 .youtube-dashboard .youtube-effect-controls a{display:inline-flex;align-items:center;min-height:38px;margin:0;font-size:.875rem}
 @media(max-width:650px){.youtube-dashboard .youtube-effect-name{flex-basis:100%}.youtube-dashboard .youtube-effect-controls{flex-basis:100%;gap:.5rem .7rem}}
+
+/* Compact advert library: artwork remains proportional, controls share a row. */
+.youtube-dashboard .youtube-ad-items{display:grid;gap:0}
+.youtube-dashboard .youtube-ad-item{display:grid;grid-template-columns:minmax(220px,360px) minmax(0,1fr);gap:.45rem 1rem;align-items:center;padding:.85rem 0;border-top:1px solid #b89a5140}
+.youtube-dashboard .youtube-ad-item>strong{grid-column:1;line-height:1.3}
+.youtube-dashboard .youtube-ad-item .youtube-ad-thumbnail{grid-column:1;grid-row:2 / span 2;align-self:center}
+.youtube-dashboard .youtube-ad-item .youtube-ad-size{grid-column:1;font-size:.75rem;line-height:1.2;opacity:.8}
+.youtube-dashboard .youtube-ad-item .youtube-ad-toggle{grid-column:2;grid-row:1}
+.youtube-dashboard .youtube-ad-item .youtube-ad-duration{grid-column:2;grid-row:2}
+.youtube-dashboard .youtube-ad-buttons{grid-column:2;grid-row:3 / span 2;display:flex;align-items:center;flex-wrap:wrap;gap:.5rem .75rem}
+.youtube-dashboard .youtube-ad-library label{display:inline-flex;flex-direction:row;align-items:center;gap:.5rem;width:auto;margin:0;padding:0;line-height:1.3}
+.youtube-dashboard .youtube-ad-library input[type=checkbox]{width:16px;height:16px;min-height:0;margin:0;padding:0;flex:none}
+.youtube-dashboard .youtube-ad-library select{width:auto;min-height:34px;margin:0;padding:.25rem .4rem;font:inherit;font-size:.875rem}
+.youtube-dashboard .youtube-ad-library button{min-height:38px;margin:0;padding:.45rem .7rem;font-size:.875rem;line-height:1.3}
+.youtube-dashboard .youtube-ad-buttons a{font-size:.875rem}
+.youtube-dashboard .youtube-ad-library .youtube-ad-settings{display:flex;align-items:center;flex-wrap:wrap;gap:.6rem 1rem;width:100%;max-width:none;box-sizing:border-box;padding:.75rem;margin:.75rem 0}
+.youtube-dashboard .youtube-ad-library .youtube-ad-upload{display:flex;align-items:flex-end;flex-wrap:wrap;gap:.75rem;width:100%;max-width:none;box-sizing:border-box;padding:.75rem;margin:1rem 0 0}
+.youtube-dashboard .youtube-ad-upload label{display:flex;flex-direction:column;align-items:flex-start;flex:1 1 220px;min-width:0}
+.youtube-dashboard .youtube-ad-upload input{box-sizing:border-box;width:100%;min-width:0;min-height:38px;margin:0;padding:.4rem}
+@media(max-width:650px){.youtube-dashboard .youtube-ad-item{grid-template-columns:minmax(0,1fr);gap:.5rem}.youtube-dashboard .youtube-ad-item>*{grid-column:1!important;grid-row:auto!important}.youtube-dashboard .youtube-ad-item .youtube-ad-thumbnail{max-width:440px}}
+
+.youtube-dashboard .youtube-ad-pushed{flex-basis:100%;color:#f4d47e;font-size:.85rem;line-height:1.35}
