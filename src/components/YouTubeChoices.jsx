@@ -4,9 +4,9 @@ function EffectControl({effect,busy,onAction}){
  const [minutes,setMinutes]=useState(effect.interval_minutes);
  useEffect(()=>setMinutes(effect.interval_minutes),[effect.interval_minutes]);
  const names={runner:'Santa Dash runner',sleigh:'Sleigh flyover',promo:'App & website promotions',subscribe:'Subscribe reminders'};
- return <div className="youtube-user-group"><strong>{names[effect.kind]}</strong><div className="youtube-actions">
+ return <div className="youtube-effect-row"><strong className="youtube-effect-name">{names[effect.kind]}</strong><div className="youtube-effect-controls">
  <label><input type="checkbox" checked={effect.enabled} disabled={busy} onChange={e=>onAction({action:'effect-settings',kind:effect.kind,enabled:e.target.checked,intervalMinutes:minutes})}/> Automatic {effect.enabled?'ON':'OFF'}</label>
- <label>Every <input aria-label={`${names[effect.kind]} interval in minutes`} type="number" min="1" max="120" value={minutes} onChange={e=>setMinutes(Number(e.target.value))} style={{width:85}}/> minutes</label>
+ <label>Every <input aria-label={`${names[effect.kind]} interval in minutes`} type="number" min="1" max="120" value={minutes} onChange={e=>setMinutes(Number(e.target.value))} /> minutes</label>
  <button disabled={busy||!Number.isInteger(minutes)||minutes<1||minutes>120} onClick={()=>onAction({action:'effect-settings',kind:effect.kind,enabled:effect.enabled,intervalMinutes:minutes})}>Save timing</button>
  <button disabled={busy} onClick={()=>onAction({action:'effect-show',kind:effect.kind})}>Show now</button>
  <a href={`/santa-radio-youtube-overlay-transparent?previewActivity=${effect.kind}`} target="_blank" rel="noreferrer">Preview</a>
