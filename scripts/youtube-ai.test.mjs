@@ -24,3 +24,15 @@ test('provider billing errors are distinct from the site limit and rejected call
  assert.equal((await db.query('SELECT calls FROM santa_youtube_ai_budget')).rows[0].calls,0);
  assert.equal((await db.query('SELECT status,ai_claim_until FROM santa_youtube_messages')).rows[0].status,'pending');await db.close();
 });
+test('AI receives timestamped activity context, reroutes guesses and late replies, and protects wishes and manual edits',async()=>{
+ const db=new PGlite();await db.exec(await readFile(new URL('../database/youtube-live.sql',import.meta.url),'utf8'));const start=new Date();
+ await db.query("INSERT INTO santa_youtube_choice_rounds(id,video_id,question_id,question,options,kind,started_at,closes_at,reveal_at) VALUES('quiz','mMrHniQJNCM','quiz-sleigh','What does Santa travel in?','[\"SUBMARINE\",\"SLEIGH\"]','quiz',$1,$1::timestamptz+interval '3 minutes',$1::timestamptz+interval '4 minutes')",[start]);
+ for(const [id,text,seconds] of [['guess','on the polar bear',60],['late','Santa travels on a sleigh',240],['wish','Mia 5 wants a polar bear toy',70],['manual','on a train',80],['before','on the polar bear',-60]])await db.query("INSERT INTO santa_youtube_messages(id,video_id,author,message,published_at) VALUES($1,'mMrHniQJNCM','Viewer',$2,$3)",[id,text,new Date(+start+seconds*1000)]);
+ await db.query(`UPDATE santa_youtube_messages SET revision=1,ai_suggestion='{"verdict":"needs_review","reason":"Meaning unclear"}' WHERE id='guess'`);
+ let calls=0;
+ const fetcher=async(url,opts)=>{calls++;const input=JSON.parse(JSON.parse(opts.body).input);assert.equal(input.find(r=>r.text==='on the polar bear'&&r.activities.length)?.activities[0].question,'What does Santa travel in?');assert.equal(input.find(r=>r.text==='Santa travels on a sleigh').activities[0].late,true);assert.equal(input.filter(r=>r.text==='on the polar bear'&&!r.activities.length).length,1);
+ await db.query("UPDATE santa_youtube_messages SET revision=revision+1,display_text='Edited by owner' WHERE id='manual'");
+ return {ok:true,json:async()=>({output:[{content:[{type:'output_text',text:JSON.stringify({results:input.map(r=>({index:r.index,verdict:r.text.startsWith('Mia')?'approve':r.activities.length?'activity_reply':'needs_review',activityId:r.activities[0]?.id||null,text:r.text.startsWith('Mia')?'Mia, 5 - a polar bear toy':'',reason:'Context checked'}))})}]}]})};};
+ await aiAction({action:'review'},{db,env:{SANTA_GAME_OPENAI_API_KEY:'test'},now:new Date('2026-12-01'),fetcher});
+ const rows=Object.fromEntries((await db.query('SELECT * FROM santa_youtube_messages')).rows.map(r=>[r.id,r]));assert.equal(rows.guess.status,'dismissed');assert.equal(rows.guess.choice_round_id,'quiz');assert.equal(rows.late.status,'dismissed');assert.equal(rows.wish.status,'approved');assert.equal(rows.manual.status,'pending');assert.equal(rows.manual.display_text,'Edited by owner');assert.equal(rows.before.status,'pending');assert.equal((await db.query('SELECT count(*)::int AS n FROM santa_youtube_choice_votes')).rows[0].n,0);await db.close();
+});

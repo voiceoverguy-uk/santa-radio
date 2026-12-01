@@ -11,8 +11,8 @@ function Message({message, busy, onReview}) {
   useEffect(()=>setText(message.displayText ?? formatYouTubeWish(message.message)),[message.id,message.revision]);
   return <article className="youtube-message">
     <header><strong>{message.author}</strong><time dateTime={message.publishedAt}>{time(message.publishedAt)}</time></header>
-    {message.choiceRoundId&&<p className="youtube-note">Christmas choice vote · kept out of the gift ticker</p>}
-    {message.aiSuggestion&&<p className="youtube-note"><strong>{message.aiSuggestion.autoApproved?'AI approved & tidied':`AI: ${message.aiSuggestion.verdict==='dismiss'?'Flagged for review':'Needs your review'}`}</strong> · {message.aiSuggestion.reason} {message.status==='pending'&&message.aiSuggestion.text&&<button disabled={busy} onClick={()=>setText(message.aiSuggestion.text)}>Use tidied text</button>}</p>}
+    {message.choiceRoundId&&<p className="youtube-note">Stream activity reply · kept out of the gift ticker</p>}
+    {message.aiSuggestion&&<p className="youtube-note"><strong>{message.aiSuggestion.autoApproved?'AI approved & tidied':`AI: ${message.aiSuggestion.verdict==='activity_reply'?'Recognised activity reply':message.aiSuggestion.verdict==='dismiss'?'Flagged for review':'Needs your review'}`}</strong> · {message.aiSuggestion.reason} {message.status==='pending'&&message.aiSuggestion.text&&<button disabled={busy} onClick={()=>setText(message.aiSuggestion.text)}>Use tidied text</button>}</p>}
     <p className="youtube-message__original">{message.message}</p>
     {message.status!=='removed' && <div className="youtube-message__review">
 
