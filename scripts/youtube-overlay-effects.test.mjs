@@ -17,3 +17,4 @@ test('reload commands trigger once, do not loop after refresh, and ignore previe
  const fresh=vm.createContext({previewChoice:null,saveStripClock(){},location:{reload:()=>reloads++}});vm.runInContext(code,fresh);vm.runInContext("checkOverlayReload('new');checkOverlayReload('new')",fresh);assert.equal(reloads,1);
  context.previewChoice='runner';vm.runInContext("checkOverlayReload('preview-command')",context);assert.equal(reloads,1);
 });
+test('promotion pair eases in from either side and holds centrally',()=>{const {run,nodes,context}=setup();run("startPromo(0,'kids','automatic',-1);updatePromo(0)");assert.match(nodes['app-promo'].style.transform,/-1920px/);run('updatePromo(1000)');assert.match(nodes['app-promo'].style.transform,/0px/);run("startPromo(2000,'dad','automatic',1);updatePromo(2000)");assert.match(nodes['app-promo'].style.transform,/1920px/);});
