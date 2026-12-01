@@ -48,3 +48,12 @@ CREATE TABLE IF NOT EXISTS santa_youtube_activity_replies (
  UNIQUE(round_id,author_id)
 );
 ALTER TABLE santa_youtube_choice_settings ADD COLUMN IF NOT EXISTS active_round_id text;
+
+CREATE TABLE IF NOT EXISTS santa_youtube_effects (
+ kind text PRIMARY KEY CHECK(kind IN ('runner','sleigh','promo','subscribe')),
+ enabled boolean NOT NULL DEFAULT true,
+ interval_minutes integer NOT NULL CHECK(interval_minutes BETWEEN 1 AND 120),
+ anchor_at timestamptz NOT NULL DEFAULT now(),
+ command_id text, command_at timestamptz
+);
+INSERT INTO santa_youtube_effects(kind,interval_minutes) VALUES ('runner',5),('sleigh',15),('promo',25),('subscribe',3) ON CONFLICT DO NOTHING;

@@ -52,3 +52,14 @@ test('spotlight uses approved wishes and disappears when removed; sharing uses c
  let r=await choiceAction({action:'start',id:'spotlight-wish'},opts);assert.equal(r.round.result.text,'Oliver - a train');await db.query("UPDATE santa_youtube_messages SET status='removed' WHERE id='wish'");assert.equal((await choiceReport(opts)).round.cancelled,true);
  await choiceAction({action:'cancel'},opts);r=await choiceAction({action:'start',id:'share-magic'},opts);assert.match(r.round.result.text,/Invite someone/);await db.close();
 });
+
+test('effect settings and manual commands persist without live chat',async()=>{
+ const db=new PGlite();db.connect=async()=>({query:db.query.bind(db),release(){}});await db.exec(await readFile(new URL('../database/youtube-live.sql',import.meta.url),'utf8'));
+ const opts={db,env:{},now:new Date('2026-12-01T08:30:00Z')};
+ let report=await choiceAction({action:'effect-settings',kind:'runner',enabled:false,intervalMinutes:7},opts);
+ assert.equal(report.effects.find(e=>e.kind==='runner').enabled,false);
+ report=await choiceAction({action:'effect-show',kind:'runner'},opts);
+ assert.ok(report.effects.find(e=>e.kind==='runner').command_id);assert.equal(report.round,null);
+ const pub=await choiceReport(opts);assert.equal(pub.effects.find(e=>e.kind==='runner').interval_minutes,7);
+ await assert.rejects(choiceAction({action:'effect-settings',kind:'runner',enabled:true,intervalMinutes:0},opts),/1–120/);await db.close();
+});

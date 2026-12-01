@@ -63,12 +63,13 @@ export async function choiceReport({db=databasePool(),env=process.env,now=new Da
  const round=r.rows[0];
  if(round?.source_message_id){const source=await db.query("SELECT display_text FROM santa_youtube_messages WHERE id=$1 AND status='approved' AND reviewed_at>now()-interval '24 hours'",[round.source_message_id]);if(!source.rows.length)round.cancelled=true;else round.result={...round.result,text:filterYouTubeText(source.rows[0].display_text)};}
  if(round&&['rollcall','conversation'].includes(round.kind)){const replies=await db.query("SELECT a.display_text FROM santa_youtube_activity_replies a JOIN santa_youtube_messages m ON m.id=a.id WHERE a.round_id=$1 AND a.status='approved' AND m.status<>'removed' ORDER BY a.id LIMIT 8",[round.id]);if(round.result)round.result={...round.result,replies:[...new Set(replies.rows.map(r=>filterYouTubeText(r.display_text)))]};}
- const output={serverTime:now.toISOString(),round:round?publicRound(round,owner?await counts(db,round.id):undefined):null};
+ const effects=(await db.query('SELECT * FROM santa_youtube_effects ORDER BY kind')).rows;
+ const output={effects,serverTime:now.toISOString(),round:round?publicRound(round,owner?await counts(db,round.id):undefined):null};
  if(owner){const s=await db.query('SELECT * FROM santa_youtube_choice_settings WHERE id=1');const settings=s.rows[0];const health=await db.query('SELECT synced_at,chat_id,notice FROM santa_youtube_state WHERE video_id=$1',[videoId(env)]);output.settings=settings?{automatic:settings.automatic,intervalMinutes:settings.interval_minutes,nextAt:settings.next_at,enabledIds:settings.enabled_ids}:{automatic:false,intervalMinutes:15,enabledIds:choiceQuestions.map(q=>q.id)};output.history=(await db.query('SELECT id,question,kind FROM santa_youtube_choice_rounds WHERE video_id=$1 AND result IS NOT NULL AND NOT cancelled ORDER BY started_at DESC LIMIT 8',[videoId(env)])).rows;output.questions=activityQuestions;output.pendingReplies=(await db.query("SELECT a.id,a.original_text AS text,r.question,r.kind FROM santa_youtube_activity_replies a JOIN santa_youtube_choice_rounds r ON r.id=a.round_id JOIN santa_youtube_messages m ON m.id=a.id WHERE r.video_id=$1 AND a.status='pending' AND m.status<>'removed' ORDER BY r.started_at DESC,a.id LIMIT 30",[videoId(env)])).rows;output.collecting=!!health.rows[0]?.chat_id&&!health.rows[0]?.notice&&+now-+new Date(health.rows[0].synced_at)<120000;}
  return output;
 }
 export async function choiceAction(body,{db=databasePool(),env=process.env,now=new Date()}={}){
- if(!['tick','settings','start','cancel','reply','replay'].includes(body?.action))throw Error('Choose a Christmas choices action.');
+ if(!['tick','settings','start','cancel','reply','replay','effect-settings','effect-show'].includes(body?.action))throw Error('Choose a Christmas choices action.');
  const client=await db.connect();
  try{await client.query('BEGIN');await client.query('INSERT INTO santa_youtube_choice_settings(id) VALUES(1) ON CONFLICT DO NOTHING');
  let settings=(await client.query('SELECT * FROM santa_youtube_choice_settings WHERE id=1 FOR UPDATE')).rows[0];
@@ -76,7 +77,13 @@ export async function choiceAction(body,{db=databasePool(),env=process.env,now=n
  await client.query("DELETE FROM santa_youtube_choice_rounds WHERE started_at<$1::timestamptz-interval '7 days'",[now]);
  let round=(await client.query('SELECT * FROM santa_youtube_choice_rounds WHERE video_id=$1 ORDER BY (id=(SELECT active_round_id FROM santa_youtube_choice_settings WHERE id=1)) DESC NULLS LAST,started_at DESC LIMIT 1',[video])).rows[0];
  if(round&&!round.cancelled&&!round.result&&+now-+new Date(round.reveal_at)>900000){await client.query('UPDATE santa_youtube_choice_rounds SET cancelled=true WHERE id=$1',[round.id]);round.cancelled=true;}
- if(body.action==='replay'){
+ if(body.action==='effect-settings'||body.action==='effect-show'){
+  if(!['runner','sleigh','promo','subscribe'].includes(body.kind))throw Error('Choose a broadcast effect.');
+  if(body.action==='effect-settings'){
+   if(typeof body.enabled!=='boolean'||!Number.isInteger(body.intervalMinutes)||body.intervalMinutes<1||body.intervalMinutes>120)throw Error('Choose 1–120 minutes.');
+   await client.query('UPDATE santa_youtube_effects SET enabled=$2,interval_minutes=$3,anchor_at=$4,command_id=NULL,command_at=NULL WHERE kind=$1',[body.kind,body.enabled,body.intervalMinutes,now]);
+  }else await client.query('UPDATE santa_youtube_effects SET command_id=$2,command_at=$3 WHERE kind=$1',[body.kind,randomUUID(),now]);
+ }else if(body.action==='replay'){
   if(round&&!round.cancelled&&(!round.result||+now<+new Date(round.reveal_at)+15000))throw Error('Stop the current activity before replaying a result.');
   const saved=(await client.query('SELECT id FROM santa_youtube_choice_rounds WHERE id=$1 AND video_id=$2 AND result IS NOT NULL AND NOT cancelled',[body.id,video])).rows[0];if(!saved)throw Error('Choose a completed activity.');
   await client.query('UPDATE santa_youtube_choice_rounds SET reveal_at=$2 WHERE id=$1',[saved.id,now]);
@@ -106,7 +113,8 @@ export async function choiceAction(body,{db=databasePool(),env=process.env,now=n
    const healthy=health?.chat_id&&!health.notice&&+now-+new Date(health.synced_at)<120000;
    if(!healthy&&body.action==='start')throw Error('Refresh YouTube first: a live chat collected within the last two minutes is needed.');
    if(healthy){
-    const available=activityQuestions.filter(q=>settings.enabled_ids.includes(q.id));
+    const available=activityQuestions.filter(q=>!['runner','sleigh','promo'].includes(q.kind)&&settings.enabled_ids.includes(q.id));
+    if(!available.length&&body.action!=='start'){await client.query('COMMIT');return choiceReport({db,env,now,owner:true});}
     const kinds=[...new Set(available.map(q=>q.kind))];const otherKinds=kinds.filter(k=>k!==round?.kind);const kindPool=otherKinds.length?otherKinds:kinds;const nextKind=kindPool[Math.floor(Math.random()*kindPool.length)];
     const candidates=available.filter(q=>q.kind===nextKind&&q.id!==round?.question_id);const pool=candidates.length?candidates:available.filter(q=>q.kind===nextKind);
     const question=body.action==='start'?activityQuestions.find(q=>q.id===body.id):pool[Math.floor(Math.random()*pool.length)];
