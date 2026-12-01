@@ -71,3 +71,12 @@ test('overlay reload command is public, changes on request and needs no chat',as
  assert.equal((await choiceReport(opts)).reloadCommand,first.reloadCommand);
  const second=await choiceAction({action:'overlay-reload'},opts);assert.notEqual(second.reloadCommand,first.reloadCommand);assert.equal(second.round,null);await db.close();
 });
+
+test('manual promotion commands preserve the selected variant and reject unknown options',async()=>{
+ const db=new PGlite();db.connect=async()=>({query:db.query.bind(db),release(){}});await db.exec(await readFile(new URL('../database/youtube-live.sql',import.meta.url),'utf8'));
+ const opts={db,env:{},now:new Date('2026-12-01T12:00Z')};
+ await choiceAction({action:'effect-show',kind:'promo',variant:'dad'},opts);
+ const report=await choiceReport(opts);assert.equal(report.effects.find(x=>x.kind==='promo').command_variant,'dad');
+ await assert.rejects(choiceAction({action:'effect-show',kind:'promo',variant:'invalid'},opts),/valid promotion/);
+ await db.close();
+});

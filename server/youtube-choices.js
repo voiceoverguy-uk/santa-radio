@@ -85,7 +85,11 @@ export async function choiceAction(body,{db=databasePool(),env=process.env,now=n
   if(body.action==='effect-settings'){
    if(typeof body.enabled!=='boolean'||!Number.isInteger(body.intervalMinutes)||body.intervalMinutes<1||body.intervalMinutes>120)throw Error('Choose 1–120 minutes.');
    await client.query('UPDATE santa_youtube_effects SET enabled=$2,interval_minutes=$3,anchor_at=$4,command_id=NULL,command_at=NULL WHERE kind=$1',[body.kind,body.enabled,body.intervalMinutes,now]);
-  }else await client.query('UPDATE santa_youtube_effects SET command_id=$2,command_at=$3 WHERE kind=$1',[body.kind,randomUUID(),now]);
+  }else {
+   const variant=body.kind==='promo'?(body.variant??null):null;
+   if(variant!==null&&!['tracker','nice','elf','kids','dad'].includes(variant))throw Error('Choose a valid promotion.');
+   await client.query('UPDATE santa_youtube_effects SET command_id=$2,command_at=$3,command_variant=$4 WHERE kind=$1',[body.kind,randomUUID(),now,variant]);
+  }
  }else if(body.action==='replay'){
   if(round&&!round.cancelled&&(!round.result||+now<+new Date(round.reveal_at)+15000))throw Error('Stop the current activity before replaying a result.');
   const saved=(await client.query('SELECT id FROM santa_youtube_choice_rounds WHERE id=$1 AND video_id=$2 AND result IS NOT NULL AND NOT cancelled',[body.id,video])).rows[0];if(!saved)throw Error('Choose a completed activity.');

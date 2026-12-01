@@ -18,3 +18,11 @@ test('reload commands trigger once, do not loop after refresh, and ignore previe
  context.previewChoice='runner';vm.runInContext("checkOverlayReload('preview-command')",context);assert.equal(reloads,1);
 });
 test('promotion logo and copy travel together to the randomly selected side',()=>{const {run,nodes}=setup();run("startPromo(0,'kids','automatic',-1);updatePromo(0)");assert.equal(nodes['app-promo'].style.left,'2%');assert.equal(nodes['app-promo'].style.right,'auto');assert.equal(nodes['app-promo'].style.transform,'translate(-1920px,-50%)');run('updatePromo(1000)');assert.equal(nodes['app-promo'].style.transform,'translate(0px,-50%)');run("startPromo(2000,'dad','automatic',1);updatePromo(2000)");assert.equal(nodes['app-promo'].style.left,'auto');assert.equal(nodes['app-promo'].style.right,'2%');assert.equal(nodes['app-promo'].style.transform,'translate(1920px,-50%)');run('updatePromo(3000)');assert.equal(nodes['app-promo'].style.transform,'translate(0px,-50%)');});
+
+test('selected manual promotion waits for a quiz then plays the requested artwork',()=>{
+ const {run,nodes,context}=setup();context.choiceRound={id:'quiz',kind:'quiz',revealAt:new Date(2000000).toISOString()};
+ run("applyEffectSettings([{kind:'promo',enabled:false,interval_minutes:25,anchor_at:'1970-01-01T00:00:00Z',command_id:'selected',command_at:'1970-01-01T00:00:00Z',command_variant:'dad'}])");
+ run('updatePromo(1000)');assert.equal(nodes['app-promo'].hidden,true);
+ context.choiceRound.cancelled=true;run('updatePromo(2000)');assert.match(nodes['promo-logo'].src,/dad-message/);
+ run('updatePromo(14000)');run('updatePromo(15000)');assert.equal(nodes['app-promo'].hidden,true);
+});

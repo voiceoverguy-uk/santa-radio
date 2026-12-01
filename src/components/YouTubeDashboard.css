@@ -36,3 +36,5 @@
 @media(max-width:650px){.youtube-dashboard .youtube-ad-item{grid-template-columns:minmax(0,1fr);gap:.5rem}.youtube-dashboard .youtube-ad-item>*{grid-column:1!important;grid-row:auto!important}.youtube-dashboard .youtube-ad-item .youtube-ad-thumbnail{max-width:440px}}
 
 .youtube-dashboard .youtube-ad-pushed{flex-basis:100%;color:#f4d47e;font-size:.85rem;line-height:1.35}
+
+.youtube-dashboard .youtube-effect-controls select{width:auto;max-width:240px;min-height:38px;margin:0;padding:.35rem .45rem;font:inherit;font-size:.875rem}

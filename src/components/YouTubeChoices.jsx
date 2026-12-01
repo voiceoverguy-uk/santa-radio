@@ -1,15 +1,16 @@
 import {useEffect,useRef,useState} from 'react';
 const kinds={choice:'Christmas votes',quiz:'Christmas quizzes',spotlight:'Wish spotlights',rollcall:'Country roll call',conversation:'Christmas conversations',elf:'Spot the elf',share:'Sharing reminders'};
 function EffectControl({effect,busy,onAction}){
- const [minutes,setMinutes]=useState(effect.interval_minutes);
+ const [minutes,setMinutes]=useState(effect.interval_minutes),[variant,setVariant]=useState('tracker');
  useEffect(()=>setMinutes(effect.interval_minutes),[effect.interval_minutes]);
  const names={runner:'Santa Dash runner',sleigh:'Sleigh flyover',promo:'App & website promotions',subscribe:'Subscribe reminders'};
  return <div className="youtube-effect-row"><strong className="youtube-effect-name">{names[effect.kind]}</strong><div className="youtube-effect-controls">
  <label><input type="checkbox" checked={effect.enabled} disabled={busy} onChange={e=>onAction({action:'effect-settings',kind:effect.kind,enabled:e.target.checked,intervalMinutes:minutes})}/> Automatic {effect.enabled?'ON':'OFF'}</label>
  <label>Every <input aria-label={`${names[effect.kind]} interval in minutes`} type="number" min="1" max="120" value={minutes} onChange={e=>setMinutes(Number(e.target.value))} /> minutes</label>
  <button disabled={busy||!Number.isInteger(minutes)||minutes<1||minutes>120} onClick={()=>onAction({action:'effect-settings',kind:effect.kind,enabled:effect.enabled,intervalMinutes:minutes})}>Save timing</button>
- <button disabled={busy} onClick={()=>onAction({action:'effect-show',kind:effect.kind})}>Show now</button>
- <a href={`/santa-radio-youtube-overlay-transparent?previewActivity=${effect.kind}`} target="_blank" rel="noreferrer">Preview</a>
+ {effect.kind==='promo'&&<label>Promotion <select value={variant} disabled={busy} onChange={e=>setVariant(e.target.value)}>{Object.entries({tracker:'Santa Tracker',nice:'Naughty or Nice',elf:'My Elf Name',kids:'Kids’ Message from Santa',dad:'Dad’s Message from Santa'}).map(([id,name])=><option key={id} value={id}>{name}</option>)}</select></label>}
+ <button disabled={busy} onClick={()=>onAction({action:'effect-show',kind:effect.kind,...(effect.kind==='promo'?{variant}:{})})}>Show now</button>
+ <a href={`/santa-radio-youtube-overlay-transparent?previewActivity=${effect.kind}${effect.kind==='promo'?`&promoVariant=${variant}`:''}`} target="_blank" rel="noreferrer">Preview</a>
  </div></div>;
 }
 function Reply({reply,busy,onAction}){const [text,setText]=useState(reply.text);return <div className="youtube-user-group"><strong>{reply.question}</strong><div className="youtube-actions"><input aria-label="Reviewed activity reply" maxLength={160} value={text} onChange={e=>setText(e.target.value)}/><button disabled={busy||!text.trim()} onClick={()=>onAction({action:'reply',id:reply.id,status:'approved',text})}>Approve reply</button><button disabled={busy} onClick={()=>onAction({action:'reply',id:reply.id,status:'dismissed',text:text||reply.text})}>Dismiss</button></div></div>;}

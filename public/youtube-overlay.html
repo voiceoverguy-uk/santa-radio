@@ -248,15 +248,15 @@ function applyEffectSettings(rows){for(const row of rows||[]){
   }
  }
  const state=effectState[row.kind];
- if(row.command_id&&row.command_id!==state.command){state.command=row.command_id;if(Date.now()+choiceClockOffset-Date.parse(row.command_at)<30000){state.pending=true;state.expires=Date.now()+360000;}}
+ if(row.command_id&&row.command_id!==state.command){state.command=row.command_id;if(Date.now()+choiceClockOffset-Date.parse(row.command_at)<30000){state.pending=true;state.pendingVariant=row.command_variant||null;state.expires=Date.now()+360000;}}
  saveEffect(row.kind);
 }}
 function effectDue(kind,canStart=true){const state=effectState[kind];if(previewChoice||!state)return false;
  const clock=Date.now()+choiceClockOffset;
  if(state.pending&&Date.now()>state.expires)state.pending=false;
  if(!canStart)return false;
- if(state.pending){state.pending=false;saveEffect(kind);return true;}
- if(state.enabled&&clock>=state.next){state.next=clock+state.period;saveEffect(kind);return true;}return false;
+ if(state.pending){state.pending=false;state.dueVariant=state.pendingVariant||null;state.pendingVariant=null;saveEffect(kind);return true;}
+ if(state.enabled&&clock>=state.next){state.next=clock+state.period;state.dueVariant=null;saveEffect(kind);return true;}return false;
 }
 // Time-based transforms keep speed independent of display refresh rate (60fps on a 60Hz renderer).
 const sleighElement=document.getElementById('sleigh-flyover'),sleighArt=document.getElementById('sleigh-art');
@@ -286,7 +286,7 @@ function updatePromo(now){
  const otherRound=!!(r&&!r.cancelled&&!['promo','sleigh','runner'].includes(r.kind)&&(r.result?roundTime<Date.parse(r.revealAt)+15000:roundTime<Date.parse(r.revealAt)+300000));
  if(manual&&key!==promoManualKey){promoManualKey=key;startPromo(now,previewChoice?(new URLSearchParams(location.search).get('promoVariant')||'tracker'):(r.result?.text||'tracker'),'manual');promoNext=now+1500000;}
  if((promoSource==='manual'&&r?.cancelled)||(promoSource==='automatic'&&otherRound)){promoElement.hidden=true;promoStart=null;promoSource='';}
- if(effectDue('promo',!otherRound&&!choiceActive&&sleighStart===null&&promoStart===null))startPromo(now,nextPromo(),'automatic');
+ if(effectDue('promo',!otherRound&&!choiceActive&&sleighStart===null&&promoStart===null))startPromo(now,effectState.promo?.dueVariant||nextPromo(),'automatic');
  if(promoStart!==null){const age=now-promoStart;const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;const enter=Math.min(1,age/1000),exit=Math.max(0,(age-11000)/1000);const travel=reduced?0:promoDirection*innerWidth*(Math.pow(1-enter,3)+Math.pow(exit,3));promoElement.style.transform=`translate(${travel}px,-50%)`;promoElement.style.opacity=String(Math.min(1,age/300,(12000-age)/500));if(age>=12000){promoElement.hidden=true;promoStart=null;promoSource='';}}
 }
 const runnerElement=document.getElementById('ticker-runner'),runnerArt=document.getElementById('ticker-runner-art');
