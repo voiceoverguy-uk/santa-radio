@@ -29,3 +29,8 @@ test('choice controls require owner authentication and reject cross-site writes'
  await createStatisticsHandler({allowed:()=>allowed})({method,query:{view:'youtube-choices'},headers:{host:'www.santaradio.co.uk',origin},body:{action:'start',id:'tree'}},res);assert.equal(res.code,expected);
  }
 });
+test('quiz hides its answer until reveal and judges correctness rather than majority',async()=>{
+ const db=new PGlite();db.connect=async()=>({query:db.query.bind(db),release(){}});await db.exec(await readFile(new URL('../database/youtube-live.sql',import.meta.url),'utf8'));const start=new Date('2026-12-01T01:00Z');const opts=now=>({db,env:{},now});
+ await db.query("INSERT INTO santa_youtube_state(video_id,chat_id,synced_at) VALUES('mMrHniQJNCM','chat',$1)",[start]);await choiceAction({action:'start',id:'quiz-rudolph'},opts(start));const before=await choiceReport(opts(start));assert.equal(before.round.kind,'quiz');assert.equal(before.round.correctIndex,undefined);assert.equal(before.round.result,null);
+ const after=await choiceAction({action:'tick'},opts(new Date(+start+255000)));assert.equal(after.round.result.correctIndex,0);assert.equal(after.round.result.total,0);await db.close();
+});

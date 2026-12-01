@@ -37,3 +37,13 @@ CREATE TABLE IF NOT EXISTS santa_youtube_choice_votes (
  option_index integer NOT NULL CHECK(option_index IN(0,1)),PRIMARY KEY(round_id,author_id)
 );
 ALTER TABLE santa_youtube_messages ADD COLUMN IF NOT EXISTS choice_round_id text;
+ALTER TABLE santa_youtube_choice_rounds ADD COLUMN IF NOT EXISTS kind text NOT NULL DEFAULT 'choice';
+ALTER TABLE santa_youtube_choice_rounds ADD COLUMN IF NOT EXISTS correct_index integer;
+ALTER TABLE santa_youtube_choice_rounds ADD COLUMN IF NOT EXISTS source_message_id text;
+CREATE TABLE IF NOT EXISTS santa_youtube_activity_replies (
+ id text PRIMARY KEY REFERENCES santa_youtube_messages(id) ON DELETE CASCADE,
+ round_id text NOT NULL REFERENCES santa_youtube_choice_rounds(id) ON DELETE CASCADE,
+ author_id text NOT NULL,original_text text NOT NULL,display_text text,
+ status text NOT NULL DEFAULT 'pending' CHECK(status IN('pending','approved','dismissed')),
+ UNIQUE(round_id,author_id)
+);
