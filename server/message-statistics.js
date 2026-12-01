@@ -93,7 +93,7 @@ export function createStatisticsHandler({ allowed=validOwnerToken, youtube=youtu
       if(req.query?.view==='youtube-choices'){try{return res.json(req.method==='PATCH'?await choiceAction(req.body):await choiceReport({owner:true}));}catch(error){return res.status(400).json({error:error.message});}}
       if(req.query?.view==='youtube-ai') {
         try{return res.json(req.method==='PATCH'?await aiAction(req.body):await aiStatus());}
-        catch{return res.status(503).json({error:'AI review is unavailable or its daily limit has been reached. Manual approval is still available.'});}
+        catch(error){console.warn('YouTube AI review failed',JSON.stringify({code:error.code||'unknown',kind:error.publicMessage?'review':'database_or_runtime'}));return res.status(503).json({error:(error.publicMessage||'AI review encountered a server error. Please try again shortly.')+' Manual approval is still available.'});}
       }
       if(req.query?.view==='youtube') {
         try {

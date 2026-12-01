@@ -17,3 +17,10 @@ test('tidies and publishes clear wishes, preserves uncertain and manually handle
  assert.equal((await db.query("SELECT status FROM santa_youtube_messages WHERE id='switch'")).rows[0].status,'pending');
  await assert.rejects(aiAction({action:'review'},opts));await db.close();
 });
+test('provider billing errors are distinct from the site limit and rejected calls release the allowance',async()=>{
+ const db=new PGlite();await db.exec(await readFile(new URL('../database/youtube-live.sql',import.meta.url),'utf8'));
+ await db.query("INSERT INTO santa_youtube_messages(id,video_id,author,message,published_at) VALUES('billing-test','mMrHniQJNCM','Test','Mia 5 doll',now())");
+ await assert.rejects(aiAction({action:'review'},{db,env:{SANTA_GAME_OPENAI_API_KEY:'test'},now:new Date('2026-12-01'),fetcher:async()=>({ok:false,status:429,json:async()=>({error:{code:'insufficient_quota'}})})}),error=>error.code==='insufficient_quota'&&error.publicMessage.includes('API credit'));
+ assert.equal((await db.query('SELECT calls FROM santa_youtube_ai_budget')).rows[0].calls,0);
+ assert.equal((await db.query('SELECT status,ai_claim_until FROM santa_youtube_messages')).rows[0].status,'pending');await db.close();
+});
