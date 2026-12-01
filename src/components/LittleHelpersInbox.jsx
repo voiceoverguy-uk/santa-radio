@@ -1,3 +1,4 @@
+import { Play, Square, Trash2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 export default function LittleHelpersInbox({ownerToken}) {
  const [scope,setScope]=useState('inbox'),[page,setPage]=useState(1),[data,setData]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[playing,setPlaying]=useState(null),[audioURL,setAudioURL]=useState('');
@@ -46,8 +47,8 @@ export default function LittleHelpersInbox({ownerToken}) {
    <p>{clip.testOnly?'Test recording · not for broadcast':'Listener recording'}{clip.kept?' · Kept for production':''} · {Math.ceil(clip.bytes/1024)} KB</p>
    <p style={{overflowWrap:'anywhere',fontSize:12}}>Reference: {clip.id}</p>
    {clip.purgeAt&&<p>Restore before {new Date(clip.purgeAt).toLocaleString('en-GB')}</p>}
-   <div className="santa-dashboard__actions"><button disabled={busy} onClick={()=>play(clip)}>{playing===clip.id?'Stop':'Play'}</button>
-   {scope==='trash'?<button disabled={busy} onClick={()=>act('restore',clip.id)}>Restore</button>:<><button disabled={busy||clip.kept} onClick={()=>act('keep',clip.id)}>{clip.kept?'Kept':'Keep'}</button><button disabled={busy} onClick={()=>act('trash',clip.id)}>Move to Trash</button></>}</div>
+   <div className="santa-dashboard__actions"><button type="button" disabled={busy} onClick={()=>play(clip)} aria-label={playing===clip.id?'Stop recording':'Play recording'} title={playing===clip.id?'Stop recording':'Play recording'} style={{minWidth:44,minHeight:44,display:'inline-flex',alignItems:'center',justifyContent:'center'}}>{playing===clip.id?<Square size={20} fill="currentColor" aria-hidden="true"/>:<Play size={20} fill="currentColor" aria-hidden="true"/>}</button>
+   {scope==='trash'?<button disabled={busy} onClick={()=>act('restore',clip.id)}>Restore</button>:<><button disabled={busy||clip.kept} onClick={()=>act('keep',clip.id)}>{clip.kept?'Kept':'Keep'}</button><button type="button" disabled={busy} onClick={()=>act('trash',clip.id)} aria-label="Move recording to Trash" title="Move recording to Trash" style={{minWidth:44,minHeight:44,display:'inline-flex',alignItems:'center',justifyContent:'center'}}><Trash2 size={20} aria-hidden="true"/></button></>}</div>
   </article>)}</div>
   {data&&<div className="santa-dashboard__actions"><button disabled={busy||page===1} onClick={()=>setPage(page-1)}>Previous</button><span>Page {page} · {count} clips</span><button disabled={busy||page*50>=count} onClick={()=>setPage(page+1)}>Next</button></div>}
  </section>;
