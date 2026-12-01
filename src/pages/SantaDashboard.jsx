@@ -1,3 +1,4 @@
+import LittleHelpersInbox from '../components/LittleHelpersInbox.jsx';
 import YouTubeDashboard from '../components/YouTubeDashboard.jsx';
 import DashboardVideoStitcher from '../components/DashboardVideoStitcher.jsx';
 import ArtistBackgroundEditor from '../components/ArtistBackgroundEditor.jsx';
@@ -114,6 +115,7 @@ export default function SantaDashboard() {
         <DashboardPanel id="popular-names">
           <section className="dashboard-themed dashboard-themed--names"><header className="dashboard-themed__header"><div className="dashboard-themed__gifts" aria-hidden="true">🏷️ ✨ 🏷️</div><p>THE NAMES EVERYONE IS ASKING FOR</p><h2>Popular recorded names · last 30 days</h2></header>{table(['First name','Created'],data.names.slice(nameStart,nameStart+namePageSize).map(r=>[r.name,r.creations]))}<div className="santa-dashboard__pagination"><label>Names per page <select value={namePageSize} onChange={e=>{setNamePageSize(Number(e.target.value));setNamePage(1);}}>{[10,50,100].map(size=><option key={size} value={size}>{size}</option>)}</select></label><span role="status">{data.names.length ? `${nameStart+1}–${Math.min(nameStart+namePageSize,data.names.length)} of ${data.names.length}` : '0 names'}</span><button disabled={currentNamePage<=1} onClick={()=>setNamePage(currentNamePage-1)}>Previous</button><span>Page {currentNamePage} of {namePages}</span><button disabled={currentNamePage>=namePages} onClick={()=>setNamePage(currentNamePage+1)}>Next</button></div></section>
         </DashboardPanel>
+        <DashboardPanel id="little-helpers"><LittleHelpersInbox ownerToken={token.current} /></DashboardPanel>
         <DashboardPanel id="christmas-contenders">
           <section id="contender-votes" className="dashboard-themed dashboard-themed--music"><header className="dashboard-themed__header"><div className="dashboard-themed__gifts" aria-hidden="true">♫ 🏆 ♫</div><p>THE CHRISTMAS CHART RACE</p><h2>Christmas Contenders votes</h2></header><p><strong>{data.votes.reduce((n,r)=>n+r.votes,0).toLocaleString('en-GB')}</strong> confirmed votes</p><ContenderManager votes={data.votes} ownerToken={token.current} onPublish={()=>load()}/></section>
         </DashboardPanel>

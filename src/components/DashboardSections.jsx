@@ -18,6 +18,7 @@ const sections = [
   { id: 'message-reviews', label: 'Santa message reviews', icon: MessageSquare, anchors: [] },
   { id: 'names-recordings', label: 'Names & recordings', icon: BookOpen, anchors: ['name-requests', 'recording-uploads', 'request-ledger'] },
   { id: 'popular-names', label: 'Popular names', icon: Tags, anchors: [] },
+  { id: 'little-helpers', label: 'Santa’s Little Helpers', icon: Music2, anchors: ['little-helpers-inbox'] },
   { id: 'christmas-contenders', label: 'Christmas Contenders', icon: Music2, anchors: ['contender-votes'] },
   { id: 'tree-mendous-effort', label: 'Tree-mendous Effort!', icon: Images, anchors: [] },
   { id: 'artwork', label: 'Artist & song artwork', icon: Images, anchors: ['catalogue-artwork', 'catalogue-art-title'] },
