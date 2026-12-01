@@ -8,3 +8,12 @@ test('Santa arrives right, idles, runs left and jumps off',()=>{const {run,nodes
 test('saved OFF stops an effect; Show now works without chat or automatic mode',()=>{const {run,nodes}=setup();run("applyEffectSettings([{kind:'runner',enabled:false,interval_minutes:1,anchor_at:'1970-01-01T00:00:00Z'}])");run('updateRunner(300000)');assert.equal(nodes['ticker-runner'].hidden,true);run("applyEffectSettings([{kind:'runner',enabled:false,interval_minutes:1,anchor_at:'1970-01-01T00:00:00Z',command_id:'one',command_at:'1970-01-01T00:05:00Z'}])");run('updateRunner(300001)');assert.equal(nodes['ticker-runner'].hidden,false);});
 
 test('one-minute reloads retain due times and resume an interrupted runner',()=>{const storage=new Map();for(let time=0;time<300000;time+=60000){const {run,nodes}=setup(storage,time);run(`updateRunner(${time})`);assert.equal(nodes['ticker-runner'].hidden,true);}const live=setup(storage,300000);live.run('updateRunner(0)');assert.equal(live.nodes['ticker-runner'].hidden,true);live.context.Date.now=()=>300000;live.run('updateRunner(performance.now())');assert.equal(live.nodes['ticker-runner'].hidden,false);const reload=setup(storage,303000);assert.equal(reload.nodes['ticker-runner'].hidden,false);reload.run('updateRunner(performance.now())');assert.match(reload.nodes['ticker-runner'].style.backgroundImage,/classic-idle/);});
+
+test('reload commands trigger once, do not loop after refresh, and ignore previews',()=>{
+ const html=fs.readFileSync(new URL('../public/youtube-overlay.html',import.meta.url),'utf8');const code=html.slice(html.indexOf('// A fresh document'),html.indexOf('async function refreshChoices'));
+ let reloads=0,saves=0;const context=vm.createContext({previewChoice:null,saveStripClock:()=>saves++,location:{reload:()=>reloads++}});vm.runInContext(code,context);
+ for(const id of ['old','old','new','new'])vm.runInContext(`checkOverlayReload('${id}')`,context);
+ assert.equal(reloads,1);assert.equal(saves,1);
+ const fresh=vm.createContext({previewChoice:null,saveStripClock(){},location:{reload:()=>reloads++}});vm.runInContext(code,fresh);vm.runInContext("checkOverlayReload('new');checkOverlayReload('new')",fresh);assert.equal(reloads,1);
+ context.previewChoice='runner';vm.runInContext("checkOverlayReload('preview-command')",context);assert.equal(reloads,1);
+});

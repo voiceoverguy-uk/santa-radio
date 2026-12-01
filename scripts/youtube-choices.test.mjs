@@ -63,3 +63,11 @@ test('effect settings and manual commands persist without live chat',async()=>{
  const pub=await choiceReport(opts);assert.equal(pub.effects.find(e=>e.kind==='runner').interval_minutes,7);
  await assert.rejects(choiceAction({action:'effect-settings',kind:'runner',enabled:true,intervalMinutes:0},opts),/1–120/);await db.close();
 });
+
+test('overlay reload command is public, changes on request and needs no chat',async()=>{
+ const db=new PGlite();db.connect=async()=>({query:db.query.bind(db),release(){}});await db.exec(await readFile(new URL('../database/youtube-live.sql',import.meta.url),'utf8'));
+ const opts={db,env:{}};assert.equal((await choiceReport(opts)).reloadCommand,null);
+ const first=await choiceAction({action:'overlay-reload'},opts);assert.ok(first.reloadCommand);
+ assert.equal((await choiceReport(opts)).reloadCommand,first.reloadCommand);
+ const second=await choiceAction({action:'overlay-reload'},opts);assert.notEqual(second.reloadCommand,first.reloadCommand);assert.equal(second.round,null);await db.close();
+});

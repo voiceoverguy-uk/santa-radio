@@ -57,3 +57,5 @@ CREATE TABLE IF NOT EXISTS santa_youtube_effects (
  command_id text, command_at timestamptz
 );
 INSERT INTO santa_youtube_effects(kind,interval_minutes) VALUES ('runner',5),('sleigh',15),('promo',25),('subscribe',3) ON CONFLICT DO NOTHING;
+
+ALTER TABLE santa_youtube_choice_settings ADD COLUMN IF NOT EXISTS overlay_reload_id text;

@@ -181,7 +181,15 @@ if(previewActivity&& !['quiz','choice'].includes(previewActivity)){
  const examples={rollcall:['Which country are you watching from?','COUNTRY'],conversation:['What is your favourite Christmas film?','FILM'],spotlight:['A wish straight from the North Pole',''],elf:['Can you spot our mischievous elf?',''],share:['Share a little Christmas magic',''],sleigh:['Merry Christmas',''],promo:['Santa Tracker app',''],runner:['Santa Dash','']};
  const example=examples[previewActivity];if(example){choiceRound.question=example[0];choiceRound.prefix=example[1];choiceRound.options=[];if(['share','spotlight','sleigh','promo','runner'].includes(previewActivity))choiceRound.result={text:previewActivity==='share'?'Invite someone to watch the North Pole with you.':'Oliver, 6 – a Lego fire engine'};else if(choiceRound.result)choiceRound.result={total:12,replies:['Canada','United Kingdom','Australia']};}
 }
-async function refreshChoices(){if(previewChoice)return;try{const response=await fetch('/api/message-statistics?view=youtube-choices-public',{cache:'no-store',signal:AbortSignal.timeout(8000)});if(!response.ok)throw Error();const data=await response.json();choiceRound=data.round;applyEffectSettings(data.effects);choiceClockOffset=Date.parse(data.serverTime)-Date.now();choiceFetchedAt=Date.now();}catch{/* A stale activity hides itself; the ordinary ticker remains available. */}finally{setTimeout(refreshChoices,5000);}}
+// A fresh document adopts the current command; only a subsequent change reloads it.
+let overlayReloadBaseline;
+function checkOverlayReload(command){
+ if(previewChoice)return;
+ const id=typeof command==='string'?command:null;
+ if(overlayReloadBaseline===undefined){overlayReloadBaseline=id;return;}
+ if(id&&id!==overlayReloadBaseline){overlayReloadBaseline=id;saveStripClock();location.reload();}
+}
+async function refreshChoices(){if(previewChoice)return;try{const response=await fetch('/api/message-statistics?view=youtube-choices-public',{cache:'no-store',signal:AbortSignal.timeout(8000)});if(!response.ok)throw Error();const data=await response.json();checkOverlayReload(data.reloadCommand);choiceRound=data.round;applyEffectSettings(data.effects);choiceClockOffset=Date.parse(data.serverTime)-Date.now();choiceFetchedAt=Date.now();}catch{/* A stale activity hides itself; the ordinary ticker remains available. */}finally{setTimeout(refreshChoices,5000);}}
 function updateChoice(){const r=choiceRound,now=Date.now()+choiceClockOffset,age=r?now-Date.parse(r.startedAt):0;const result=!!r?.result;const show=!!(r&&!r.cancelled&&(previewChoice||Date.now()-choiceFetchedAt<20000)&&(previewChoice||(result?now>=Date.parse(r.revealAt)&&now<Date.parse(r.revealAt)+15000:age>=0&&(age<25000||(age>=90000&&age<105000)))));
  choiceActive=show;choiceCentral=document.documentElement.classList.contains('transparent-overlay');
  const card=document.getElementById('choice-card');if(choiceCentral&&card.parentElement!==document.body)document.body.append(card);
