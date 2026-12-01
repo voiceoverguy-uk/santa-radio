@@ -10,6 +10,13 @@ export const choiceQuestions=[
  {id:'decorations',question:'Christmas lights: which do you love?',options:['WHITE','COLOURFUL']},
 ];
 export const activityQuestions=[
+ {id:'promo-kids',kind:'promo',question:'Bespoke Santa message for the kids',options:[],text:'kids'},
+ {id:'promo-dad',kind:'promo',question:'Bespoke Santa message for Dad',options:[],text:'dad'},
+ {id:'promo-elf-name',kind:'promo',question:'My Elf Name website promotion',options:[],text:'elf'},
+ {id:'santa-runner',kind:'runner',question:'Santa Dash run across the ticker and back',options:[],text:'Santa Dash'},
+ {id:'promo-tracker',kind:'promo',question:'Santa Tracker app promotion',options:[],text:'tracker'},
+ {id:'promo-nice',kind:'promo',question:'Naughty or Nice app promotion',options:[],text:'nice'},
+ {id:'sleigh-flyover',kind:'sleigh',question:'Merry Christmas sleigh flyover',options:[],text:'Merry Christmas'},
  ...choiceQuestions.map(q=>({...q,kind:'choice'})),
  {id:'quiz-rudolph',kind:'quiz',question:'Which reindeer has a glowing red nose?',options:['RUDOLPH','DASHER'],correctIndex:0},
  {id:'quiz-stockings',kind:'quiz',question:'What do we hang by the fireplace?',options:['UMBRELLAS','STOCKINGS'],correctIndex:1},
@@ -104,10 +111,10 @@ export async function choiceAction(body,{db=databasePool(),env=process.env,now=n
     const candidates=available.filter(q=>q.kind===nextKind&&q.id!==round?.question_id);const pool=candidates.length?candidates:available.filter(q=>q.kind===nextKind);
     const question=body.action==='start'?activityQuestions.find(q=>q.id===body.id):pool[Math.floor(Math.random()*pool.length)];
     if(!question)throw Error('Choose a question.');
-    let sourceId=null,result=null;const short=['spotlight','share'].includes(question.kind);const newId=randomUUID();
+    let sourceId=null,result=null;const short=['spotlight','share','sleigh','promo','runner'].includes(question.kind);const newId=randomUUID();
     if(question.kind==='spotlight'){
      const wishes=await client.query(`SELECT m.id FROM (SELECT id,author_id,reviewed_at FROM santa_youtube_messages WHERE video_id=$1 AND status='approved' AND reviewed_at>now()-interval '24 hours' ORDER BY reviewed_at DESC LIMIT 50) m ORDER BY (SELECT max(r.started_at) FROM santa_youtube_choice_rounds r JOIN santa_youtube_messages shown ON shown.id=r.source_message_id WHERE COALESCE(shown.author_id,shown.id)=COALESCE(m.author_id,m.id)) ASC NULLS FIRST,random() LIMIT 1`,[video]);sourceId=wishes.rows[0]?.id;if(!sourceId)throw Error('There are no current approved wishes to spotlight.');result={text:''};
-    }else if(question.kind==='share')result={text:question.text};
+    }else if(['share','sleigh','promo','runner'].includes(question.kind))result={text:question.text};
     await client.query(`INSERT INTO santa_youtube_choice_rounds(id,video_id,question_id,question,options,started_at,closes_at,reveal_at,kind,correct_index,source_message_id,result) VALUES($1,$2,$3,$4,$5,$6,$6::timestamptz+($7*interval '1 second'),$6::timestamptz+($8*interval '1 second'),$9,$10,$11,$12)`,[newId,video,question.id,question.question,JSON.stringify(question.options),now,short?0:180,short?0:255,question.kind,question.correctIndex??null,sourceId,result?JSON.stringify(result):null]);
     await client.query("UPDATE santa_youtube_choice_settings SET active_round_id=$2,next_at=$1::timestamptz+(interval_minutes*interval '1 minute') WHERE id=1",[now,newId]);
    }
