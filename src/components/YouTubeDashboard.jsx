@@ -56,7 +56,7 @@ export default function YouTubeDashboard({ownerToken}) {
     return()=>{clearInterval(timer);version.current++;};},[request,collect]);
   const pages=status==='duplicates'?1:Math.max(1,Math.ceil(((status==='pending'?data?.groupCounts?.pending:data?.counts?.[status])||0)/25));
   return <section className="youtube-dashboard" id="youtube-live"><header><p>YOUTUBE · SANTA RADIO</p><h2>Live chat & channel stats</h2>
-    <a href="/santa-radio-youtube-live" target="_blank" rel="noreferrer">Open live page and ticker</a> · <a href="/santa-radio-youtube-overlay" target="_blank" rel="noreferrer">Open broadcast overlay</a> · <a href="/santa-radio-youtube-overlay-transparent" target="_blank" rel="noreferrer">Test transparent overlay (1920 × 1080)</a></header>
+    <a href="/santa-radio-youtube-live" target="_blank" rel="noreferrer">Open live page and ticker</a> · <a href="/santa-radio-youtube-overlay-transparent" target="_blank" rel="noreferrer">Open broadcast overlay (1920 × 1080)</a></header>
     <YouTubeAdverts ownerToken={ownerToken}/><YouTubeChoices ownerToken={ownerToken}/><YouTubeAIReview ownerToken={ownerToken} onReviewed={request}/><p>Approve messages here to publish them on the website. Dismiss and remove only affect this site.</p>
     {error&&<p role="alert">{error} {data?'Showing the last loaded queue.':''}</p>}
     {data&&!data.configured&&<p role="status">YouTube is not connected yet. Add the server’s YOUTUBE_API_KEY to enable collection.</p>}
