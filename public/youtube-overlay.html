@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Santa Radio — Broadcast Gift List</title>
+<script>if(location.pathname.replace(/\/$/,'')==='/santa-radio-youtube-overlay-transparent')document.documentElement.classList.add('transparent-overlay');</script>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#163426;color:#36220f}body{font-family:Georgia,'Times New Roman',serif}
 .lower-third{position:relative;width:100%;height:180px;display:grid;grid-template-columns:240px minmax(0,1fr) 290px;align-items:center;gap:12px;padding:7px 14px;border-top:4px solid #e7c56a;border-bottom:6px solid #8d1a20;background:linear-gradient(180deg,#163e2d,#09291f);box-shadow:inset 0 -2px #e6bb58;overflow:hidden}
@@ -71,6 +72,14 @@
 .choice-card{position:absolute;inset:5px;z-index:5;display:none;align-items:center;justify-content:center;flex-direction:column;gap:4px;padding:10px 18px;background:linear-gradient(100deg,#e4be6e,#fff1ca 25%,#fff1ca 75%,#e4be6e);text-align:center}
 .lower-third.show-choice .choice-card{display:flex}.lower-third.show-choice .title,.lower-third.show-choice .window{visibility:hidden}
 .choice-card h2{margin:0;font-size:clamp(18px,1.8vw,34px);line-height:1.15;white-space:nowrap}.choice-kicker{font:700 12px/1.1 Arial,sans-serif;letter-spacing:2px;color:#8d1a20;text-transform:uppercase}.choice-options{display:flex;justify-content:center;gap:16px;width:100%}.choice-option{position:relative;overflow:hidden;border:1px solid #ad8134;border-radius:5px;background:#173e2d;color:#fff0be;padding:4px 20px;font:bold clamp(16px,1.5vw,29px)/1.2 Georgia;white-space:nowrap;box-shadow:inset 0 0 0 2px #eac66c55;min-width:28%}.choice-option:nth-child(2){background:#811d25}.choice-option span{position:relative}.choice-option i{position:absolute;inset:0 auto 0 0;width:var(--vote-width,0%);background:#f5d58235}.choice-caption{margin:0;font:600 clamp(12px,1vw,18px)/1.2 Arial,sans-serif;white-space:nowrap}.lower-third.show-choice.processing .window{animation:none}
+
+/* Full-canvas browser source: only the artwork and readable panels are opaque. */
+html.transparent-overlay,html.transparent-overlay body{background:transparent!important}
+.transparent-overlay .lower-third{position:fixed;left:0;right:0;bottom:8px;width:100%;height:180px;background:transparent;border:0;box-shadow:none;overflow:visible;padding:7px 18px;isolation:isolate}
+.transparent-overlay .lower-third.show-ad{padding:0;bottom:8px}
+.transparent-overlay .brand img{filter:drop-shadow(0 3px 4px #0006)}
+.transparent-overlay .scroll-box{filter:drop-shadow(0 3px 4px #0005)}
+.transparent-overlay .machine{filter:drop-shadow(0 3px 4px #0005)}
 </style></head><body><main class="lower-third"><div class="advert" id="advert" aria-hidden="true"><div class="advert-board" id="advert-board"><span id="advert-headline"></span><span id="advert-website">SantaRadio.co.uk</span><img id="advert-image" src="/images/overlay-advert-backgrounds-v3.webp" alt=""></div></div><div class="brand"><img src="/images/north-pole-live-badge-v1.webp" alt="Watch the North Pole Live"></div><section class="scroll-box"><div class="choice-card" id="choice-card" aria-live="polite"><span class="choice-kicker" id="choice-kicker">Christmas choices</span><h2 id="choice-question"></h2><div class="choice-options"><div class="choice-option"><i></i><span id="choice-a"></span></div><div class="choice-option"><i></i><span id="choice-b"></span></div></div><p class="choice-caption" id="choice-caption"></p></div><h1 class="title">Confirmed Nice Gift List</h1><div class="window" aria-label="Approved Christmas wishes"><div class="track" id="track"><div class="group" id="group"></div><div class="group" id="copy" aria-hidden="true"></div></div><p class="priority-wish" id="priority"></p><p class="reminder" id="reminder" aria-hidden="true"></p><p class="empty" id="empty">Christmas wishes from our viewers</p></div></section><div class="machine"><img src="/images/north-pole-message-control-v5.webp" alt="North Pole message control cabinet"></div></main>
 <script>
 const track=document.getElementById('track'),group=document.getElementById('group'),copy=document.getElementById('copy'),empty=document.getElementById('empty');
