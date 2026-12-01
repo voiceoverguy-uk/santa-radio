@@ -20,3 +20,20 @@ ALTER TABLE santa_youtube_messages ADD COLUMN IF NOT EXISTS ai_suggestion jsonb;
 ALTER TABLE santa_youtube_messages ADD COLUMN IF NOT EXISTS ai_claim_until timestamptz;
 CREATE TABLE IF NOT EXISTS santa_youtube_ai_settings(id integer PRIMARY KEY CHECK(id=1),enabled boolean NOT NULL DEFAULT true);
 CREATE TABLE IF NOT EXISTS santa_youtube_ai_budget(day date PRIMARY KEY,calls integer NOT NULL);
+CREATE TABLE IF NOT EXISTS santa_youtube_choice_settings (
+ id integer PRIMARY KEY CHECK(id=1), automatic boolean NOT NULL DEFAULT false,
+ interval_minutes integer NOT NULL DEFAULT 15 CHECK(interval_minutes IN(10,15,20,30,60)),
+ enabled_ids jsonb NOT NULL DEFAULT '["tree","drink","treat","snow","film","decorations"]',next_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS santa_youtube_choice_rounds (
+ id text PRIMARY KEY,video_id text NOT NULL,question_id text NOT NULL,question text NOT NULL,
+ options jsonb NOT NULL,started_at timestamptz NOT NULL,closes_at timestamptz NOT NULL,reveal_at timestamptz NOT NULL,
+ cancelled boolean NOT NULL DEFAULT false,result jsonb
+);
+CREATE INDEX IF NOT EXISTS santa_youtube_choice_recent ON santa_youtube_choice_rounds(video_id,started_at DESC);
+CREATE TABLE IF NOT EXISTS santa_youtube_choice_votes (
+ round_id text REFERENCES santa_youtube_choice_rounds(id) ON DELETE CASCADE,
+ author_id text NOT NULL,message_id text REFERENCES santa_youtube_messages(id) ON DELETE CASCADE,
+ option_index integer NOT NULL CHECK(option_index IN(0,1)),PRIMARY KEY(round_id,author_id)
+);
+ALTER TABLE santa_youtube_messages ADD COLUMN IF NOT EXISTS choice_round_id text;

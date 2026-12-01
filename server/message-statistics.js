@@ -1,3 +1,4 @@
+import {choiceReport,choiceAction} from './youtube-choices.js';
 import { aiStatus, aiAction } from './youtube-ai.js';
 import { advertReport, advertAction, advertImage } from './youtube-adverts.js';
 import { youtubeLive } from './youtube-live.js';
@@ -80,6 +81,7 @@ export function createStatisticsHandler({ allowed=validOwnerToken, youtube=youtu
         if (action === 'download') await download(id); else await engagement(id, action);
         return res.json({ok:true});
       }
+      if(req.method==='GET' && req.query?.view==='youtube-choices-public')return res.json(await choiceReport());
       if(req.method==='GET' && req.query?.view==='youtube-adverts') return res.json(await advertReport());
       if(req.method==='GET' && req.query?.view==='youtube-ad-image'){const image=await advertImage(req.query.id);return image?res.type('image/webp').send(image):res.status(404).end();}
       if(req.query?.view==='youtube-ads'){
@@ -88,6 +90,7 @@ export function createStatisticsHandler({ allowed=validOwnerToken, youtube=youtu
       }
       if(req.method==='GET' && req.query?.view==='youtube-ticker') return res.json(await youtube.ticker());
       if(!allowed(req)) return res.status(401).json({error:'Enter your private Studio owner token to view this dashboard.'});
+      if(req.query?.view==='youtube-choices'){try{return res.json(req.method==='PATCH'?await choiceAction(req.body):await choiceReport({owner:true}));}catch(error){return res.status(400).json({error:error.message});}}
       if(req.query?.view==='youtube-ai') {
         try{return res.json(req.method==='PATCH'?await aiAction(req.body):await aiStatus());}
         catch{return res.status(503).json({error:'AI review is unavailable or its daily limit has been reached. Manual approval is still available.'});}
