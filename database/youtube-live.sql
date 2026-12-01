@@ -47,3 +47,4 @@ CREATE TABLE IF NOT EXISTS santa_youtube_activity_replies (
  status text NOT NULL DEFAULT 'pending' CHECK(status IN('pending','approved','dismissed')),
  UNIQUE(round_id,author_id)
 );
+ALTER TABLE santa_youtube_choice_settings ADD COLUMN IF NOT EXISTS active_round_id text;

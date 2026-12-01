@@ -34,3 +34,21 @@ test('quiz hides its answer until reveal and judges correctness rather than majo
  await db.query("INSERT INTO santa_youtube_state(video_id,chat_id,synced_at) VALUES('mMrHniQJNCM','chat',$1)",[start]);await choiceAction({action:'start',id:'quiz-rudolph'},opts(start));const before=await choiceReport(opts(start));assert.equal(before.round.kind,'quiz');assert.equal(before.round.correctIndex,undefined);assert.equal(before.round.result,null);
  const after=await choiceAction({action:'tick'},opts(new Date(+start+255000)));assert.equal(after.round.result.correctIndex,0);assert.equal(after.round.result.total,0);await db.close();
 });
+test('activity replies require review, stay out of wishes, and can replay safely',async()=>{
+ const db=new PGlite();db.connect=async()=>({query:db.query.bind(db),release(){}});await db.exec(await readFile(new URL('../database/youtube-live.sql',import.meta.url),'utf8'));const start=new Date();const opts=now=>({db,env:{},now});const video='mMrHniQJNCM';
+ await db.query("INSERT INTO santa_youtube_state(video_id,chat_id,synced_at) VALUES($1,'chat',$2)",[video,start]);await choiceAction({action:'start',id:'rollcall-country'},opts(start));
+ const item={id:'reply',author_id:'viewer',message:'COUNTRY Canada',published_at:new Date(+start+1000).toISOString()};await db.query("INSERT INTO santa_youtube_messages(id,video_id,author,author_id,message,published_at) VALUES('reply',$1,'Viewer','viewer',$2,$3)",[video,item.message,item.published_at]);await collectChoiceVotes(db,video,[item],new Date(+start+2000));
+ let report=await choiceReport({...opts(start),owner:true});assert.equal(report.pendingReplies[0].text,'Canada');assert.equal((await db.query("SELECT status FROM santa_youtube_messages WHERE id='reply'")).rows[0].status,'dismissed');
+ report=await choiceAction({action:'tick'},opts(new Date(+start+255000)));assert.deepEqual(report.round.result.replies,[]);
+ await assert.rejects(choiceAction({action:'reply',id:'reply',status:'approved',text:'www.example.com'},opts(start)),/links/);
+ await choiceAction({action:'reply',id:'reply',status:'approved',text:'Canada'},opts(start));report=await choiceReport(opts(start));assert.deepEqual(report.round.result.replies,['Canada']);
+ await choiceAction({action:'replay',id:report.round.id},opts(new Date(+start+300000)));report=await choiceReport(opts(start));assert.equal(+new Date(report.round.revealAt),+start+300000);
+ await db.query("UPDATE santa_youtube_messages SET status='removed' WHERE id='reply'");assert.deepEqual((await choiceReport(opts(start))).round.result.replies,[]);await db.close();
+});
+test('spotlight uses approved wishes and disappears when removed; sharing uses curated copy',async()=>{
+ const db=new PGlite();db.connect=async()=>({query:db.query.bind(db),release(){}});await db.exec(await readFile(new URL('../database/youtube-live.sql',import.meta.url),'utf8'));const start=new Date(),opts={db,env:{},now:start};
+ await db.query("INSERT INTO santa_youtube_state(video_id,chat_id,synced_at) VALUES('mMrHniQJNCM','chat',$1)",[start]);
+ await db.query("INSERT INTO santa_youtube_messages(id,video_id,author,author_id,message,display_text,status,reviewed_at,published_at) VALUES('wish','mMrHniQJNCM','Viewer','viewer','a train','Oliver - a train','approved',now(),now())");
+ let r=await choiceAction({action:'start',id:'spotlight-wish'},opts);assert.equal(r.round.result.text,'Oliver - a train');await db.query("UPDATE santa_youtube_messages SET status='removed' WHERE id='wish'");assert.equal((await choiceReport(opts)).round.cancelled,true);
+ await choiceAction({action:'cancel'},opts);r=await choiceAction({action:'start',id:'share-magic'},opts);assert.match(r.round.result.text,/Invite someone/);await db.close();
+});
