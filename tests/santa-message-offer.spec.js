@@ -524,3 +524,20 @@ test('desktop and short mobile offer stays scrollable, including enlarged text a
   }
   expect(await offer(page).evaluate(el => getComputedStyle(el).animationName)).toBe('none');
 });
+
+for (const path of ['/christmas-contenders', '/christmas-contenders/', '/christmas-contenders?song=test-song#test-song']) {
+  test(`free-message popup stays off the voting page: ${path}`, async ({ page }) => {
+    await start(page, path);
+    await advance(page, 22000);
+    await expect(offer(page)).toHaveCount(0);
+    expect(await page.evaluate(key => localStorage.getItem(key), LAST_SHOWN_KEY)).toBeNull();
+  });
+}
+test('an open free-message popup closes when navigating into contenders', async ({ page }) => {
+  await openOffer(page);
+  await page.evaluate(() => {
+    window.history.pushState({}, '', '/christmas-contenders?song=test-song');
+    window.dispatchEvent(new PopStateEvent('popstate'));
+  });
+  await expect(offer(page)).toHaveCount(0);
+});
