@@ -4,7 +4,7 @@ import { STUDIO_PATH } from '../src/lib/studioRoute.js';
 import { randomBytes } from 'node:crypto';
 import { databasePool } from './name-request-store.js';
 import { liveStudioConfig, sameLiveOrigin, liveHeaders } from './studio-live-config.js';
-import { liveStripeClient, verifyLiveOffer } from './studio-live-stripe.js';
+import { DECEMBER_PINNED_MARKER, liveStripeClient, verifyLiveOffer } from './studio-live-stripe.js';
 import { studioLiveReadiness } from './studio-live-readiness.js';
 import { digest, transaction, consumeLiveAttempt } from './studio-live-store.js';
 import { LIVE_CHECKOUT_COOKIE, LIVE_PENDING_COOKIE, cookieOptions, liveCheckoutClaim, signLiveClaim } from './studio-live-access.js';
@@ -39,7 +39,7 @@ async function startCheckout({ claim, config, stripe, pool = databasePool(), now
         || session.metadata?.offer !== config.offer || session.metadata?.access_claim_sha256 !== hash) {
         throw new Error('STUDIO_LIVE_CHECKOUT_MISMATCH');
       }
-      if (session.status === 'open' && useDecemberPrice && session.metadata.kids_price !== 'dec-2026') {
+      if (session.status === 'open' && useDecemberPrice && ![DECEMBER_PINNED_MARKER, 'dec-2026'].includes(session.metadata.kids_price)) {
         try {
           session = await stripe.checkout.sessions.expire(session.id);
         } catch (error) {
@@ -59,15 +59,13 @@ async function startCheckout({ claim, config, stripe, pool = databasePool(), now
       if (!['open', 'expired', 'complete'].includes(session.status)) throw new Error('STUDIO_LIVE_CHECKOUT_STATUS_INVALID');
     }
     if (!session || session.status === 'expired' || session.status === 'complete') {
-      await verifyLiveOffer(stripe, config);
+      const price = await verifyLiveOffer(stripe, config, amount);
       const generation = attempt.generation + (session ? 1 : 0);
       session = await stripe.checkout.sessions.create({
         mode: 'payment',
         allow_promotion_codes: true,
         custom_fields: [{ key: 'purchaser_first_name', label: { type: 'custom', custom: 'Your first name (adult purchasing)' }, type: 'text', optional: false, text: { minimum_length: 1, maximum_length: 80 } }],
-        line_items: [useDecemberPrice
-          ? { price_data: { currency: 'gbp', product: config.productId, unit_amount: amount }, quantity: 1 }
-          : { price: config.priceId, quantity: 1 }],
+        line_items: [{ price: price.id, quantity: 1 }],
         ...(embedded ? {
           ui_mode: 'embedded',
           branding_settings: { display_name: 'Santa Radio', background_color: '#ffffff',
@@ -77,10 +75,10 @@ async function startCheckout({ claim, config, stripe, pool = databasePool(), now
           success_url: `${config.origin}${STUDIO_PATH}?checkout=return`,
           cancel_url: `${config.origin}/?studioCheckout=cancelled#santa-studio-promotion`,
         }),
-        metadata: { offer: config.offer, access_claim_sha256: hash, ...(useDecemberPrice ? { kids_price: 'dec-2026' } : {}) },
+        metadata: { offer: config.offer, access_claim_sha256: hash, ...(useDecemberPrice ? { kids_price: DECEMBER_PINNED_MARKER } : {}) },
         // Stripe applies eligible promotion codes; the price and quantity stay pinned.
         custom_text: { submit: { message: `${priceLabel(amount)} before any eligible promotion includes two successful message creations, each with personalised gifts for one child. Download your MP3 and gifts before leaving Studio. Your email link preserves remaining allowance, not recordings.` } },
-      }, { idempotencyKey: `studio-live:${hash}:${generation}${useDecemberPrice ? ':500' : ''}` });
+      }, { idempotencyKey: `studio-live:${hash}:${generation}${useDecemberPrice ? ':500-pinned' : ''}` });
       if (session.livemode !== true || session.metadata?.access_claim_sha256 !== hash
         || session.metadata?.offer !== config.offer) throw new Error('STUDIO_LIVE_CHECKOUT_MISMATCH');
       await client.query(`UPDATE public.santa_studio_live_attempts SET checkout_session_id=$2,generation=$3

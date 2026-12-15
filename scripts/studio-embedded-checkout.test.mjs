@@ -1,7 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { startLiveCheckout } from '../server/studio-live-checkout.js';
+import { DECEMBER_KIDS_PRICE_ID, DECEMBER_PINNED_MARKER, verifiedLiveSession } from '../server/studio-live-stripe.js';
+import { KIDS_PRICE_CHANGE } from '../src/lib/kidsMessagePricing.js';
+import { startLiveCheckout as startAt } from '../server/studio-live-checkout.js';
 import { digest } from '../server/studio-live-store.js';
+const startLiveCheckout = options => startAt({ now: () => KIDS_PRICE_CHANGE - 1, ...options });
 const claim = 'fixture-claim', hash = digest(claim);
 const config = { origin: 'https://www.santaradio.co.uk', offer: 'fixture', priceId: 'price_fixture', productId: 'prod_fixture', publishableKey: 'pk_live_fixture' };
 function fixture(existing, spent = false) {
@@ -22,7 +25,7 @@ function fixture(existing, spent = false) {
 test('embedded checkout pins the offer, uses secure return and never creates hosted redirect URLs',async()=>{
  const {pool,stripe,calls}=fixture();
  const result=await startLiveCheckout({claim,config,pool,stripe});
- assert.deepEqual(result,{sessionId:'cs_live_fixture',clientSecret:'cs_live_fixture_secret_fixture'});
+ assert.deepEqual(result,{sessionId:'cs_live_fixture',clientSecret:'cs_live_fixture_secret_fixture',amount:650});
  const {params,options}=calls.find(c=>c.params);
  assert.equal(params.ui_mode,'embedded');
  assert.equal(params.return_url,`${config.origin}/bespoke-personalised-message-from-santa?checkout=return`);
@@ -84,4 +87,38 @@ test('a verified exhausted purchase starts a new session with a fresh idempotenc
  assert.equal(calls.find(c=>c.params).options.idempotencyKey,`studio-live:${hash}:1`);
  const check=calls.find(c=>c.sql?.includes('cardinality(a.operations)=2'));
  assert.deepEqual(check.args,[existing.id,digest(`studio-purchase:${existing.id}`),hash]);
+});
+
+test('at midnight new checkout uses the real £5 price, with promo entry retained', async () => {
+ const {pool,stripe,calls}=fixture();
+ stripe.prices.retrieve=async id=>{
+  assert.equal(id,DECEMBER_KIDS_PRICE_ID);
+  return {id,livemode:true,active:true,type:'one_time',currency:'gbp',unit_amount:500,
+   product:{id:config.productId,livemode:true,active:true}};
+ };
+ const result=await startAt({claim,config,pool,stripe,now:()=>KIDS_PRICE_CHANGE});
+ assert.equal(result.amount,500);
+ const {params,options}=calls.find(c=>c.params);
+ assert.deepEqual(params.line_items,[{price:DECEMBER_KIDS_PRICE_ID,quantity:1}]);
+ assert.equal(params.metadata.kids_price,DECEMBER_PINNED_MARKER);
+ assert.equal(params.allow_promotion_codes,true);
+ assert.match(options.idempotencyKey,/:500-pinned$/);
+});
+test('paid returns accept the old offer and exact new offer, even with Stripe discounts', () => {
+ for (const [marker,id,amount] of [[null,'price_fixture',650],['dec-2026','price_inline5',500],[DECEMBER_PINNED_MARKER,DECEMBER_KIDS_PRICE_ID,500]]) {
+  for(const discount of [0,amount/2]) {
+   const total=amount-discount;
+   const session={livemode:true,mode:'payment',status:'complete',payment_status:'paid',currency:'gbp',amount_total:total,
+    amount_subtotal:amount,allow_promotion_codes:true,metadata:{offer:config.offer,access_claim_sha256:hash,kids_price:marker},
+    total_details:{amount_discount:discount,amount_shipping:0,amount_tax:0},
+    line_items:{has_more:false,data:[{quantity:1,amount_total:total,amount_subtotal:amount,amount_discount:discount,
+     price:{id,livemode:true,unit_amount:amount,currency:'gbp',type:'one_time',product:{id:config.productId,livemode:true,active:true}}}]},
+    payment_intent:{id:'pi_fixture',livemode:true,status:'succeeded',amount:total,amount_received:total,currency:'gbp',amount_capturable:0}};
+   assert.equal(verifiedLiveSession(session,config),true);
+   if(marker===DECEMBER_PINNED_MARKER){
+    session.line_items.data[0].price.id='price_wrong';
+    assert.equal(verifiedLiveSession(session,config),false);
+   }
+  }
+ }
 });

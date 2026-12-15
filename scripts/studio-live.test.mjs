@@ -6,7 +6,7 @@ import Stripe from 'stripe';
 import { kidsMessageAmount, KIDS_PRICE_CHANGE } from '../src/lib/kidsMessagePricing.js';
 import { studioTestDatabase } from './helpers/studio-live-postgres.mjs';
 import { liveStudioConfig, LIVE_STUDIO_ACCOUNT, LIVE_STUDIO_ORIGIN, LIVE_STUDIO_OFFER, LIVE_STUDIO_PRICE, LIVE_STUDIO_PRODUCT } from '../server/studio-live-config.js';
-import { verifiedLiveSession, verifyLiveOffer, liveStripeClient } from '../server/studio-live-stripe.js';
+import { DECEMBER_KIDS_PRICE_ID, DECEMBER_PINNED_MARKER, verifiedLiveSession, verifyLiveOffer, liveStripeClient } from '../server/studio-live-stripe.js';
 import { createLiveCheckoutHandler, startLiveCheckout } from '../server/studio-live-checkout.js';
 import { createLiveAccessHandler, LIVE_ACCESS_COOKIE, LIVE_CHECKOUT_COOKIE, LIVE_PENDING_COOKIE,
   signLiveClaim, hasLivePaidAccess } from '../server/studio-live-access.js';
@@ -220,6 +220,10 @@ test('December price switch and historical Stripe payments', () => {
     line.price.unit_amount = 500;
     line.price.id = 'price_inline5';
     assert.ok(verifiedLiveSession(session, config));
+    session.metadata.kids_price = DECEMBER_PINNED_MARKER;
+    assert.equal(verifiedLiveSession(session, config), false);
+    line.price.id = DECEMBER_KIDS_PRICE_ID;
+    assert.ok(verifiedLiveSession(session, config));
     delete session.metadata.kids_price;
     assert.equal(verifiedLiveSession(session, config), false);
   }
@@ -229,7 +233,8 @@ test('concurrent checkout uses one session and server-owned exact price, origin 
   let creates = 0, parameters, key;
   const price = { ...paidSession().line_items.data[0].price, active: true };
   let checkout;
-  const stripe = { prices: { retrieve: async () => price }, checkout: { sessions: {
+  const stripe = { prices: { retrieve: async priceId => priceId === DECEMBER_KIDS_PRICE_ID
+    ? { ...price, id: priceId, unit_amount: 500 } : price }, checkout: { sessions: {
     retrieve: async () => checkout,
     create: async (p, options) => {
       creates++; parameters = p; key = options.idempotencyKey;
@@ -250,10 +255,10 @@ test('concurrent checkout uses one session and server-owned exact price, origin 
   const fresh = await startLiveCheckout({ claim, config, stripe, pool, now: afterMidnight });
   assert.equal(fresh.amount, 500);
   assert.equal(creates, 2);
-  assert.deepEqual(parameters.line_items, [{ price_data: { currency: 'gbp', product: config.productId, unit_amount: 500 }, quantity: 1 }]);
-  assert.equal(parameters.metadata.kids_price, 'dec-2026');
+  assert.deepEqual(parameters.line_items, [{ price: DECEMBER_KIDS_PRICE_ID, quantity: 1 }]);
+  assert.equal(parameters.metadata.kids_price, DECEMBER_PINNED_MARKER);
   assert.match(parameters.custom_text.submit.message, /^£5 /);
-  assert.match(key, /:1:500$/);
+  assert.match(key, /:1:500-pinned$/);
   checkout.status = 'complete';
   assert.equal((await startLiveCheckout({ claim, config, stripe, pool })).pending, true);
   assert.equal(creates, 2);

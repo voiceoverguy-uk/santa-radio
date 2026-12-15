@@ -13,10 +13,11 @@ export async function studioLiveReadiness({
   config = liveStudioConfig(process.env, { sales: true }), stripe, pool = databasePool(), fetcher = fetch,
 } = {}) {
   stripe ||= await liveStripeClient(config);
+  const amount = kidsMessageAmount();
   // Independent health checks run together; all must pass before checkout.
   await Promise.all([
     (async () => {
-      await verifyLiveOffer(stripe, config);
+      await verifyLiveOffer(stripe, config, amount);
       await liveStoreReady(pool);
       await studioAllowanceReady(pool);
     })(),
@@ -64,5 +65,5 @@ export async function studioLiveReadiness({
       if (!response.ok || body.ready !== true || body.offer !== config.offer) throw new Error('STUDIO_LIVE_RENDERER_NOT_READY');
     })(),
   ]);
-  return { available: true, mode: 'live', amount: kidsMessageAmount(), currency: 'gbp' };
+  return { available: true, mode: 'live', amount, currency: 'gbp' };
 }

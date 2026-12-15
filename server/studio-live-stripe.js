@@ -42,15 +42,20 @@ export async function stripeStage(stage, work) {
   }
 }
 
+export const DECEMBER_KIDS_PRICE_ID = 'price_1Un4rq8OzIo5fGDT8X05hXZM';
+export const DECEMBER_PINNED_MARKER = 'dec-2026-pinned';
+
 const id = value => typeof value === 'string' ? value : value?.id;
-export async function verifyLiveOffer(stripe, config) {
-  const price = await stripeStage('price', () => stripe.prices.retrieve(config.priceId, { expand: ['product'] }));
+export async function verifyLiveOffer(stripe, config, amount = ORIGINAL_KIDS_AMOUNT) {
+  if (amount !== ORIGINAL_KIDS_AMOUNT && amount !== NEW_KIDS_AMOUNT) throw new Error('STUDIO_LIVE_PRICE_NOT_VERIFIED');
+  const priceId = amount === NEW_KIDS_AMOUNT ? DECEMBER_KIDS_PRICE_ID : config.priceId;
+  const price = await stripeStage('price', () => stripe.prices.retrieve(priceId, { expand: ['product'] }));
   const product = price.product;
-  if (price.id !== config.priceId || price.livemode !== true || price.active !== true
+  if (price.id !== priceId || price.livemode !== true || price.active !== true
     || price.type !== 'one_time' || price.recurring || price.currency !== 'gbp'
     // Recent Stripe SDKs decode decimal fields as Decimal objects. Compare
     // their exact string representation, never rounded floating-point values.
-    || price.unit_amount !== 650 || price.unit_amount_decimal !== undefined && String(price.unit_amount_decimal) !== '650'
+    || price.unit_amount !== amount || price.unit_amount_decimal !== undefined && String(price.unit_amount_decimal) !== String(amount)
     || id(product) !== config.productId || product?.livemode !== true || product?.active !== true) {
     throw new Error('STUDIO_LIVE_PRICE_NOT_VERIFIED');
   }
@@ -65,9 +70,13 @@ export function verifiedLiveSession(session, config) {
   // the return/webhook handlers, never accepted from a browser. Stripe owns
   // promotion eligibility and rounding. Validate exact integer-pence totals
   // instead of recomputing percentages or trusting a client-supplied discount.
-  const decemberPrice = session?.metadata?.kids_price === 'dec-2026';
+  const marker = session?.metadata?.kids_price;
+  const pinned = marker === DECEMBER_PINNED_MARKER;
+  const inline = marker === 'dec-2026';
+  const decemberPrice = pinned || inline;
   const amount = decemberPrice ? NEW_KIDS_AMOUNT : ORIGINAL_KIDS_AMOUNT;
-  const matchesPrice = decemberPrice
+  // Older deployments' initiated sessions still reconcile under their original checks.
+  const matchesPrice = pinned ? price?.id === DECEMBER_KIDS_PRICE_ID : inline
     ? /^price_[a-zA-Z0-9]+$/.test(price?.id ?? '') && price.id !== config.priceId
     : price?.id === config.priceId;
   const discount = session?.total_details?.amount_discount;
