@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createServer, request as httpRequest } from 'node:http';
 import { randomBytes } from 'node:crypto';
 import Stripe from 'stripe';
+import { kidsMessageAmount, KIDS_PRICE_CHANGE } from '../src/lib/kidsMessagePricing.js';
 import { studioTestDatabase } from './helpers/studio-live-postgres.mjs';
 import { liveStudioConfig, LIVE_STUDIO_ACCOUNT, LIVE_STUDIO_ORIGIN, LIVE_STUDIO_OFFER, LIVE_STUDIO_PRICE, LIVE_STUDIO_PRODUCT } from '../server/studio-live-config.js';
 import { verifiedLiveSession, verifyLiveOffer, liveStripeClient } from '../server/studio-live-stripe.js';
@@ -203,6 +204,27 @@ test('SQL migration is sufficient for full readiness and refuses absent columns/
   finally { await pool.query('ALTER TABLE public.santa_studio_live_purchases ADD UNIQUE(payment_intent_id)'); }
 });
 
+test('December price switch and historical Stripe payments', () => {
+  assert.equal(kidsMessageAmount(KIDS_PRICE_CHANGE - 1), 650);
+  assert.equal(kidsMessageAmount(KIDS_PRICE_CHANGE), 500);
+  assert.ok(verifiedLiveSession(paidSession(), config));
+  for (const discount of [0, 100]) {
+    const session = paidSession(id, discount);
+    session.metadata.kids_price = 'dec-2026';
+    session.amount_subtotal = 500;
+    session.amount_total = 500 - discount;
+    session.payment_intent.amount = session.payment_intent.amount_received = 500 - discount;
+    const [line] = session.line_items.data;
+    line.amount_subtotal = 500;
+    line.amount_total = 500 - discount;
+    line.price.unit_amount = 500;
+    line.price.id = 'price_inline5';
+    assert.ok(verifiedLiveSession(session, config));
+    delete session.metadata.kids_price;
+    assert.equal(verifiedLiveSession(session, config), false);
+  }
+});
+
 test('concurrent checkout uses one session and server-owned exact price, origin and idempotency key', async () => {
   let creates = 0, parameters, key;
   const price = { ...paidSession().line_items.data[0].price, active: true };
@@ -215,16 +237,26 @@ test('concurrent checkout uses one session and server-owned exact price, origin 
       return checkout;
     },
   } } };
-  const results = await Promise.all([1, 2, 3].map(() => startLiveCheckout({ claim, config, stripe, pool })));
+  const beforeMidnight = () => KIDS_PRICE_CHANGE - 1;
+  const results = await Promise.all([1, 2, 3].map(() => startLiveCheckout({ claim, config, stripe, pool, now: beforeMidnight })));
   assert.equal(creates, 1); assert.equal(new Set(results.map(r => r.url)).size, 1);
   assert.deepEqual(parameters.line_items, [{ price: config.priceId, quantity: 1 }]);
   assert.equal(parameters.mode, 'payment'); assert.equal(parameters.success_url, `${config.origin}/bespoke-personalised-message-from-santa?checkout=return`);
   assert.match(key, /^studio-live:[a-f0-9]{64}:0$/); assert.equal(parameters.customer_creation, undefined);
   assert.equal(parameters.allow_promotion_codes, true);
   assert.equal(parameters.discounts, undefined, 'Buyer enters a code in Stripe, never a pre-applied client discount');
+  stripe.checkout.sessions.expire = async () => ({ ...checkout, status: 'expired' });
+  const afterMidnight = () => KIDS_PRICE_CHANGE;
+  const fresh = await startLiveCheckout({ claim, config, stripe, pool, now: afterMidnight });
+  assert.equal(fresh.amount, 500);
+  assert.equal(creates, 2);
+  assert.deepEqual(parameters.line_items, [{ price_data: { currency: 'gbp', product: config.productId, unit_amount: 500 }, quantity: 1 }]);
+  assert.equal(parameters.metadata.kids_price, 'dec-2026');
+  assert.match(parameters.custom_text.submit.message, /^£5 /);
+  assert.match(key, /:1:500$/);
   checkout.status = 'complete';
   assert.equal((await startLiveCheckout({ claim, config, stripe, pool })).pending, true);
-  assert.equal(creates, 1);
+  assert.equal(creates, 2);
 });
 
 test('forged, missing, duplicate and sandbox claims cannot create a live checkout', async t => {

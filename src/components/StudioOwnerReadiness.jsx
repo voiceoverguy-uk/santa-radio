@@ -1,10 +1,12 @@
+import useKidsMessageAmount from '../hooks/useKidsMessageAmount.js';
+import { priceLabel } from '../lib/kidsMessagePricing.js';
 import { useState } from 'react';
 import { STUDIO_PATH } from '../lib/studioRoute.js';
 
 const labels = {
   database: 'Production schema and database permissions',
   outboxCount: 'Unsent email count available',
-  stripe: 'Live Stripe account and £6.50 price',
+  stripe: 'Live Stripe account and Kids’ offer',
   webhookEndpoint: 'Live webhook endpoint and events',
   renderer: 'Protected renderer prerequisites',
   webhookDelivery: 'Genuine signed live webhook delivery',
@@ -13,6 +15,7 @@ const labels = {
   retryApproved: 'Scheduled email retry approved',
 };
 export default function StudioOwnerReadiness() {
+  const amount = useKidsMessageAmount();
   const [report, setReport] = useState(null), [busy, setBusy] = useState(false), [message, setMessage] = useState('');
   const run = async action => {
     if (busy) return;
@@ -52,8 +55,8 @@ export default function StudioOwnerReadiness() {
       ? report.pendingEmailCount : 'Count unavailable — do not assume zero'}. Includes emails waiting for their next retry.</p>}
     {report?.stripeCredential && !report.stripeCredential.accepted && <p>Stripe key format check: {Object.entries(report.stripeCredential).filter(([k, v]) => k !== 'accepted' && (k === 'present' ? !v : v)).map(([k]) => k === 'present' ? 'missing' : k).join(', ') || 'unsupported format'}</p>}
     <button type="button" disabled={busy || !report?.canaryReady} onClick={() => {
-      if (window.confirm('Open a real £6.50 checkout for the owner? No payment is made until you complete Stripe checkout. Public sales stay off.')) run('canary');
-    }}>Open owner-only £6.50 checkout</button>
+      if (window.confirm(`Open a real ${priceLabel(amount)} checkout for the owner? No payment is made until you complete Stripe checkout. Public sales stay off.`)) run('canary');
+    }}>Open owner-only {priceLabel(amount)} checkout</button>
     <p>The canary can precede the first webhook delivery, but every other check must pass. It grants no access until Stripe confirms your payment. Returning preserves exactly two creations.</p>
     <p role="status" aria-live="polite">{busy ? 'Checking…' : message}</p>
   </section>;

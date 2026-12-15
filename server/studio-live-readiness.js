@@ -1,3 +1,4 @@
+import { kidsMessageAmount } from '../src/lib/kidsMessagePricing.js';
 import { createHmac } from 'node:crypto';
 import { liveStudioConfig } from './studio-live-config.js';
 import { liveStripeClient, verifyLiveOffer } from './studio-live-stripe.js';
@@ -63,5 +64,5 @@ export async function studioLiveReadiness({
       if (!response.ok || body.ready !== true || body.offer !== config.offer) throw new Error('STUDIO_LIVE_RENDERER_NOT_READY');
     })(),
   ]);
-  return { available: true, mode: 'live', amount: 650, currency: 'gbp' };
+  return { available: true, mode: 'live', amount: kidsMessageAmount(), currency: 'gbp' };
 }

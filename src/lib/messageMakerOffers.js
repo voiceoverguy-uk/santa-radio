@@ -3,7 +3,7 @@ export const BESPOKE_MESSAGES_PATH = '/bespoke-santa-messages';
 export const kidsOffer = {
   id: 'kids-santa-message',
   title: 'Kids’ Message from Santa',
-  description: 'Create a personalised Christmas video for your child, with their name, achievements, a letter from Santa and a Nice List certificate. £6.50 includes two creations.',
+  description: 'Create a personalised Christmas video for your child, with their name, achievements, a letter from Santa and a Nice List certificate. Includes two creations.',
   image: '/images/message-maker-kids-share.jpg',
 };
 export const dadOffer = {

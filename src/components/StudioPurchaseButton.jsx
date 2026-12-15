@@ -1,3 +1,5 @@
+import useKidsMessageAmount from '../hooks/useKidsMessageAmount.js';
+import { priceLabel } from '../lib/kidsMessagePricing.js';
 import { useEffect, useId, useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { STUDIO_PATH, STUDIO_CHECKOUT_PATH } from '../lib/studioRoute.js';
@@ -8,6 +10,7 @@ export default function StudioPurchaseButton({ onPaidAccessChange, label, onRetu
 }
 
 function PurchaseButton({ sandbox, onPaidAccessChange, label, onReturnRequest, explore, hideReturnLink }) {
+  const amount = useKidsMessageAmount();
   const navigate = useNavigate();
   const location = useLocation();
   const [paid, setPaid] = useState(() => !sandbox && hasStudioPurchaseHint() ? { remembered: true, remaining: studioRemainingHint() } : null);
@@ -42,7 +45,7 @@ function PurchaseButton({ sandbox, onPaidAccessChange, label, onReturnRequest, e
       const data = await response.json();
       if (!controller.signal.aborted) setAvailable(response.ok && data.available === true
         && (sandbox ? data.sandbox === true : data.mode === 'live' && data.sandbox === false
-          && data.amount === 650 && data.currency === 'gbp'));
+          && data.amount === amount && data.currency === 'gbp'));
     })().catch(() => {
       if (!disposed) {
         setAvailable(false);
@@ -53,7 +56,7 @@ function PurchaseButton({ sandbox, onPaidAccessChange, label, onReturnRequest, e
       if (!disposed) setChecking(false);
     });
     return () => { disposed = true; clearTimeout(timeout); controller.abort(); };
-  }, [sandbox, refresh, onPaidAccessChange, explore]);
+  }, [sandbox, refresh, onPaidAccessChange, explore, amount]);
   useEffect(() => {
     const recheck = () => { if (!document.hidden) setRefresh(value => value + 1); };
     window.addEventListener('focus', recheck);
@@ -113,7 +116,7 @@ function PurchaseButton({ sandbox, onPaidAccessChange, label, onReturnRequest, e
       disabled={!explore && sandbox && (checking || !available || busy)} onClick={purchase} aria-describedby={noteId}>
       {explore ? (label || 'Explore the Kids’ Message →') : sandbox
         ? busy ? 'Opening test checkout…' : checking ? 'Checking test checkout…' : 'Create your Santa messages · £6.50 (test)'
-        : busy ? 'Opening secure checkout…' : (label || 'Create your Santa messages · £6.50')}
+        : busy ? 'Opening secure checkout…' : (label || `Create your Santa messages · ${priceLabel(amount)}`)}
     </button>}
     <p id={noteId} role="status">
       {sandbox && !explore

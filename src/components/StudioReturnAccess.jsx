@@ -73,7 +73,7 @@ export default function StudioReturnAccess({ collapsible = false, dad = false })
       {message && <div className="studio-return-confirmation" role="status"><strong>Request received</strong><p>{message}</p></div>}
       {error && <p role="alert">{error}</p>}
     </form>
-    {dad ? <p>Your purchase includes one Dad message creation. Download your video and certificate before leaving Studio.</p> : <p>Your £6.50 purchase includes two successful creations. Returning keeps your remaining allowance; it does not restore recordings. Download your video message and gifts before leaving Studio.</p>}
+    {dad ? <p>Your purchase includes one Dad message creation. Download your video and certificate before leaving Studio.</p> : <p>Your purchase includes two successful creations. Returning keeps your remaining allowance; it does not restore recordings. Download your video message and gifts before leaving Studio.</p>}
   </>;
   if (collapsible) return <details ref={disclosure} id="studio-return-access" aria-labelledby={`${id}-title`}>
     <summary id={`${id}-title`}>Already purchased?</summary>

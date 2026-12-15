@@ -1,3 +1,4 @@
+import { NEW_KIDS_AMOUNT, ORIGINAL_KIDS_AMOUNT } from '../src/lib/kidsMessagePricing.js';
 import Stripe from 'stripe';
 import { liveStudioConfig } from './studio-live-config.js';
 
@@ -64,20 +65,25 @@ export function verifiedLiveSession(session, config) {
   // the return/webhook handlers, never accepted from a browser. Stripe owns
   // promotion eligibility and rounding. Validate exact integer-pence totals
   // instead of recomputing percentages or trusting a client-supplied discount.
+  const decemberPrice = session?.metadata?.kids_price === 'dec-2026';
+  const amount = decemberPrice ? NEW_KIDS_AMOUNT : ORIGINAL_KIDS_AMOUNT;
+  const matchesPrice = decemberPrice
+    ? /^price_[a-zA-Z0-9]+$/.test(price?.id ?? '') && price.id !== config.priceId
+    : price?.id === config.priceId;
   const discount = session?.total_details?.amount_discount;
   const total = session?.amount_total;
-  const amountsValid = Number.isSafeInteger(discount) && discount >= 0 && discount < 650
-    && Number.isSafeInteger(total) && total === 650 - discount
+  const amountsValid = Number.isSafeInteger(discount) && discount >= 0 && discount < amount
+    && Number.isSafeInteger(total) && total === amount - discount
     && (discount === 0 || session.allow_promotion_codes === true && line?.amount_discount === discount);
   return !!(session?.livemode === true && session.mode === 'payment' && session.status === 'complete'
-    && session.payment_status === 'paid' && amountsValid && session.amount_subtotal === 650
+    && session.payment_status === 'paid' && amountsValid && session.amount_subtotal === amount
     && session.currency === 'gbp' && session.metadata?.offer === config.offer
     && /^[a-f0-9]{64}$/.test(session.metadata?.access_claim_sha256 || '')
     && lines?.has_more === false && lines.data.length === 1 && line?.quantity === 1
-    && line.amount_total === total && line.amount_subtotal === 650
+    && line.amount_total === total && line.amount_subtotal === amount
     && session.total_details.amount_shipping === 0
     && session.total_details.amount_tax === 0
-    && price?.id === config.priceId && price.livemode === true && price.unit_amount === 650
+    && matchesPrice && price?.livemode === true && price.unit_amount === amount
     && price.currency === 'gbp' && price.type === 'one_time' && !price.recurring
     && id(product) === config.productId && product?.livemode === true
     && payment?.id && payment.livemode === true && payment.status === 'succeeded'

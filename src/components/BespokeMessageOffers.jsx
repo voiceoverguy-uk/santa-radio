@@ -1,3 +1,5 @@
+import useKidsMessageAmount from '../hooks/useKidsMessageAmount.js';
+import { priceLabel } from '../lib/kidsMessagePricing.js';
 import StudioOfferBenefits from './StudioOfferBenefits.jsx';
 import {useEffect,useRef,useState} from 'react';
 import {DAD_LAUNCH_AT} from '../lib/dadLaunch.js';
@@ -47,6 +49,7 @@ function BlackFridayPrice({ original, sale }) {
 }
 
 export default function BespokeMessageOffers({previewName}) {
+  const amount = useKidsMessageAmount();
  const blackFriday = useBlackFridayOfferWindow();
  const paper = blackFriday ? ' black-friday-paper' : '';
  const [sample,setSample]=useState('Harry'),[stored,setStored]=useState('');
@@ -60,7 +63,7 @@ export default function BespokeMessageOffers({previewName}) {
  const name=previewName||stored||sample;
  return <div className="bespoke-offers">
  <article id={kidsOffer.id} className={`bespoke-offer kids${paper}`}><div className="bespoke-offer__art"><img src="/images/kids-message-logo-v1.webp" srcSet="/images/kids-message-logo-v1-640.webp 640w, /images/kids-message-logo-v1.webp 1200w" sizes="(max-width: 680px) calc(100vw - 80px), (max-width: 1200px) 45vw, 550px" width="1200" height="668" alt="Kids’ Message from Santa"/></div><BespokeExamplePlayer kind="kids"/>
- <div className="bespoke-offer__body"><div className="bespoke-offer__details"><p className="bespoke-offer__eyebrow">The premium Christmas experience</p><h3>Make their Christmas magical.</h3><p className="bespoke-offer__description">Their name. Their little achievements. A video message from Santa that feels like it was made just for them... because, let’s face it, it was.</p><StudioOfferBenefits /></div><div className="bespoke-offer__buy"><div className="bespoke-offer__price">{blackFriday ? <BlackFridayPrice original="£6.50" sale="£3.25" /> : '£6.50'} <small>Includes free digital gifts</small><StudioGiftPreview example={{name,picture:STUDIO_GIFT_PICTURE,reducedMotion:true}} variant="offer-popup"/></div><StudioPurchaseButton explore label="Explore the Kids’ Message →" onReturnRequest={()=>setReturnOpen('kids')}/></div>
+ <div className="bespoke-offer__body"><div className="bespoke-offer__details"><p className="bespoke-offer__eyebrow">The premium Christmas experience</p><h3>Make their Christmas magical.</h3><p className="bespoke-offer__description">Their name. Their little achievements. A video message from Santa that feels like it was made just for them... because, let’s face it, it was.</p><StudioOfferBenefits /></div><div className="bespoke-offer__buy"><div className="bespoke-offer__price">{blackFriday ? <BlackFridayPrice original="£6.50" sale="£3.25" /> : priceLabel(amount)} <small>Includes free digital gifts</small><StudioGiftPreview example={{name,picture:STUDIO_GIFT_PICTURE,reducedMotion:true}} variant="offer-popup"/></div><StudioPurchaseButton explore label="Explore the Kids’ Message →" onReturnRequest={()=>setReturnOpen('kids')}/></div>
  <OfferShare offer={kidsOffer} />
  </div></article>
  <article id={dadOffer.id} className={`bespoke-offer dad${paper}`}><div className="bespoke-offer__art"><img src="/images/dad-message-logo-v4.webp" srcSet="/images/dad-message-logo-v4-640.webp 640w, /images/dad-message-logo-v4.webp 1200w" sizes="(max-width: 680px) calc(100vw - 80px), (max-width: 1200px) 45vw, 550px" width="1200" height="668" alt="Dad’s Message from Santa"/></div><BespokeExamplePlayer kind="dad"/>

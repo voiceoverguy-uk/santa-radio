@@ -1,3 +1,5 @@
+import useKidsMessageAmount from '../hooks/useKidsMessageAmount.js';
+import { priceLabel } from '../lib/kidsMessagePricing.js';
 import useSantaRecipient from './useSantaRecipient.js';
 import { santaNameDisplay } from '../lib/santaNameSearch.js';
 import StudioVoucherSuccess from './StudioVoucherSuccess.jsx';
@@ -30,6 +32,7 @@ function accessMessage(status, data) {
 }
 
 export default function WorkshopAccessGate({ children }) {
+  const amount = useKidsMessageAmount();
   const recipient = useSantaRecipient();
   const location = useLocation();
   const returningFromCheckout = new URLSearchParams(location.search).get('checkout') === 'return';
@@ -276,10 +279,10 @@ export default function WorkshopAccessGate({ children }) {
         <div className="kids-welcome-panel">
           <p className="smw-start-kicker">The North Pole Recording Studio</p>
           <h2>Two magical messages.<br />Made just for them.</h2>
-          <p>£6.50 includes two personalised message creations, your choice of six Christmas scenes and three digital gifts for each creation: a Nice List certificate, a personalised letter from Santa and a Santa picture with their name.</p>
+          <p>{priceLabel(amount)} includes two personalised message creations, your choice of six Christmas scenes and three digital gifts for each creation: a Nice List certificate, a personalised letter from Santa and a Santa picture with their name.</p>
           <p>Watch, download and share your personalised videos. Create both now or save one for later.</p>
           {accessFeedback}
-          <StudioPurchaseButton label="Create their Santa magic — £6.50" hideReturnLink />
+          <StudioPurchaseButton label={`Create their Santa magic — ${priceLabel(amount)}`} hideReturnLink />
           <div className="kids-welcome-return"><StudioReturnAccess collapsible /></div>
           <details className="kids-welcome-voucher">
             <summary>Friend or Guest?</summary>

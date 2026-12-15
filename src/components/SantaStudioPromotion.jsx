@@ -1,3 +1,5 @@
+import useKidsMessageAmount from '../hooks/useKidsMessageAmount.js';
+import { priceLabel } from '../lib/kidsMessagePricing.js';
 import useSantaNameTotal from './useSantaNameTotal.js';
 import { useId, useState } from 'react';
 import './SantaStudioPromotion.css';
@@ -7,6 +9,7 @@ import StudioPortraitViewer from './StudioPortraitViewer.jsx';
 import SantaMessageVideoExample from './SantaMessageVideoExample.jsx';
 
 export default function SantaStudioPromotion({ activeExampleName = null, availableNamesText, previewName = null, allowExamples = true, onAuthorized, showPremiumIntro = false }) {
+  const amount = useKidsMessageAmount();
   const liveNameTotal = useSantaNameTotal();
   const [paidExampleName, setPaidExampleName] = useState(null);
   const [giftsExpanded, setGiftsExpanded] = useState(false);
@@ -68,7 +71,7 @@ export default function SantaStudioPromotion({ activeExampleName = null, availab
       <div className="santa-studio-promotion__offer" role="group"
         aria-labelledby={`${offerTitleId} ${offerAmountId}`} aria-describedby={offerTermsId}>
         <p id={offerTitleId} className="santa-studio-promotion__offer-title">Christmas magic for two children</p>
-        <p id={offerAmountId} className="santa-studio-promotion__offer-price">£6.50 <small>total</small></p>
+        <p id={offerAmountId} className="santa-studio-promotion__offer-price">{priceLabel(amount)} <small>total</small></p>
         <p id={offerTermsId} className="santa-studio-promotion__offer-terms">Two message creations · One-off payment</p>
       </div>
         <div className="santa-studio-promotion__actions">

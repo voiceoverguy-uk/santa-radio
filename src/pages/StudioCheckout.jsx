@@ -1,3 +1,5 @@
+import useKidsMessageAmount from '../hooks/useKidsMessageAmount.js';
+import { NEW_KIDS_AMOUNT, ORIGINAL_KIDS_AMOUNT, priceLabel } from '../lib/kidsMessagePricing.js';
 import StudioOfferBenefits from '../components/StudioOfferBenefits.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -22,6 +24,8 @@ function loadStripeScript() {
 }
 
 export default function StudioCheckout() {
+  const amount = useKidsMessageAmount();
+  const [serverAmount, setServerAmount] = useState(null);
   const navigate = useNavigate();
   const container = useRef(null);
   const [error, setError] = useState('');
@@ -32,6 +36,8 @@ export default function StudioCheckout() {
       window.location.replace(`https://www.santaradio.co.uk${STUDIO_CHECKOUT_PATH}`);
       return;
     }
+    setReady(false);
+    setError('');
     let disposed = false, checkout, stage = 'purchase-check';
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 45000);
@@ -49,9 +55,10 @@ export default function StudioCheckout() {
       ]);
       if (disposed) return;
       if (access.authorized === true && access.mode === 'live' && access.remaining !== 0) { navigate(STUDIO_PATH, { replace: true }); return; }
-      if (!offer.configured || offer.mode !== 'live' || offer.amount !== 650 || offer.currency !== 'gbp') {
+      if (!offer.configured || offer.mode !== 'live' || ![ORIGINAL_KIDS_AMOUNT, NEW_KIDS_AMOUNT].includes(offer.amount) || offer.currency !== 'gbp') {
         throw new Error('Purchases are currently unavailable. Please try again later.');
       }
+      setServerAmount(offer.amount);
       if (offer.checkoutMode !== 'embedded' || !/^pk_live_[A-Za-z0-9]+$/.test(offer.publishableKey || '')) {
         throw new Error('This payment page is being prepared. Please return to Santa Radio to purchase.');
       }
@@ -60,6 +67,7 @@ export default function StudioCheckout() {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}',
       });
       if (disposed) return;
+      if ([ORIGINAL_KIDS_AMOUNT, NEW_KIDS_AMOUNT].includes(session.amount)) setServerAmount(session.amount);
       if (session.pending) { navigate(`${STUDIO_PATH}?checkout=return`, { replace: true }); return; }
       // A checkout already opened before the redesign is safely resumed.
       if (session.url) {
@@ -89,7 +97,7 @@ export default function StudioCheckout() {
       }
     }).finally(() => clearTimeout(timeout));
     return () => { disposed = true; clearTimeout(timeout); controller.abort(); checkout?.destroy(); };
-  }, [attempt, navigate]);
+  }, [attempt, navigate, amount]);
   return <>
     <PageSeo metadata={pageMetadata({ path: STUDIO_CHECKOUT_PATH, title: 'Secure Message Maker checkout | Santa Radio',
       description: 'Purchase two personalised Santa messages securely with Stripe.', noindex: true })} />
@@ -102,7 +110,7 @@ export default function StudioCheckout() {
           <p className="studio-checkout__eyebrow">STRAIGHT FROM THE NORTH POLE</p>
           <h1 id="checkout-title">A little Christmas magic.<br />Just for them.</h1>
           <p className="studio-checkout__lead">Two bespoke messages, in Santa’s own voice.</p>
-          <p className="studio-checkout__price">£6.50 <span>one-off payment</span></p>
+          <p className="studio-checkout__price">{priceLabel(serverAmount ?? amount)} <span>one-off payment</span></p>
           <StudioOfferBenefits />
           <p className="studio-checkout__small">Download your messages and gifts before leaving Studio. Your unused allowance is kept; recordings aren’t stored.</p>
         </div>
