@@ -9,6 +9,7 @@ const messageTools = [
 ];
 
 const sections = [
+  {id:'playout',label:'PLAYOUT Centre',icon:Film,anchors:[]},
   { id: 'youtube', label: 'YouTube live', icon: Film, anchors: ['youtube-live'] },
   { id: 'overview', label: 'Overview', icon: LayoutDashboard, anchors: ['stats-overview', 'website-visitors-title'] },
   { id: 'message-maker', label: 'Message Maker', icon: Mail, anchors: messageTools.map(([id]) => id) },

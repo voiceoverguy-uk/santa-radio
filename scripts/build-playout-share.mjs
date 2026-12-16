@@ -1,0 +1,8 @@
+import {writeFile} from 'node:fs/promises';
+export async function buildPlayoutShare(template){
+ const title='Playout Centre | Your stream. Your show.';
+ const description='Create animated graphics, preview every detail and schedule your show. Your broadcast controls, all in one place.';
+ const clean=template.replace(/<title>[\s\S]*?<\/title>/g,'').replace(/<meta\b[^>]*(?:name|property)=["'](?:description|og:[^"']+|twitter:[^"']+|apple-itunes-app)["'][^>]*>/g,'').replace(/<link\b[^>]*rel=["']canonical["'][^>]*>/g,'');
+ const tags=`<title>${title}</title><meta name="description" content="${description}"/><link rel="canonical" href="https://www.playoutcentre.com/"/><meta property="og:type" content="website"/><meta property="og:site_name" content="Playout Centre"/><meta property="og:title" content="${title}"/><meta property="og:description" content="${description}"/><meta property="og:url" content="https://www.playoutcentre.com/"/><meta property="og:image" content="https://www.playoutcentre.com/images/playout-centre-share-v1.jpg"/><meta property="og:image:width" content="1200"/><meta property="og:image:height" content="630"/><meta property="og:image:type" content="image/jpeg"/><meta property="og:image:alt" content="Playout Centre. Your stream. Your show. Animated graphics, previews and schedules."/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="${title}"/><meta name="twitter:description" content="${description}"/><meta name="twitter:image" content="https://www.playoutcentre.com/images/playout-centre-share-v1.jpg"/>`;
+ await writeFile('dist/playout-share.html',clean.replace('</head>',tags+'</head>'));
+}

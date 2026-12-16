@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Santa Radio — Broadcast Gift List</title>
-<script>if(location.pathname.replace(/\/$/,'')==='/santa-radio-youtube-overlay-transparent')document.documentElement.classList.add('transparent-overlay');</script>
+<script>window.playoutManaged=!['previewAd','previewChoice','previewActivity'].some(key=>new URLSearchParams(location.search).has(key));if(location.pathname.replace(/\/$/,'')==='/santa-radio-youtube-overlay-transparent'||new URLSearchParams(location.search).get('playoutTest')==='1')document.documentElement.classList.add('transparent-overlay');</script>
 <link rel="preload" as="image" href="/images/christmas-sleigh-left-v1.webp"><link rel="preload" as="image" href="/images/christmas-sleigh-right-v1.webp"><style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#163426;color:#36220f}body{font-family:Georgia,'Times New Roman',serif}
 .lower-third{position:relative;width:100%;height:180px;display:grid;grid-template-columns:240px minmax(0,1fr) 290px;align-items:center;gap:12px;padding:7px 14px;border-top:4px solid #e7c56a;border-bottom:6px solid #8d1a20;background:linear-gradient(180deg,#163e2d,#09291f);box-shadow:inset 0 -2px #e6bb58;overflow:hidden}
@@ -132,17 +132,17 @@ const advert=document.getElementById('advert'),advertBoard=document.getElementBy
 let previewAdvert=new URLSearchParams(location.search).get('previewAd');
 function readStripClock(){try{return JSON.parse(localStorage.getItem('santa-strip-clock-v1')||'null');}catch{return null;}}
 const stripClock=readStripClock(),stripGap=stripClock?Math.max(0,Math.min(60000,Date.now()-stripClock.savedAt)):0;
-let rotationAutomatic=stripClock?.automatic??true,rotationInterval=stripClock?.interval??240000,rotationEpoch=performance.now()-(stripClock?.elapsed||0)-stripGap;
+let rotationAutomatic=window.playoutManaged?false:(stripClock?.automatic??true),rotationInterval=stripClock?.interval??240000,rotationEpoch=performance.now()-(stripClock?.elapsed||0)-stripGap;
 
 let adverts=[],advertActive=false,advertIndex=-1,manualUntil=0,manualAd=null,lastCommand=sessionStorage.getItem('youtube-ad-command')||'';
 function advertState(elapsed){const cycle=Math.floor(elapsed/rotationInterval),index=adverts.length?(cycle-1+adverts.length)%adverts.length:0;return {active:rotationAutomatic&&cycle>0&&elapsed%rotationInterval<(adverts[index]?.durationSeconds||10)*1000,index};}
 
 const paintedHeadlineRegions=[[445,18,630,94],[425,166,715,91],[450,305,760,95],[400,450,650,100],[435,593,770,88],[400,738,620,90],[410,878,770,94]];
 function paintedRegion(box,url,region){const ns='http://www.w3.org/2000/svg';const svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox',region.join(' '));svg.setAttribute('preserveAspectRatio','xMidYMid meet');svg.setAttribute('aria-hidden','true');const image=document.createElementNS(ns,'image');image.setAttribute('href',url);image.setAttribute('width','1536');image.setAttribute('height','1024');const clip=document.createElementNS(ns,'clipPath');clip.id=`clip-${box.id}`;const rect=document.createElementNS(ns,'rect');for(const [i,key] of ['x','y','width','height'].entries())rect.setAttribute(key,String(region[i]));clip.append(rect);svg.append(clip);image.setAttribute('clip-path',`url(#${clip.id})`);svg.append(image);box.replaceChildren(svg);}
-function paintAdvert(ad){advertBoard.style.aspectRatio='auto';advertBoard.style.width='100%';advertBoard.style.height='100%';advertImage.src=ad.backgroundUrl||ad.url;advertImage.style.height=ad.backgroundUrl?`${ad.sheetHeight/ad.height*100}%`:'100%';advertImage.style.objectFit=ad.backgroundUrl?'fill':'contain';advertImage.style.top=ad.backgroundUrl?`${-ad.top/ad.height*100}%`:'0';advertImage.alt='';const headline=document.getElementById('advert-headline'),website=document.getElementById('advert-website');headline.hidden=website.hidden=!ad.backgroundUrl;if(ad.backgroundUrl){const index=Number(ad.id.split('-')[1]);paintedRegion(headline,ad.url,paintedHeadlineRegions[index]);paintedRegion(website,ad.url,[1243,ad.top+35,280,80]);}advert.setAttribute('aria-label',`${ad.title} — SantaRadio.co.uk`);}
+function paintAdvert(ad){advertBoard.style.aspectRatio='auto';advertBoard.style.width='100%';advertBoard.style.height='100%';advertImage.src=ad.backgroundUrl||ad.url;advertImage.style.height=ad.backgroundUrl?`${ad.sheetHeight/ad.height*100}%`:'100%';advertImage.style.objectFit=ad.backgroundUrl||ad.id==='builtin-0'?'fill':'contain';advertImage.style.top=ad.backgroundUrl?`${-ad.top/ad.height*100}%`:'0';advertImage.alt='';const headline=document.getElementById('advert-headline'),website=document.getElementById('advert-website');headline.hidden=website.hidden=!ad.backgroundUrl;if(ad.backgroundUrl){const index=Number(ad.id.split('-')[1]);paintedRegion(headline,ad.url,paintedHeadlineRegions[index]);paintedRegion(website,ad.url,[1243,ad.top+35,280,80]);}advert.setAttribute('aria-label',`${ad.title} — SantaRadio.co.uk`);}
 
 function updateAdvert(now){const state=advertState(now-rotationEpoch);const manual=manualAd&&now<manualUntil;const active=!choiceActive&&!!(manual||(adverts.length&&state.active));const index=manual?manualAd.id:state.index;if(active!==advertActive||active&&index!==advertIndex){advertActive=active;advertIndex=index;if(active){paintAdvert(manual?manualAd:adverts[state.index]);if(!matchMedia('(prefers-reduced-motion: reduce)').matches)advert.animate([{opacity:0},{opacity:1}],{duration:800,easing:'ease'});}document.querySelector('.lower-third').classList.toggle('show-ad',active);advert.setAttribute('aria-hidden',String(!active));}}
-async function refreshAdverts(){try{const response=await fetch('/api/message-statistics?view=youtube-adverts',{cache:'no-store',signal:AbortSignal.timeout(8000)});if(!response.ok)throw Error();const data=await response.json();const allAds=data.adverts||[];const incomingAds=allAds.filter(ad=>ad.enabled!==false);if(adverts.map(a=>a.id).sort().join()!==incomingAds.map(a=>a.id).sort().join())advertIndex=-1;if(!adverts.length){const order=stripClock?.order||[];adverts=[...order.map(id=>incomingAds.find(ad=>ad.id===id)).filter(Boolean),...shuffleWishes(incomingAds.filter(ad=>!order.includes(ad.id)))];}else{const lookup=new Map(incomingAds.map(a=>[a.id,a]));const retained=adverts.filter(a=>lookup.has(a.id)).map(a=>lookup.get(a.id));const known=new Set(retained.map(a=>a.id));adverts=[...retained,...incomingAds.filter(a=>!known.has(a.id))];}const nextAutomatic=data.settings?.automatic??true,nextInterval=(data.settings?.intervalMinutes||4)*60000;if(nextAutomatic!==rotationAutomatic||nextInterval!==rotationInterval){rotationAutomatic=nextAutomatic;rotationInterval=nextInterval;rotationEpoch=performance.now();}if(previewAdvert){const ad=allAds.find(a=>a.id===previewAdvert);previewAdvert=null;if(ad){manualAd=ad;manualUntil=performance.now()+(ad.durationSeconds||10)*1000;}}if(data.command&&data.command.commandId!==lastCommand){const ad=allAds.find(a=>a.id===data.command.advertId);if(ad){lastCommand=data.command.commandId;sessionStorage.setItem('youtube-ad-command',lastCommand);manualAd=ad;manualUntil=performance.now()+(ad.durationSeconds||10)*1000;}}}catch{/* Keep the current artwork during a brief connection interruption. */}finally{setTimeout(refreshAdverts,5000);}}
+async function refreshAdverts(){try{const response=await fetch('/api/message-statistics?view=youtube-adverts',{cache:'no-store',signal:AbortSignal.timeout(8000)});if(!response.ok)throw Error();const data=await response.json();const allAds=data.adverts||[];const incomingAds=allAds.filter(ad=>ad.enabled!==false);if(adverts.map(a=>a.id).sort().join()!==incomingAds.map(a=>a.id).sort().join())advertIndex=-1;if(!adverts.length){const order=stripClock?.order||[];adverts=[...order.map(id=>incomingAds.find(ad=>ad.id===id)).filter(Boolean),...shuffleWishes(incomingAds.filter(ad=>!order.includes(ad.id)))];}else{const lookup=new Map(incomingAds.map(a=>[a.id,a]));const retained=adverts.filter(a=>lookup.has(a.id)).map(a=>lookup.get(a.id));const known=new Set(retained.map(a=>a.id));adverts=[...retained,...incomingAds.filter(a=>!known.has(a.id))];}const nextAutomatic=window.playoutManaged?false:(data.settings?.automatic??true),nextInterval=(data.settings?.intervalMinutes||4)*60000;if(nextAutomatic!==rotationAutomatic||nextInterval!==rotationInterval){rotationAutomatic=nextAutomatic;rotationInterval=nextInterval;rotationEpoch=performance.now();}if(previewAdvert){const ad=allAds.find(a=>a.id===previewAdvert);previewAdvert=null;if(ad){manualAd=ad;manualUntil=performance.now()+(ad.durationSeconds||10)*1000;}}if(!window.playoutManaged&&data.command&&data.command.commandId!==lastCommand){const ad=allAds.find(a=>a.id===data.command.advertId);if(ad){lastCommand=data.command.commandId;sessionStorage.setItem('youtube-ad-command',lastCommand);manualAd=ad;manualUntil=performance.now()+(ad.durationSeconds||10)*1000;}}}catch{/* Keep the current artwork during a brief connection interruption. */}finally{setTimeout(refreshAdverts,5000);}}
 const priority=document.getElementById('priority');let priorityQueue=[],priorityCurrent=null,priorityX=0,feedLoaded=false;
 function updatePriority(dt){if(!priorityCurrent&&priorityQueue.length){priorityCurrent=priorityQueue.shift();priority.textContent=priorityCurrent.text;priorityX=tickerWindow.clientWidth;tickerWindow.classList.add('show-priority');}if(priorityCurrent){priorityX-=dt*.075;priority.style.transform=`translateX(${priorityX}px)`;if(priorityX < -priority.getBoundingClientRect().width){priorityCurrent=null;tickerWindow.classList.remove('show-priority');}}}
 
@@ -198,7 +198,7 @@ function checkOverlayReload(command){
  if(overlayReloadBaseline===undefined){overlayReloadBaseline=id;return;}
  if(id&&id!==overlayReloadBaseline){overlayReloadBaseline=id;saveStripClock();location.reload();}
 }
-async function refreshChoices(){if(previewChoice)return;try{const response=await fetch('/api/message-statistics?view=youtube-choices-public',{cache:'no-store',signal:AbortSignal.timeout(8000)});if(!response.ok)throw Error();const data=await response.json();checkOverlayReload(data.reloadCommand);choiceRound=data.round;applyEffectSettings(data.effects);choiceClockOffset=Date.parse(data.serverTime)-Date.now();choiceFetchedAt=Date.now();}catch{/* A stale activity hides itself; the ordinary ticker remains available. */}finally{setTimeout(refreshChoices,5000);}}
+async function refreshChoices(){if(previewChoice)return;try{const response=await fetch('/api/message-statistics?view=youtube-choices-public',{cache:'no-store',signal:AbortSignal.timeout(8000)});if(!response.ok)throw Error();const data=await response.json();checkOverlayReload(data.reloadCommand);if(!window.playoutManaged){choiceRound=data.round;applyEffectSettings(data.effects);}choiceClockOffset=Date.parse(data.serverTime)-Date.now();choiceFetchedAt=Date.now();}catch{/* A stale activity hides itself; the ordinary ticker remains available. */}finally{setTimeout(refreshChoices,5000);}}
 function positionActivityDrawer(){const box=document.querySelector('.scroll-box').getBoundingClientRect(),drawer=document.getElementById('activity-drawer'),width=Math.min(1000,box.width);drawer.style.width=width+'px';drawer.style.left=(box.left+(box.width-width)/2)+'px';drawer.style.bottom=(innerHeight-box.top+4)+'px';}
 addEventListener('resize',positionActivityDrawer);
 function updateChoice(){const r=choiceRound,now=Date.now()+choiceClockOffset,age=r?now-Date.parse(r.startedAt):0;const result=!!r?.result;const show=!!(r&&!r.cancelled&&(previewChoice||Date.now()-choiceFetchedAt<20000)&&(previewChoice||(result?now>=Date.parse(r.revealAt)&&now<Date.parse(r.revealAt)+15000:age>=0&&(age<25000||(age>=90000&&age<105000)))));
@@ -251,7 +251,7 @@ function applyEffectSettings(rows){for(const row of rows||[]){
  if(row.command_id&&row.command_id!==state.command){state.command=row.command_id;if(Date.now()+choiceClockOffset-Date.parse(row.command_at)<30000){state.pending=true;state.pendingVariant=row.command_variant||null;state.expires=Date.now()+360000;}}
  saveEffect(row.kind);
 }}
-function effectDue(kind,canStart=true){const state=effectState[kind];if(previewChoice||!state)return false;
+function effectDue(kind,canStart=true){const state=effectState[kind];if(window.playoutManaged||previewChoice||!state)return false;
  const clock=Date.now()+choiceClockOffset;
  if(state.pending&&Date.now()>state.expires)state.pending=false;
  if(!canStart)return false;
@@ -260,8 +260,8 @@ function effectDue(kind,canStart=true){const state=effectState[kind];if(previewC
 }
 // Time-based transforms keep speed independent of display refresh rate (60fps on a 60Hz renderer).
 const sleighElement=document.getElementById('sleigh-flyover'),sleighArt=document.getElementById('sleigh-art');
-let sleighStart=null,sleighDirection=1,sleighManualKey='',sleighSource='',sleighNext=performance.now()+900000,sleighWidth=0,sleighScreen=0;
-function startSleigh(now,source,direction){sleighDirection=direction||(Math.random()<.5?1:-1);rememberEffect('sleigh',now,{direction:sleighDirection});sleighSource=source;sleighStart=now;sleighArt.src='/images/christmas-sleigh-'+(sleighDirection===1?'right':'left')+'-v1.webp';sleighElement.hidden=false;sleighWidth=sleighElement.getBoundingClientRect().width;sleighScreen=innerWidth;}
+let sleighStart=null,sleighDirection=1,sleighManualKey='',sleighSource='',sleighNext=performance.now()+900000,sleighWidth=0,sleighScreen=0,sleighDuration=15000;
+function startSleigh(now,source,direction){sleighDuration=15000;sleighDirection=direction||(Math.random()<.5?1:-1);rememberEffect('sleigh',now,{direction:sleighDirection});sleighSource=source;sleighStart=now;sleighArt.src='/images/christmas-sleigh-'+(sleighDirection===1?'right':'left')+'-v1.webp';sleighElement.hidden=false;sleighWidth=sleighElement.getBoundingClientRect().width;sleighScreen=innerWidth;}
 function updateSleigh(now){
  if(!document.documentElement.classList.contains('transparent-overlay'))return;
  const r=choiceRound,manual=!!(choiceActive&&r?.kind==='sleigh'),key=manual?r.id+':'+r.revealAt:'';
@@ -269,7 +269,7 @@ function updateSleigh(now){
  if(sleighSource==='manual'&&r?.cancelled){sleighStart=null;sleighElement.hidden=true;sleighSource='';}
  if(effectDue('sleigh',sleighStart===null))startSleigh(now,'automatic');
  if(sleighStart===null)return;
- const progress=(now-sleighStart)/15000;if(progress>=1){sleighElement.hidden=true;sleighStart=null;sleighSource='';return;}
+ const progress=(now-sleighStart)/sleighDuration;if(progress>=1){sleighElement.hidden=true;sleighStart=null;sleighSource='';return;}
  const x=sleighDirection===1?-sleighWidth-30+progress*(sleighScreen+sleighWidth+60):sleighScreen+30-progress*(sleighScreen+sleighWidth+60);
  const bob=Math.sin(progress*Math.PI*6)*5;sleighElement.style.transform=`translate3d(${x}px,${bob}px,0)`;
 }
@@ -287,14 +287,14 @@ function updatePromo(now){
  if(manual&&key!==promoManualKey){promoManualKey=key;startPromo(now,previewChoice?(new URLSearchParams(location.search).get('promoVariant')||'tracker'):(r.result?.text||'tracker'),'manual');promoNext=now+1500000;}
  if((promoSource==='manual'&&r?.cancelled)||(promoSource==='automatic'&&otherRound)){promoElement.hidden=true;promoStart=null;promoSource='';}
  if(effectDue('promo',!otherRound&&!choiceActive&&sleighStart===null&&promoStart===null))startPromo(now,effectState.promo?.dueVariant||nextPromo(),'automatic');
- if(promoStart!==null){const age=now-promoStart;const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;const enter=Math.min(1,age/1000),exit=Math.max(0,(age-11000)/1000);const travel=reduced?0:promoDirection*innerWidth*(Math.pow(1-enter,3)+Math.pow(exit,3));promoElement.style.transform=`translate(${travel}px,-50%)`;promoElement.style.opacity=String(Math.min(1,age/300,(12000-age)/500));if(age>=12000){promoElement.hidden=true;promoStart=null;promoSource='';}}
+ if(promoStart!==null){const age=now-promoStart;const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;const enter=Math.min(1,age/1000),exit=Math.max(0,(age-11000)/1000);const travel=reduced?0:promoDirection*innerWidth*(Math.pow(1-enter,3)+Math.pow(exit,3));promoElement.style.transform=`translate(${travel}px,-50%)`;promoElement.style.opacity=String(Math.min(1,age/300,(subscribeDuration-age)/500));if(age>=12000){promoElement.hidden=true;promoStart=null;promoSource='';}}
 }
 const runnerElement=document.getElementById('ticker-runner'),runnerArt=document.getElementById('ticker-runner-art');
-let runnerNext=performance.now()+300000,runnerStart=null,runnerLeft=0,runnerTravel=0,runnerTop=0,runnerManualKey='',runnerSource='';
+let runnerNext=performance.now()+300000,runnerStart=null,runnerLeft=0,runnerTravel=0,runnerTop=0,runnerManualKey='',runnerSource='',runnerSpeed=1;
 const idlePlayback=[0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3, 4, 4, 4, 5, 5, 5, 5, 5, 6, 6, 7, 7, 8, 9, 9, 8, 10, 10, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 12, 12, 13, 14, 14, 14, 14, 14, 15, 15, 15, 15, 16, 16, 16, 16, 16, 17, 17, 17, 18, 18, 18, 18, 18, 19, 19, 19, 20, 21, 22, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3, 4, 4, 4, 5, 5, 5, 5, 5, 6, 7, 7, 23, 9, 8, 8, 8, 10, 10, 11, 11, 11, 11, 11, 11, 11, 11, 11, 24, 25, 25, 26, 26, 26, 26, 26, 27, 27, 27, 27, 27, 27, 28, 28, 28, 28, 29, 29, 29, 29, 29, 30, 30, 30, 31, 32, 33, 33, 3, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0];
 let runnerPose='';
 function setRunnerPose(pose){if(runnerPose===pose)return;runnerPose=pose;runnerArt.hidden=pose!=='run';runnerElement.style.backgroundImage=pose==='jump'?"url('/images/santa-dash/classic-jump-strip.png')":pose==='idle'?"url('/images/studio-runners/classic-idle.webp')":'none';runnerElement.style.backgroundSize=pose==='idle'?'3400% 100%':'600% 100%';runnerElement.style.backgroundRepeat='no-repeat';runnerArt.src='/images/studio-runners/classic.webp';}
-function startRunner(now,source){rememberEffect('runner',now);const box=document.querySelector('.scroll-box').getBoundingClientRect();runnerLeft=box.left;runnerTravel=Math.max(0,box.width-68);runnerTop=box.top-74;runnerStart=now;runnerSource=source;runnerElement.hidden=false;runnerPose='';}
+function startRunner(now,source){runnerSpeed=1;rememberEffect('runner',now);const box=document.querySelector('.scroll-box').getBoundingClientRect();runnerLeft=box.left;runnerTravel=Math.max(0,box.width-68);runnerTop=box.top-74;runnerStart=now;runnerSource=source;runnerElement.hidden=false;runnerPose='';}
 function updateRunner(now){
  if(!document.documentElement.classList.contains('transparent-overlay'))return;
  const r=choiceRound,manual=!!(choiceActive&&r?.kind==='runner'),key=manual?r.id+':'+r.revealAt:'';
@@ -302,7 +302,7 @@ function updateRunner(now){
  if(runnerSource==='manual'&&r?.cancelled){runnerStart=null;runnerElement.hidden=true;}
  if(effectDue('runner',runnerStart===null&&subscribeStart===null))startRunner(now,'automatic');
  if(runnerStart===null)return;
- const age=now-runnerStart,right=runnerLeft+runnerTravel;
+ const age=(now-runnerStart)*runnerSpeed,right=runnerLeft+runnerTravel;
  if(age>=16000){runnerStart=null;runnerElement.hidden=true;return;}
  let x,y=runnerTop;
  if(age<2000){setRunnerPose('run');x=innerWidth+80+(right-innerWidth-80)*(age/2000);}
@@ -311,15 +311,16 @@ function updateRunner(now){
  else{setRunnerPose('jump');const t=(age-14000)/2000;x=runnerLeft-(runnerLeft+100)*t;y-=Math.sin(t*Math.PI)*180;runnerElement.style.backgroundPosition=`${Math.min(5,Math.floor(t*6))*20}% 0`;}
  runnerArt.style.transform='none';runnerElement.style.transform=`translate3d(${x}px,${y}px,0) scaleX(-1)`;runnerElement.style.opacity='1';
 }
-const subscribeElement=document.getElementById('subscribe-plaque');let subscribeStart=null,subscribePreview=false;
+const subscribeElement=document.getElementById('subscribe-plaque');let subscribeStart=null,subscribePreview=false,subscribeDuration=12000;
 const subscribeMessages=['Subscribe for more North Pole magic','Join Santa’s Nice List — subscribe!','Make Christmas magical — subscribe','Your daily dose of Christmas — subscribe','Keep the Christmas magic coming — subscribe','Love the North Pole? Subscribe to Santa Radio','Join our festive family — subscribe','Don’t miss Santa’s next surprise — subscribe','Bring a little Christmas to every day — subscribe','Stay for the magic — subscribe to Santa Radio'];
-function startSubscribe(now,index){const state=effectState.subscribe;index=index??((state?.lastIndex??-1)+1)%subscribeMessages.length;if(state)state.lastIndex=index;rememberEffect('subscribe',now,{index});subscribeStart=now;subscribeElement.textContent=subscribeMessages[index];subscribeElement.hidden=false;const box=document.querySelector('.scroll-box').getBoundingClientRect();subscribeElement.style.bottom=(innerHeight-box.top+12)+'px';}
+function startSubscribe(now,index,duration=12000){subscribeDuration=duration;const state=effectState.subscribe;index=index??((state?.lastIndex??-1)+1)%subscribeMessages.length;if(state)state.lastIndex=index;rememberEffect('subscribe',now,{index});subscribeStart=now;subscribeElement.textContent=subscribeMessages[index];subscribeElement.hidden=false;const box=document.querySelector('.scroll-box').getBoundingClientRect();subscribeElement.style.bottom=(innerHeight-box.top+12)+'px';}
 function updateSubscribe(now){if(!document.documentElement.classList.contains('transparent-overlay'))return;
  if(previewChoice&&new URLSearchParams(location.search).get('previewActivity')==='subscribe'&&!subscribePreview){subscribePreview=true;startSubscribe(now,0);}
  if(effectDue('subscribe',runnerStart===null&&subscribeStart===null&&!choiceActive&&promoStart===null))startSubscribe(now);
- if(subscribeStart!==null){const age=now-subscribeStart;subscribeElement.style.opacity=String(Math.min(1,age/500,(12000-age)/500));if(age>=12000){subscribeStart=null;subscribeElement.hidden=true;}}
+ if(subscribeStart!==null){const age=now-subscribeStart;subscribeElement.style.opacity=String(Math.min(1,age/500,(subscribeDuration-age)/500));if(age>=subscribeDuration){subscribeStart=null;subscribeElement.hidden=true;}}
 }
 function christmasCountdown(now){
+ if(window.playoutCountdown)return window.playoutCountdown(now);
  const parts=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',year:'numeric',month:'numeric',day:'numeric'}).formatToParts(now).map(p=>[p.type,p.value]));
  const year=Number(parts.year),month=Number(parts.month),day=Number(parts.day);
  if(month===12&&day===25)return {label:'Christmas Day · GMT',text:'Merry Christmas!'};
@@ -329,9 +330,9 @@ function christmasCountdown(now){
  const days=Math.floor(minutes/1440),hours=Math.floor(minutes%1440/60),mins=minutes%60;
  return {label:'Christmas countdown · GMT',text:`${days} ${days===1?'day':'days'} ${hours} ${hours===1?'hour':'hours'} ${mins} ${mins===1?'minute':'minutes'}`};
 }
-function updateChristmasCountdown(){const value=christmasCountdown(new Date());const label=document.getElementById('countdown-label'),text=document.getElementById('countdown-value');if(text.textContent!==value.text){text.textContent=value.text;label.textContent=value.label;}}
+function updateChristmasCountdown(){const value=christmasCountdown(new Date());const label=document.getElementById('countdown-label'),text=document.getElementById('countdown-value');if(text.textContent!==value.text||label.textContent!==value.label){text.textContent=value.text;label.textContent=value.label;}}
 if(document.documentElement.classList.contains('transparent-overlay')){updateChristmasCountdown();setInterval(updateChristmasCountdown,1000);}
-function saveStripClock(){if(previewChoice||new URLSearchParams(location.search).has('previewAd'))return;try{localStorage.setItem('santa-strip-clock-v1',JSON.stringify({savedAt:Date.now(),elapsed:performance.now()-rotationEpoch,reminderElapsed:performance.now()-reminderEpoch,automatic:rotationAutomatic,interval:rotationInterval,order:adverts.map(ad=>ad.id)}));}catch{}}
+function saveStripClock(){if(previewChoice||new URLSearchParams(location.search).has('previewAd')||new URLSearchParams(location.search).has('playoutTest'))return;try{localStorage.setItem('santa-strip-clock-v1',JSON.stringify({savedAt:Date.now(),elapsed:performance.now()-rotationEpoch,reminderElapsed:performance.now()-reminderEpoch,automatic:rotationAutomatic,interval:rotationInterval,order:adverts.map(ad=>ad.id)}));}catch{}}
 setInterval(saveStripClock,1000);addEventListener('pagehide',saveStripClock);
-refreshChoices();refreshAdverts();refresh();requestAnimationFrame(animate);
-</script></body></html>
+if(new URLSearchParams(location.search).get('playoutTest')==='1'){render([{id:'rehearsal-1',text:'Welcome to Santa Radio · This is your local playout rehearsal'},{id:'rehearsal-2',text:'Merry Christmas from the North Pole'}]);}else{refreshChoices();refreshAdverts();refresh();}requestAnimationFrame(animate);
+</script><script type="module" src="/overlay-playout.js"></script></body></html>

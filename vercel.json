@@ -22,7 +22,10 @@
     }
   ],
   "functions": {
-    "api/santa-videos.js": { "installCommand": "", "includeFiles": "server/santa-videos/**" },
+    "api/santa-videos.js": {
+      "installCommand": "",
+      "includeFiles": "server/santa-videos/**"
+    },
     "api/catalogue-artwork.js": {
       "installCommand": "",
       "maxDuration": 30,
@@ -136,9 +139,59 @@
     }
   },
   "routes": [
-    {"src": "/santa-radio-youtube-overlay-transparent/?", "dest": "/youtube-overlay.html", "headers": {"X-Robots-Tag": "noindex, nofollow", "Cache-Control": "no-cache", "Content-Security-Policy": "base-uri 'self'; object-src 'none'; frame-ancestors 'self' https://upstream.so https://*.upstream.so"}},
-    {"src": "/santa-radio-youtube-overlay/?", "dest": "/youtube-overlay.html", "headers": {"X-Robots-Tag": "noindex, nofollow", "Cache-Control": "no-cache", "Content-Security-Policy": "base-uri 'self'; object-src 'none'; frame-ancestors 'self' https://upstream.so https://*.upstream.so"}},
-    { "src": "/santa-videos/?", "status": 307, "headers": { "Location": "/santa-dashboard#video-stitcher" } },
+    {
+      "src": "^/$",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.playoutcentre.com"
+        }
+      ],
+      "headers": {
+        "Cache-Control": "no-cache",
+        "X-Robots-Tag": "noindex, nofollow"
+      },
+      "dest": "/playout-share.html"
+    },
+    {
+      "src": "^/$",
+      "has": [
+        {
+          "type": "host",
+          "value": "playoutcentre.com"
+        }
+      ],
+      "headers": {
+        "Cache-Control": "no-cache",
+        "X-Robots-Tag": "noindex, nofollow"
+      },
+      "dest": "/playout-share.html"
+    },
+    {
+      "src": "/santa-radio-youtube-overlay-transparent/?",
+      "dest": "/youtube-overlay.html",
+      "headers": {
+        "X-Robots-Tag": "noindex, nofollow",
+        "Cache-Control": "no-cache",
+        "Content-Security-Policy": "base-uri 'self'; object-src 'none'; frame-ancestors 'self' https://upstream.so https://*.upstream.so"
+      }
+    },
+    {
+      "src": "/santa-radio-youtube-overlay/?",
+      "dest": "/youtube-overlay.html",
+      "headers": {
+        "X-Robots-Tag": "noindex, nofollow",
+        "Cache-Control": "no-cache",
+        "Content-Security-Policy": "base-uri 'self'; object-src 'none'; frame-ancestors 'self' https://upstream.so https://*.upstream.so"
+      }
+    },
+    {
+      "src": "/santa-videos/?",
+      "status": 307,
+      "headers": {
+        "Location": "/santa-dashboard#video-stitcher"
+      }
+    },
     {
       "src": "/(?:api/)?message-test/?",
       "status": 410,

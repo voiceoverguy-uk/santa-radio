@@ -475,6 +475,37 @@ export default function ChristmasContenders() {
     });
   };
 
+  const closed = votingState === 'closed';
+  useEffect(() => {
+    if (closed && data?.status !== 'closed') load(false);
+  }, [closed, data?.status, load]);
+
+  if (closed) {
+    const results = entries.filter(entry => entry.mode === 'live')
+      .sort((a,b) => (b.total ?? -1) - (a.total ?? -1)
+        || a.artist.localeCompare(b.artist, 'en-GB') || a.title.localeCompare(b.title, 'en-GB'));
+    return <main className="christmas-contenders">
+      <section className="contenders-hero starry-bg">
+        <div className="contenders-hero__inner">
+          <img className="contenders-hero__logo" src="/contenders/christmas-contenders-logo.webp" alt="Santa Radio Christmas Contenders" width="760" height="422" />
+          <h1>Voting now closed</h1>
+          <p className="contenders-intro">Thank you to everyone who entered and voted in Christmas Contenders 2026!</p>
+        </div>
+      </section>
+      <div className="contenders-content">
+        <h2>Confirmed votes</h2>
+        {loadError && <p role="alert">{loadError}</p>}
+        <ol style={{listStyle:'none', padding:0}}>
+          {results.map(entry => <li key={entry.id} id={entry.anchor || entry.id}
+            style={{display:'flex',alignItems:'center',gap:'1rem',padding:'1rem 0',borderBottom:'1px solid #ead49344',scrollMarginTop:'7rem'}}>
+            <div style={{flex:1,overflowWrap:'anywhere'}}><strong>{entry.artist}</strong><br/>{entry.title}</div>
+            <strong className="contender-vote-count">{Number.isFinite(entry.total) ? entry.total.toLocaleString('en-GB') : '—'}</strong>
+          </li>)}
+        </ol>
+      </div>
+    </main>;
+  }
+
   return (
     <main className="christmas-contenders" onFocusCapture={keepFocusClear}>
       {sharedEntry && <PageSeo metadata={contenderShareMetadata(sharedEntry, contenderDisplay.artwork[sharedEntry.artwork] || sharedEntry.artwork)} />}

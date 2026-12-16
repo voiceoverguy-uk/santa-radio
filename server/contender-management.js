@@ -21,6 +21,20 @@ async function uploadedMedia(key,ext) {
   return new URL(blob.url).hostname.endsWith('.private.blob.vercel-storage.com') ? mediaRoute(key,ext) : blob.url;
 }
 export async function manageContenders(body, pool=databasePool()) {
+  if (body?.action === 'download') {
+    if (!['audio','artwork'].includes(body.kind)) fail('Choose a song or artwork.');
+    const {rows} = await pool.query(`SELECT audio, artwork FROM christmas_contenders_entries WHERE ${live} AND id=$2`, [COMPETITION,body.id]);
+    const file = rows[0]?.[body.kind];
+    if (!file) fail('File unavailable.');
+    const match = /^\/api\/christmas-contenders\?media=(song-[a-f0-9-]{36}\.(?:mp3|jpg|png|webp))$/.exec(file);
+    if (!match) {
+      if (/^\/contenders\/[a-zA-Z0-9._-]+$/.test(file) || /^https:\/\/[a-z0-9-]+\.public\.blob\.vercel-storage\.com\//i.test(file)) return {url:file};
+      fail('Unsupported media location.');
+    }
+    const pathname = 'christmas-contenders/' + match[1];
+    const signed = await issueSignedToken({pathname,operations:['get'],validUntil:Date.now()+60000,token:process.env.BLOB_READ_WRITE_TOKEN});
+    return {url:(await presignUrl(signed,{pathname,operation:'get',access:'private'})).presignedUrl};
+  }
   if (!body) {
     const settings=(await pool.query('SELECT settings FROM christmas_contenders_settings WHERE competition=$1',[COMPETITION])).rows[0]?.settings;
     const rows=(await pool.query(`SELECT id,artist,title,audio,artwork,contact_name AS name,contact_email AS email,

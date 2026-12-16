@@ -1,0 +1,15 @@
+export const countdownTimezones=[
+ ['Etc/GMT','GMT · UTC+0'],['Europe/London','United Kingdom · London (GMT/BST)'],['Europe/Paris','Central Europe · Paris'],['America/New_York','US Eastern · New York'],['America/Chicago','US Central · Chicago'],['America/Denver','US Mountain · Denver'],['America/Los_Angeles','US Pacific · Los Angeles'],['America/Toronto','Canada · Toronto'],['America/Sao_Paulo','Brazil · São Paulo'],['Asia/Dubai','United Arab Emirates · Dubai'],['Asia/Kolkata','India · Kolkata'],['Asia/Tokyo','Japan · Tokyo'],['Australia/Perth','Australia · Perth'],['Australia/Adelaide','Australia · Adelaide'],['Australia/Sydney','Australia · Sydney'],['Pacific/Auckland','New Zealand · Auckland']
+];
+export function normalizeCountdown(value={}){const timezone=value?.timezone??'Etc/GMT',scale=value?.scale??1,background=value?.background??null;if(typeof timezone!=='string'||!countdownTimezones.some(([id])=>id===timezone))throw Error('Choose a countdown timezone.');if(!Number.isFinite(scale)||scale<.5||scale>2)throw Error('Choose a countdown size between 50% and 200%.');if(background&&(!/^[a-f0-9-]{36}$/.test(background.assetId||'')||typeof background.name!=='string'||background.name.length>150))throw Error('Choose a saved countdown background.');return {timezone,scale,background:background?{assetId:background.assetId,name:background.name}:null};}
+const formatters=new Map();
+function partsAt(now,timezone){if(!formatters.has(timezone))formatters.set(timezone,new Intl.DateTimeFormat('en-GB',{timeZone:timezone,year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',second:'numeric',hourCycle:'h23'}));return Object.fromEntries(formatters.get(timezone).formatToParts(now).filter(p=>p.type!=='literal').map(p=>[p.type,Number(p.value)]));}
+export function christmasMidnight(year,timezone){const wall=Date.UTC(year,11,25);let target=wall;for(let i=0;i<4;i++){const p=partsAt(new Date(target),timezone),delta=wall-Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute,p.second);target+=delta;if(!delta)break;}return target;}
+export function countdownForZone(now=new Date(),timezone='Etc/GMT'){
+ const p=partsAt(now,timezone),zone=timezone==='Etc/GMT'?'GMT':countdownTimezones.find(([id])=>id===timezone)?.[1].split(' · ').at(-1).replace(' (GMT/BST)','')||timezone;
+ const short=new Intl.DateTimeFormat('en-GB',{timeZone:timezone,timeZoneName:'short'}).formatToParts(now).find(p=>p.type==='timeZoneName')?.value;
+ const labelZone=timezone==='Etc/GMT'?'GMT':`${zone} · ${short}`;
+ if(p.month===12&&p.day===25)return {label:`Christmas Day · ${labelZone}`,text:'Merry Christmas!'};
+ const target=christmasMidnight(p.month===12&&p.day>25?p.year+1:p.year,timezone),minutes=Math.max(0,Math.floor((target-now.getTime())/60000)),days=Math.floor(minutes/1440),hours=Math.floor(minutes%1440/60),mins=minutes%60;
+ return {label:`Christmas countdown · ${labelZone}`,text:`${days} ${days===1?'day':'days'} ${hours} ${hours===1?'hour':'hours'} ${mins} ${mins===1?'minute':'minutes'}`};
+}

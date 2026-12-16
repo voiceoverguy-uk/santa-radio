@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="340" height="64" viewBox="0 0 340 64" role="img" aria-labelledby="title">
+<title id="title">Playout Centre</title>
+<rect x="1" y="5" width="52" height="52" rx="15" fill="#C74455"/>
+<path d="M21 19.5v23l18-11.5z" fill="#FFF8EC"/>
+<rect class="wave wave-one" x="59" y="22" width="4" height="18" rx="2" fill="#E8CB8A"/>
+<rect class="wave wave-two" x="68" y="14" width="4" height="34" rx="2" fill="#E8CB8A"/>
+<text x="90" y="39" fill="#F4F5F7" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="21" letter-spacing="1.3">PLAYOUT CENTRE</text>
+<rect class="wave wave-three" x="77" y="22" width="4" height="18" rx="2" fill="#E8CB8A"/><style>.wave{transform-box:fill-box;transform-origin:center;animation:wave 1.2s ease-in-out infinite alternate}.wave-two{animation-delay:-.4s}.wave-three{animation-delay:-.8s}@keyframes wave{from{transform:scaleY(.45)}to{transform:scaleY(1.15)}}@media(prefers-reduced-motion:reduce){.wave{animation:none}}</style></svg>

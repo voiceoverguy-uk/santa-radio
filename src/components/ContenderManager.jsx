@@ -15,6 +15,37 @@ function fileExtension(kind, file) {
   return ext;
 }
 
+function Downloads({row, request}) {
+  const [pending,setPending] = useState('');
+  const [error,setError] = useState('');
+  async function save(kind) {
+    setPending(kind);
+    setError('');
+    try {
+      const {url} = await request({action:'download',id:row.id,kind});
+      const response = await fetch(url,{credentials:'omit',cache:'no-store'});
+      if (!response.ok) throw new Error();
+      const blob = await response.blob();
+      const ext = new URL(url,location.href).pathname.split('.').pop().toLowerCase();
+      if (!blob.size || !Object.hasOwn(formats,ext) || blob.type.includes('html')) throw new Error();
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = (row.artist + ' - ' + row.title).replace(/[\\/:*?"<>|]/g,'-').slice(0,100) + '.' + ext;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(link.href),60000);
+    } catch {
+      setError('Download failed. Please try again.');
+    } finally { setPending(''); }
+  }
+  return <div style={{display:'flex',flexWrap:'wrap',gap:'0.6rem'}}>
+    {['audio','artwork'].map(kind => <button type="button" key={kind} disabled={!!pending}
+      onClick={() => save(kind)}>{pending === kind ? 'Downloading…' : kind === 'audio' ? 'Download song' : 'Download artwork'}</button>)}
+    {error && <span role="alert">{error}</span>}
+  </div>;
+}
+
 function ReviewLink({id}) {
   return <a href={`/christmas-contenders#${id}`} target="_blank" rel="noreferrer">Check artwork and listen to the song ↗</a>;
 }
@@ -168,7 +199,7 @@ export default function ContenderManager({votes,ownerToken,onPublish}) {
               <span aria-hidden="true">{expanded ? '▾' : '▸'}</span> {row.artist}
             </button> : row.artist}</td>
             <td>{state === 'sent' ? <span role="img" aria-label="Invited" style={{color:'#94ebae'}}>✓</span> : state === 'sending' ? 'Pending' : '—'}</td>
-            <td>{row.title}</td><td>{row.votes}</td>
+            <td>{row.title}{editable && <Downloads row={row} request={request}/>}</td><td>{row.votes}</td>
           </tr>
           {editable && <tr id={panel} hidden={!expanded}><td colSpan={4}>
             {expanded && <p role="status">{notice || (!entries && busy ? 'Loading artist details…' : '')}</p>}

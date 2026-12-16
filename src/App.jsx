@@ -1,3 +1,4 @@
+import LiveOverlayPlayout from './pages/LiveOverlayPlayout.jsx';
 import YouTubeLive from './pages/YouTubeLive.jsx';
 import MyElfName from './pages/MyElfName.jsx';
 import KammyChristmasSpecial from './pages/KammyChristmasSpecial.jsx';
@@ -63,6 +64,9 @@ function WebsiteLayout() {
   const capture = isTrackerCapturePath(useLocation().pathname);
   const checkout = useLocation().pathname === STUDIO_CHECKOUT_PATH;
   const etsy = useLocation().pathname.replace(/\/+$/, '') === '/etsy';
+  const pathForPlayout=useLocation().pathname;
+  const playout=['/playout-centre','/overlay-playout'].includes(pathForPlayout) || (pathForPlayout === '/' && typeof window !== 'undefined' && ['playoutcentre.com','www.playoutcentre.com'].includes(window.location.hostname));
+  if(playout)return <LiveOverlayPlayout/>;
   if (checkout) return <StudioCheckout />;
   if (etsy) return <Etsy />;
   return (

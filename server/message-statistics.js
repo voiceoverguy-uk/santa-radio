@@ -1,3 +1,7 @@
+import {broadcastSettings,streamSettings,saveStreamSettings} from './stream-settings.js';
+import { recordPictureStyle, pictureStyleReport } from './studio-picture-statistics.js';
+import {legacyAdvertOutput,legacyChoiceOutput,retiredGraphicAction} from './overlay-control-policy.js';
+import {playoutReport,playoutAction,uploadPlayoutImage,playoutImage,listPlayoutImages,deletePlayoutImage} from './overlay-playout.js';
 import {choiceReport,choiceAction} from './youtube-choices.js';
 import { aiStatus, aiAction } from './youtube-ai.js';
 import { advertReport, advertAction, advertImage } from './youtube-adverts.js';
@@ -39,11 +43,25 @@ export function createStatisticsHandler({ allowed=validOwnerToken, youtube=youtu
         let origin; try { origin=new URL(req.headers.origin); } catch { /* rejected below */ }
         if (!origin || origin.host !== getClerkProxyHost(req) || req.headers['sec-fetch-site']==='cross-site') return res.status(403).json({error:'Please use the Santa Radio website.'});
       }
+      if(req.query?.view==='broadcast-settings'&&req.method==='GET')return res.json(await broadcastSettings());
+      if(req.query?.view==='stream-settings'){
+        if(!allowed(req))return res.status(401).json({error:'Unlock the dashboard first.'});
+        if(req.method==='PATCH'){try{return res.json(await saveStreamSettings(req.body));}catch(error){return res.status(error.status||503).json({error:error.status?error.message:'Stream settings could not be saved. Please try again.'});}}
+        if(req.method!=='GET')return res.status(405).json({error:'Method not allowed.'});
+        if(!['broadcast','playout'].includes(req.query.scope))return res.status(400).json({error:'Select a settings scope.'});
+        return res.json(await streamSettings(req.query.scope));
+      }
       if(req.method==='POST' && req.query?.view==='contender-upload') {
         if(!allowed(req)) return res.status(401).json({error:'Unlock the dashboard to upload a song.'});
         return res.json(await signContenderUpload(req));
       }
       if(req.method==='POST') {
+        if (req.body?.action === 'studio-picture-style') {
+          if (Object.keys(req.body).some(key => !['action','receipt','style'].includes(key))) return res.status(400).json({error:'Invalid picture choice.'});
+          await checkerLimit(req, 'checkerDownload');
+          if (!await recordPictureStyle(req.body.receipt, req.body.style)) return res.status(400).json({error:'Invalid or expired picture choice.'});
+          return res.json({ok:true});
+        }
         if (['game-start','game-reveal'].includes(req.body?.action)) {
           const { eventId, title, action } = req.body;
           if (!validDownloadId(eventId) || (action === 'game-reveal'
@@ -81,16 +99,23 @@ export function createStatisticsHandler({ allowed=validOwnerToken, youtube=youtu
         if (action === 'download') await download(id); else await engagement(id, action);
         return res.json({ok:true});
       }
-      if(req.method==='GET' && req.query?.view==='youtube-choices-public')return res.json(await choiceReport());
-      if(req.method==='GET' && req.query?.view==='youtube-adverts') return res.json(await advertReport());
+      if(req.method==='GET'&&req.query?.view==='overlay-output')return res.json(await playoutReport());
+      if(req.method==='GET'&&req.query?.view==='overlay-image'){const image=await playoutImage(req.query.id);return image?res.set('Cache-Control','public,max-age=86400').type(image.content_type).send(image.bytes):res.status(404).end();}
+      if(['overlay-playout','overlay-playout-media'].includes(req.query?.view)){
+        if(!allowed(req))return res.status(401).json({error:'Unlock the dashboard first.'});
+        try{return res.json(req.query.view==='overlay-playout-media'?(req.method==='PATCH'?(req.body?.action==='delete'?await deletePlayoutImage(req.body.assetId):await uploadPlayoutImage(req.body)):await listPlayoutImages(undefined,req.query.collection)):req.method==='PATCH'?await playoutAction(req.body):await playoutReport({owner:true}));}catch(error){return res.status(error.status||400).json({error:error.message});}
+      }
+      if(req.method==='GET' && req.query?.view==='youtube-choices-public')return res.json(legacyChoiceOutput(await choiceReport()));
+      if(req.method==='GET' && req.query?.view==='youtube-adverts') return res.json(legacyAdvertOutput(await advertReport()));
       if(req.method==='GET' && req.query?.view==='youtube-ad-image'){const image=await advertImage(req.query.id);return image?res.type('image/webp').send(image):res.status(404).end();}
       if(req.query?.view==='youtube-ads'){
         if(!allowed(req))return res.status(401).json({error:'Unlock the dashboard first.'});
+        if(req.method==='PATCH')return res.status(409).json({error:'Broadcast graphics are controlled from Playout Centre. Open /playout-centre.'});
         try{return res.json(req.method==='PATCH'?await advertAction(req.body):await advertReport());}catch(error){return res.status(400).json({error:error.message});}
       }
       if(req.method==='GET' && req.query?.view==='youtube-ticker') return res.json(await youtube.ticker());
       if(!allowed(req)) return res.status(401).json({error:'Enter your private Studio owner token to view this dashboard.'});
-      if(req.query?.view==='youtube-choices'){try{return res.json(req.method==='PATCH'?await choiceAction(req.body):await choiceReport({owner:true}));}catch(error){return res.status(400).json({error:error.message});}}
+      if(req.query?.view==='youtube-choices'){if(req.method==='PATCH'&&retiredGraphicAction('youtube-choices',req.body?.action))return res.status(409).json({error:'Broadcast graphics are controlled from Playout Centre. Open /playout-centre.'});try{return res.json(req.method==='PATCH'?await choiceAction(req.body):await choiceReport({owner:true}));}catch(error){return res.status(400).json({error:error.message});}}
       if(req.query?.view==='youtube-ai') {
         try{return res.json(req.method==='PATCH'?await aiAction(req.body):await aiStatus());}
         catch(error){console.warn('YouTube AI review failed',JSON.stringify({code:error.code||'unknown',kind:error.publicMessage?'review':'database_or_runtime'}));return res.status(503).json({error:(error.publicMessage||'AI review encountered a server error. Please try again shortly.')+' Manual approval is still available.'});}
@@ -154,6 +179,7 @@ export function createStatisticsHandler({ allowed=validOwnerToken, youtube=youtu
         if(req.body.action==='recorded')await complete(name.key);else await dismiss(name.key,req.body.action==='restore');return res.json({ok:true});
       }
       const [data,paidResult,emailResult]=await Promise.all([report(),paid().catch(()=>null),emails().catch(()=>null)]);
+      data.studioPictureStyles=await pictureStyleReport().catch(()=>null);
       data.christmasGame=await gameReport().catch(()=>null);
       data.appleDownloads=await appleDownloads().catch(()=>null);
       data.checkerDownloads=await checkerDownloads().catch(()=>null);
@@ -167,6 +193,6 @@ export function createStatisticsHandler({ allowed=validOwnerToken, youtube=youtu
     }catch {return res.status(503).json({error:'The dashboard is temporarily unavailable. Please try again.'});}
   };
 }
-const app=express();app.disable('x-powered-by');app.use((req,res,next)=>express.json({limit:req.query?.view==='youtube-ads'?'2mb':'2kb',inflate:false})(req,res,next));app.use(createStatisticsHandler());
+const app=express();app.disable('x-powered-by');app.use((req,res,next)=>express.json({limit:req.query?.view==='overlay-playout-media'?'4.4mb':req.query?.view==='overlay-playout'?'256kb':req.query?.view==='youtube-ads'?'2mb':'2kb',inflate:false})(req,res,next));app.use(createStatisticsHandler());
 app.use((_err,_req,res,_next)=>res.status(400).json({error:'Invalid request.'}));
 export default app;

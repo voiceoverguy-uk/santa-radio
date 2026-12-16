@@ -1,3 +1,4 @@
+import PlayoutDashboardLauncher from '../components/PlayoutDashboardLauncher.jsx';
 import LittleHelpersInbox from '../components/LittleHelpersInbox.jsx';
 import YouTubeDashboard from '../components/YouTubeDashboard.jsx';
 import DashboardVideoStitcher from '../components/DashboardVideoStitcher.jsx';
@@ -74,6 +75,7 @@ export default function SantaDashboard() {
     {!data?<form onSubmit={load}><label htmlFor="dashboard-token">Private Studio owner token</label><input id="dashboard-token" type="password" autoComplete="off" value={input} onChange={e=>setInput(e.target.value)} required /><button disabled={busy}>{busy?'Opening…':'Open dashboard'}</button><p>Your token stays in this page’s memory and is cleared when you leave or reload.</p></form>:<>
       {busy && <p role="status">Updating dashboard figures…</p>}<div className="santa-dashboard__actions"><button onClick={load} disabled={busy}>{busy?'Refreshing…':'Refresh figures'}</button><button onClick={()=>{request.current++;token.current='';setData(null);setBusy(false);setError('');}}>Lock dashboard</button></div>
       <DashboardSections anchor={anchor}>
+        <DashboardPanel id="playout"><PlayoutDashboardLauncher ownerToken={token.current}/></DashboardPanel>
         <DashboardPanel id="youtube"><YouTubeDashboard ownerToken={token.current} /></DashboardPanel>
         <DashboardPanel id="overview">
           <StatsOverview data={data} visitors={visitors} android={android} showLinks />

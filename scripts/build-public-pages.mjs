@@ -7,7 +7,9 @@ import { mugs } from '../src/seo/catalogue.js';
 import { mugThumbnail } from '../src/seo/mugImages.js';
 import { thumbnailFile } from '../server/mug-thumbnails.js';
 import { STUDIO_CHECKOUT_PATH, STUDIO_PATH } from '../src/lib/studioRoute.js';
+import {buildPlayoutShare} from './build-playout-share.mjs';
 const template = await readFile('dist/index.html', 'utf8');
+await buildPlayoutShare(template);
 for (const path of [...canonicalPaths, ...staffEntryPaths, ...messageMakerOffers.map(messageOfferPath), '/preview/hero-name-checker', '/santa-tracker/preview', '/styt', '/etsy', '/dad-message-maker', STUDIO_PATH, STUDIO_CHECKOUT_PATH, '/404']) {
   const result = render(path);
   if (result.status !== 200 && path !== '/404') throw new Error(`Cannot pre-render ${path}: ${result.status}`);
