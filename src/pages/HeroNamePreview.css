@@ -1318,3 +1318,12 @@
   letter-spacing: .015em;
   text-wrap: balance;
 }
+
+/* Keep the name form inset from its gold frame, including on hover. */
+.hero-name-preview .hero-layout.hero-unified .hero-name-preview__checker:not(.black-friday-paper) {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: clamp(16px, 2vw, 24px);
+  border: 1px solid #c4a15c55;
+  border-radius: 12px;
+}

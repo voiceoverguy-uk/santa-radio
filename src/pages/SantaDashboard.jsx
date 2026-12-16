@@ -42,13 +42,22 @@ export default function SantaDashboard() {
   const [namePage,setNamePage]=useState(1),[namePageSize,setNamePageSize]=useState(10);
   const anchor = useDashboardAnchor();
   const token=useRef(''), request=useRef(0);
-  const [input,setInput]=useState(''),[data,setData]=useState(null),[error,setError]=useState(''),[busy,setBusy]=useState(false);
+  const ownerField=useRef(null);
+  const [data,setData]=useState(null),[error,setError]=useState(''),[busy,setBusy]=useState(false);
   const reportToken = data ? token.current : '';
   const visitors = useDashboardReport(reportToken, 'visitors', data?.updatedAt);
   const android = useDashboardReport(reportToken, 'android-installs', data?.updatedAt);
   async function load(event) {
     event?.preventDefault();const version=++request.current;setBusy(true);setError('');
-    if(input) {token.current=input.trim().replace(/^studio-owner\./,'');setInput('');}
+    if (ownerField.current) {
+      // Password managers can fill the DOM without dispatching a React change event.
+      token.current=ownerField.current.value.trim().replace(/^studio-owner\./,'');
+      if (!token.current) {
+        setError('Please enter your Private Studio owner token.');
+        setBusy(false);
+        return;
+      }
+    }
     try {
       const response=await fetch('/api/message-statistics',{headers:{Authorization:`Bearer studio-owner.${token.current}`},cache:'no-store',signal:AbortSignal.timeout(45000)});
       const result=await response.json();if(!response.ok)throw new Error(result.error);if(version===request.current)setData(result);
@@ -72,7 +81,16 @@ export default function SantaDashboard() {
   const table=(headers,rows,footer)=><div className="santa-dashboard__table"><table><thead><tr>{headers.map(h=><th key={h} scope="col">{h}</th>)}</tr></thead><tbody>{rows.length?rows.map((row,i)=><tr key={i}>{row.map((cell,j)=><td key={j}>{cell}</td>)}</tr>):<tr><td colSpan={headers.length}>No activity recorded yet.</td></tr>}</tbody>{footer&&<tfoot><tr>{footer.map((cell,i)=>i===0?<th key={i} scope="row">{cell}</th>:<td key={i}>{cell}</td>)}</tr></tfoot>}</table></div>;
   return <main className={data ? "santa-dashboard santa-dashboard--workspace" : "santa-dashboard"}><Helmet><title>Santa Radio · Private dashboard</title><meta name="robots" content="noindex, nofollow" /></Helmet>
     <header><p>THE NORTH POLE DESK</p><h1>The Dashboard of Effectiveness</h1><p>Purchases, messages, votes and names to record.</p></header>
-    {!data?<form onSubmit={load}><label htmlFor="dashboard-token">Private Studio owner token</label><input id="dashboard-token" type="password" autoComplete="off" value={input} onChange={e=>setInput(e.target.value)} required /><button disabled={busy}>{busy?'Opening…':'Open dashboard'}</button><p>Your token stays in this page’s memory and is cleared when you leave or reload.</p></form>:<>
+    {!data?<form onSubmit={load} aria-busy={busy}>
+      <label htmlFor="dashboard-token">Private Studio owner token</label>
+      <input ref={ownerField} id="dashboard-token" type="password" autoComplete="current-password"
+        autoCapitalize="none" spellCheck={false} required disabled={typeof window === 'undefined' || busy} />
+      <button type="submit" disabled={typeof window === 'undefined' || busy}>
+        {typeof window === 'undefined' ? 'Loading dashboard…' : busy ? 'Opening…' : 'Open dashboard'}
+      </button>
+      {error && <p role="alert">{error}</p>}
+      <p>Your token stays in this page’s memory and is cleared when you leave or reload.</p>
+    </form>:<>
       {busy && <p role="status">Updating dashboard figures…</p>}<div className="santa-dashboard__actions"><button onClick={load} disabled={busy}>{busy?'Refreshing…':'Refresh figures'}</button><button onClick={()=>{request.current++;token.current='';setData(null);setBusy(false);setError('');}}>Lock dashboard</button></div>
       <DashboardSections anchor={anchor}>
         <DashboardPanel id="playout"><PlayoutDashboardLauncher ownerToken={token.current}/></DashboardPanel>
@@ -154,6 +172,6 @@ export default function SantaDashboard() {
           <section id="website-email-totals"><h2>Website emails · last 30 days</h2><div className="santa-dashboard__cards">{[['total','Recorded sends'],['studioAccess','Studio access emails'],['nameUpdates','Name availability updates']].map(([key,label])=><section key={key}><strong>{data.websiteEmails?.[key]?.toLocaleString() ?? 'Unavailable'}</strong><span>{label}</span></section>)}</div><p>Successful sends recorded by the website. This does not confirm inbox delivery. Voting codes, account sign-in emails and marketing campaigns are not included. Missing figures are unavailable, not zero.</p></section>
         </DashboardPanel>
       </DashboardSections>
-    </>}{error&&<p role="alert">{error}</p>}
+    </>}{data&&error&&<p role="alert">{error}</p>}
   </main>;
 }
