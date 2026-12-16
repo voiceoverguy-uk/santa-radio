@@ -5,12 +5,11 @@ import HomeTrees from '../components/HomeTrees.jsx';
 import { useEffect, useState } from 'react';
 import { Sparkles, Download, Headphones } from 'lucide-react';
 import PageSeo from '../seo/PageSeo.jsx';
-import { messageOfferPath } from '../lib/messageMakerOffers.js';
+import { BESPOKE_MESSAGES_PATH, messageOfferPath } from '../lib/messageMakerOffers.js';
 import { homeMetadata, pageMetadata } from '../seo/catalogue.js';
 import { useTrackEvent } from '../privacy/useTrackEvent.js';
 import { useLocation, useNavigate } from 'react-router-dom';
 import HomeHero from '../components/HomeHero.jsx';
-import { offerFreeSantaMessageName } from '../lib/freeSantaMessageHandoff.js';
 import SantaTrackerBanner from '../tracker/components/SantaTrackerBanner.tsx';
 import NameChart from '../components/NameChart.jsx';
 import Soundboard from '../components/Soundboard.jsx';
@@ -50,10 +49,7 @@ export default function Home({ shareOffer }) {
     setCheckerEntry(current => ({ name, id: current.id + 1 }));
     navigate({ pathname: '/', hash: '#nice-list' }, { preventScrollReset: true });
   };
-  const continueWithName = name => {
-    offerFreeSantaMessageName(name);
-    navigate('/free-santa-message');
-  };
+  const continueToBespokeMessages = () => navigate(BESPOKE_MESSAGES_PATH);
   const trackEvent = useTrackEvent();
   const trackPartnership = event => {
     if (event.defaultPrevented ||
@@ -68,7 +64,7 @@ export default function Home({ shareOffer }) {
         description: shareOffer.description, image: shareOffer.image, imageAlt: shareOffer.title,
         imageWidth: 1200, imageHeight: 630, imageType: 'image/jpeg', noindex: true,
       }) : homeMetadata()} />
-      <HomeHero onContinue={continueWithName} onCheckNaughtyNice={checkNaughtyNice} />
+      <HomeHero promoteBespoke onContinue={continueToBespokeMessages} onCheckNaughtyNice={checkNaughtyNice} />
         <div id="santa-radio-milestones" className="container homepage-lifetime-stats" aria-label="Santa Radio over 11 years" style={{ scrollMarginTop: '110px' }}>
           <p><Sparkles aria-hidden="true" /><strong>11 years</strong><span>of Christmas magic</span></p>
           <p><Download aria-hidden="true" /><strong>500K+</strong><span>app downloads</span></p>

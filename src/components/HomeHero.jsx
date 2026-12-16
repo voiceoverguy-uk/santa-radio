@@ -33,7 +33,7 @@ export function useHeroNameSelection() {
   return { pendingName, continueWithName, selectedName, setSelectedName };
 }
 
-export default function HomeHero({ preview = false, onContinue, onSelectedNameChange, onCheckNaughtyNice }) {
+export default function HomeHero({ preview = false, promoteBespoke = false, onContinue, onSelectedNameChange, onCheckNaughtyNice }) {
   const layoutRef = useRef(null);
   const titleRef = useRef(null);
   const blackFriday = useBlackFridayOfferWindow() && !preview;
@@ -137,7 +137,7 @@ export default function HomeHero({ preview = false, onContinue, onSelectedNameCh
             <span className="hero-name-preview__seal" aria-hidden="true">SR</span>
             <span className="hero-name-preview__checker-kicker">The North Pole</span></>}
           </div>
-          <HeroNameChecker blackFriday={blackFriday} onCheckNaughtyNice={onCheckNaughtyNice} onContinue={onContinue} onSelectedNameChange={onSelectedNameChange} />
+          <HeroNameChecker blackFriday={blackFriday} promoteBespoke={promoteBespoke} onCheckNaughtyNice={onCheckNaughtyNice} onContinue={onContinue} onSelectedNameChange={onSelectedNameChange} />
         </aside>
       </div>
     </section>
