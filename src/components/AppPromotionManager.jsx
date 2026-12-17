@@ -1,11 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
 import './AppPromotionManager.css';
-const PROMPT = `Create a premium festive promotional banner for the Santa Radio and Christmas Radio app welcome screens. Size 1920 × 800 pixels, landscape, 2.4:1. Deep emerald background, polished gold border, warm Christmas lights and rich red details, matching SantaRadio.co.uk. Use large, highly legible gold lettering for: “[HEADLINE]” and “[OFFER]”. Include “SantaRadio.co.uk” in elegant gold serif lettering on a traditional red ribbon with gold edges and folded tails. A cheerful Santa with headphones and a gold microphone can sit on the right. Keep all text inside generous safe margins and readable on a phone. No phone mockup, App Store badge or extra wording. Return only the finished banner.`;
+const PROMPT = `Create a premium festive promotional banner for the Santa Radio, Christmas Radio and Fireplace Radio app welcome screens. Size 1920 × 800 pixels, landscape, 2.4:1. Deep emerald background, polished gold border, warm Christmas lights and rich red details, matching SantaRadio.co.uk. Use large, highly legible gold lettering for: “[HEADLINE]” and “[OFFER]”. Include “SantaRadio.co.uk” in elegant gold serif lettering on a traditional red ribbon with gold edges and folded tails. A cheerful Santa with headphones and a gold microphone can sit on the right. Keep all text inside generous safe margins and readable on a phone. No phone mockup, App Store badge or extra wording. Return only the finished banner.`;
+const APPS = {santaRadio:'Santa Radio', christmasRadio:'Christmas Radio', fireplaceRadio:'Fireplace Radio'};
 const EMPTY={title:'',label:'',linkURL:'https://www.santaradio.co.uk/'};
 export default function AppPromotionManager({ownerToken}) {
  const [data,setData]=useState(null),[selected,setSelected]=useState(null),[fields,setFields]=useState(EMPTY);
  const [file,setFile]=useState(null),[preview,setPreview]=useState(''),[busy,setBusy]=useState(false),[notice,setNotice]=useState(''),[error,setError]=useState('');
- const [santaRadio,setSanta]=useState(true),[christmasRadio,setChristmas]=useState(true),[previewApp,setPreviewApp]=useState('Santa Radio');
+ const [targets,setTargets]=useState([]);
+ const [previewApp,setPreviewApp]=useState('Santa Radio');
+ const audience=targets.map(key=>APPS[key]).join(' + ');
+ function toggleApp(key,checked) {
+  setTargets(current=>checked?[...current,key]:current.filter(app=>app!==key));
+  if(checked)setPreviewApp(APPS[key]);
+  setNotice('');
+ }
  const generation=useRef(0);
  const [reload,setReload]=useState(0);
  const headers={Authorization:`Bearer studio-owner.${ownerToken}`};
@@ -25,26 +33,36 @@ export default function AppPromotionManager({ownerToken}) {
    if(action==='upload'){
     if(!file)throw Error('Choose a banner image first.');
     response=await fetch(`/api/app-promotions?${new URLSearchParams(fields)}`,{method:'POST',headers:{...headers,'Content-Type':file.type},body:file,signal:AbortSignal.timeout(30000)});
-   }else response=await fetch('/api/app-promotions',{method:'PATCH',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify({action,id:selected,revision:item?.revision,liveRevision:data?.live.revision,...fields,santaRadio,christmasRadio}),signal:AbortSignal.timeout(15000)});
+   }else response=await fetch('/api/app-promotions',{method:'PATCH',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify({action,id:selected,revision:item?.revision,liveRevision:data?.live.revision,...fields,targets}),signal:AbortSignal.timeout(15000)});
    const result=await response.json();if(!response.ok)throw Error(result.error||'Could not save the banner.');
    if(runID!==generation.current)return;
    setData(result);
    if(action==='upload'){const saved=result.items[0];setSelected(saved.id);setFields({title:saved.title,label:saved.label,linkURL:saved.linkURL});setFile(null);}
-   setNotice(action==='publish'?'Published. The selected apps will fetch this banner on their next launch (allow up to 30 seconds).':action==='off'?'Promotional banners are off for both apps.':action==='default'?'Both apps will use their bundled welcome design.':'Saved in your library. The live banner has not changed.');
+   if (['publish','off','default'].includes(action)) {
+    const message={publish:'Banner published',off:'Promotions turned off',default:'Welcome design restored'};
+    setNotice(`${message[action]} for ${audience}. Allow 30 seconds, then relaunch the app.`);
+    setTargets([]);
+   } else setNotice('Saved in your library. Live banners are unchanged.');
   }catch(e){if(runID===generation.current)setError(e.name==='TimeoutError'?'The request timed out. Reload the library to check before retrying.':e.message);}
   finally{if(runID===generation.current)setBusy(false);}
  }
  function choose(row){setSelected(row.id);setFile(null);setFields({title:row.title,label:row.label,linkURL:row.linkURL});setNotice('');setError('');}
- const live=data?.live.campaign;
+ const live=data?.live.apps;
  return <section className="app-promotions">
   <h2>App welcome banners</h2>
-  <p>Build a library of designs, preview them here, then publish one to Santa Radio, Christmas Radio or both. Saving a design does not publish it.</p>
-  <p className="app-promotions__live"><strong>Live now:</strong> {live?.mode==='promotion'?`${live.title} · ${[live.santaRadio&&'Santa Radio',live.christmasRadio&&'Christmas Radio'].filter(Boolean).join(' + ')}`:live?.mode==='off'?'Promotions off':'Bundled welcome designs'}</p>
-  <p>Requires the app update with live banners. Listeners with older app versions will keep their existing welcome screen.</p>
+  <p>Choose a saved design, then select the apps to update. Other apps keep their current banners.</p>
+  {live && <div className="app-promotions__live">
+   <strong>Live banners</strong>
+   {Object.entries(APPS).map(([app,name])=>{
+    const current=live[app];
+    return <div key={app}><strong>{name}</strong> {current?.mode==='promotion'?current.title:current?.mode==='off'?'Off':'Default welcome screen'}</div>;
+   })}
+  </div>}
+  <p>Fireplace Radio on iPhone and iPad uses its own banner from 2.1 build 7. Earlier builds and Apple TV 2.0 still use Santa Radio’s selection.</p>
   {error&&<p role="alert">{error} <button disabled={busy} onClick={()=>{setError('');setReload(n=>n+1);}}>Reload library</button></p>}{notice&&<p role="status">{notice}</p>}
   {!data?<p>{error?'Library unavailable. Use Reload library to retry.':'Loading your library…'}</p>:<>
    <div className="app-promotions__library" aria-label="Saved banner library">
-    {data.items.map(row=><button key={row.id} disabled={busy} aria-pressed={selected===row.id} onClick={()=>choose(row)}><img src={row.thumbnail} alt=""/><strong>{row.title}</strong>{live?.id===row.id&&<span>Live</span>}</button>)}
+    {data.items.map(row=><button key={row.id} disabled={busy} aria-pressed={selected===row.id} onClick={()=>choose(row)}><img src={row.thumbnail} alt=""/><strong>{row.title}</strong>{Object.keys(APPS).filter(key=>live?.[key]?.id===row.id).map(key=><span key={key}>Live on {APPS[key]}</span>)}</button>)}
     <button disabled={busy} onClick={()=>{setSelected(null);setFile(null);setFields(EMPTY);setNotice('');}}>+ New banner</button>
    </div>
    <form onSubmit={event=>{event.preventDefault();void run(file?'upload':'edit');}}>
@@ -59,10 +77,21 @@ export default function AppPromotionManager({ownerToken}) {
      <button type="submit" disabled={!file&&!dirty}>{busy?'Working…':file?'Save new banner to library':'Save details'}</button>
     </fieldset>
    </form>
-   {preview&&<div className="app-promotions__preview"><h3>Welcome screen preview</h3><label>Preview app <select value={previewApp} onChange={e=>setPreviewApp(e.target.value)}><option>Santa Radio</option><option>Christmas Radio</option></select></label><div className="app-promotions__phone"><span>{previewApp}</span><p>Your normal app splash artwork</p><img src={preview} alt={fields.label||'Banner preview'}/><div className="app-promotions__continue">Continue to {previewApp} ›</div></div><small>Layout preview. Each app retains its own splash artwork.</small></div>}
-   <fieldset disabled={busy||!item||dirty||!!file}><legend>Publish this saved design</legend><label><input type="checkbox" checked={santaRadio} onChange={e=>setSanta(e.target.checked)}/> Santa Radio</label><label><input type="checkbox" checked={christmasRadio} onChange={e=>setChristmas(e.target.checked)}/> Christmas Radio</label><button disabled={!santaRadio&&!christmasRadio} onClick={()=>void run('publish')}>Publish to {santaRadio&&christmasRadio?'both apps':santaRadio?'Santa Radio':'Christmas Radio'}</button></fieldset>
-   {dirty&&<p>Save your changes before publishing.</p>}
-   <div className="app-promotions__actions"><button disabled={busy} onClick={()=>void run('off')}>Turn promotions off in both apps</button><button disabled={busy} onClick={()=>void run('default')}>Use bundled welcome designs</button></div>
+   {preview&&<div className="app-promotions__preview"><h3>Welcome screen preview</h3><label>Preview app <select value={previewApp} onChange={e=>setPreviewApp(e.target.value)}>{Object.values(APPS).map(name=><option key={name}>{name}</option>)}</select></label><div className="app-promotions__phone"><span>{previewApp}</span><p>Your normal app splash artwork</p><img src={preview} alt={fields.label||'Banner preview'}/><div className="app-promotions__continue">Continue to {previewApp} ›</div></div><small>Layout preview. Each app retains its own splash artwork.</small></div>}
+   <fieldset disabled={busy}>
+    <legend>Apps to update</legend>
+    {Object.entries(APPS).map(([key,name])=><label key={key}>
+     <input type="checkbox" checked={targets.includes(key)} onChange={e=>toggleApp(key,e.target.checked)}/> {name}
+    </label>)}
+    {dirty&&<p>Save your changes before publishing.</p>}
+    <button disabled={!item||dirty||!!file||!targets.length} onClick={()=>void run('publish')}>
+     {audience ? `Publish to ${audience}` : 'Publish saved design'}
+    </button>
+    <div className="app-promotions__actions">
+     <button disabled={!targets.length} onClick={()=>void run('off')}>Turn off banners{audience && ` for ${audience}`}</button>
+     <button disabled={!targets.length} onClick={()=>void run('default')}>Restore default{audience && ` for ${audience}`}</button>
+    </div>
+   </fieldset>
   </>}
   <details><summary>Suggested image prompt</summary><p>Replace [HEADLINE] and [OFFER] with your campaign wording.</p><textarea aria-label="Suggested image generation prompt" readOnly value={PROMPT} rows={9}/><button onClick={async()=>{try{await navigator.clipboard.writeText(PROMPT);setNotice('Image prompt copied.');}catch{setError('Select the prompt text and copy it manually.');}}}>Copy prompt</button></details>
  </section>;
