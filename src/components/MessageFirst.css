@@ -116,9 +116,9 @@
 .hero-unified .hero-heard-on {margin:12px 0 18px;gap:7px;font-size:.8rem}
 .hero-heard-on > div {
   display:grid;
-  grid-template-columns:64fr 61fr 54fr 68fr;
+  grid-template-columns:64fr 61fr 67fr 57fr 68fr;
   align-items:center;
-  width:min(100%, 314px);
+  width:min(100%, 396px);
   min-width:0;
   box-sizing:border-box;
   gap:clamp(6px,2vw,14px);
@@ -131,11 +131,15 @@
   .message-first .hero-heard-on {font-size:.78rem;margin-top:14px}
 }
 
-@media(min-width:860px){
+@media(min-width:940px){
   .message-first .hero-heard-on {
-    grid-template-columns:1fr 314px 1fr;
+    grid-template-columns:1fr 396px 1fr;
     column-gap:18px;
   }
   .message-first .hero-heard-on span:first-child {justify-self:end;text-align:right}
   .message-first .hero-heard-on span:last-child {justify-self:start;text-align:left}
+}
+@media(max-width:360px){
+  .hero-heard-on > div {display:flex;flex-wrap:wrap;justify-content:center;gap:7px 12px}
+  .hero-heard-on img {width:27%}
 }
