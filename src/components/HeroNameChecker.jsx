@@ -78,11 +78,23 @@ export default function HeroNameChecker({ blackFriday = false, promoteBespoke = 
 
   return <section className="hero-name-checker" aria-labelledby={`${id}-title`}>
     <h2 id={`${id}-title`}>{blackFriday ? 'START WITH 50% OFF A MESSAGE FROM SANTA' : promoteBespoke
-      ? <><span className="hero-name-checker__free-glow">PERSONALISED MESSAGE</span><br />FROM SANTA <strong className="hero-name-checker__price">ONLY £5</strong></>
+      ? <span className="hero-name-checker__headline">PERSONALISED <strong>HUMAN</strong><br />MESSAGE FROM SANTA</span>
       : <>START WITH A <span className="hero-name-checker__free-glow">FREE MESSAGE</span> <br />FROM SANTA</>}</h2>
-    {promoteBespoke && !blackFriday && <p className="hero-name-checker__voice">Voiced by a real human Santa. No AI voice.
-      <span className="hero-name-checker__certificate">Includes a free Nice List certificate for kids.</span>
-    </p>}
+    {promoteBespoke && !blackFriday && <>
+      <div className="hero-name-checker__offer">
+        <strong className="hero-name-checker__price">ONLY £5</strong>
+        <span className="hero-name-checker__certificate">
+          <svg viewBox="0 0 40 48" aria-hidden="true">
+            <path fill="#b82329" stroke="#efb951" d="M10 25 5 46l8-5 4 6 4-19 4 19 4-6 7 5-6-21Z"/>
+            <path fill="#e8ad43" stroke="#ffe6a1" d="m20 1 5 3 6 .5 2.5 5 4.5 4-1 6 1 6-5 3-2 5-6 1-5 3-5-3-6-1-2-5-5-3 1-6-1-6 5-4 2-5 6-.5Z"/>
+            <circle cx="20" cy="19" r="13" fill="#8e101c" stroke="#fff1b6" strokeWidth="2"/>
+            <path d="m13 19 5 5 9-10" stroke="#ffe9a0" strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round"/>
+          </svg>
+          <span>Free Nice List certificate<small>Included for kids</small></span>
+        </span>
+      </div>
+      <p className="hero-name-checker__voice">Voiced by a real human Santa. No AI voice.</p>
+    </>}
     <form noValidate onSubmit={event => {
       event.preventDefault();
       if (blackFriday) return;

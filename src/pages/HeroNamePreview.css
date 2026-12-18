@@ -173,31 +173,96 @@
   text-transform: none;
 }
 
+.hero-name-checker h2:has(.hero-name-checker__headline) {
+  container-type: inline-size;
+}
+
+.hero-name-checker__headline {
+  font-size: min(1em, 7.35cqi);
+}
+
+.hero-name-checker__headline strong {
+  color: #fff9df;
+  font-weight: 700;
+  text-shadow: 0 0 6px #ffdc77cc, 0 0 16px #ffb53599;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-name-checker__headline strong {
+    animation: hero-human-glow 1.8s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes hero-human-glow {
+  to { text-shadow: 0 0 5px #fff3ba, 0 0 13px #ffc44c, 0 0 25px #ffa629bd; }
+}
+
+.hero-name-checker__offer {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: stretch;
+  margin: -4px 0 14px;
+  border: 1px solid #daa954;
+  border-radius: 8px;
+  background: linear-gradient(120deg, #144632, #06281e);
+  box-shadow: inset 0 0 0 3px #09261d, inset 0 0 0 4px #dbb76055, 0 3px 8px #0005;
+}
+
 .hero-name-checker__price {
-  display: inline-block;
-  vertical-align: middle;
-  padding: .18em .5em;
-  border-radius: .25em;
-  background: var(--hero-preview-gold);
-  color: #241707;
-  font-size: .63em;
-  line-height: 1.3;
+  display: grid;
+  place-items: center;
+  padding: 0 .65em;
+  border-radius: 7px 0 0 7px;
+  background: linear-gradient(#ffedb0, #e4bb65);
+  color: #301e08;
+  font: 700 1.18rem/1.2 'Cinzel', serif;
   white-space: nowrap;
 }
 
+.hero-name-checker__certificate {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 18px 8px 12px;
+  color: #ffecb7;
+  font: 700 1.12rem/1.1 Georgia, serif;
+}
+
+.hero-name-checker__certificate svg { flex: none; width: 34px; }
+.hero-name-checker__certificate small {
+  display: block;
+  margin-top: 4px;
+  font: 600 .63rem/1.2 system-ui, sans-serif;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: #e6d2a4;
+}
+
 .hero-name-preview .hero-name-checker__voice {
-  margin: -8px 0 20px;
+  margin: 0 0 20px;
   font-size: .95rem;
   line-height: 1.4;
   color: var(--hero-preview-cream);
   text-wrap: balance;
 }
 
-.hero-name-checker__certificate {
-  display: block;
-  margin-top: 4px;
-  color: var(--hero-preview-gold);
-  font-weight: 600;
+@media (max-width: 600px) {
+  .hero-name-checker__price { font-size: .94rem; padding: 0 .45em; }
+  .hero-name-checker__certificate { font-size: .96rem; gap: 5px; padding: 9px 10px 9px 7px; }
+  .hero-name-checker__certificate svg { width: 25px; }
+  .hero-name-checker__certificate small { font-size: .57rem; letter-spacing: .06em; }
+}
+
+@media (max-width: 365px) {
+  .hero-name-checker__price {
+    flex: 0 0 53px;
+    padding: 0;
+    font-size: .86rem;
+    white-space: normal;
+    text-align: center;
+  }
+  .hero-name-checker__certificate { font-size: .9rem; }
+  .hero-name-checker__certificate small { font-size: .54rem; letter-spacing: .02em; }
 }
 
 .hero-name-preview .hero-name-checker form {
