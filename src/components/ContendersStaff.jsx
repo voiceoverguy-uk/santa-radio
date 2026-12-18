@@ -16,7 +16,7 @@ function scheduleForApi(settings) {
   const result = { ...settings };
   for (const key of scheduleKeys) {
     const value = settings[key]?.trim() || '';
-    if (!value && key === 'submissionCutoff') { result[key] = null; continue; }
+    if (!value && key !== 'opensAt') { result[key] = null; continue; }
     const match = /^(\d{2})\/(\d{2})\/(\d{4}) (\d{2}:\d{2})(:\d{2}(?:\.\d{1,3})?)?$/.exec(value);
     const day = match && `${match[3]}-${match[2]}-${match[1]}`;
     const iso = match && `${day}T${match[4]}${match[5] || ':00'}Z`;
@@ -61,7 +61,7 @@ export default function ContendersStaff() {
     finally{setPending(false);}
   };
   return <section className="contenders-staff staff-panel" aria-labelledby="contenders-staff-title">
-    <h2 id="contenders-staff-title">Christmas Contenders 2026 · Preview</h2>
+    <h2 id="contenders-staff-title">Christmas Contenders {data?.competition?.slice(-4)} · Preview</h2>
     <p>Screen entries manually for lyrics, family suitability and rights before approval. Real voting is not enabled. Email checks are syntax-only, not ownership verification. Preview forwarding is simulated through the existing SONG destination contract; no mail or subscription is sent. The site retains fingerprints, counts and minimal consent/forwarding status, not new recoverable emails.</p>
     <p role="status">{message}</p>
     {data && settings && <>
@@ -69,7 +69,7 @@ export default function ContendersStaff() {
       <form onSubmit={event => {event.preventDefault();save({action:'settings',settings});}}>
         <fieldset disabled={pending}><legend>Voting settings</legend>
           {scheduleKeys.map(key => <label key={key}>{({opensAt:'Voting opens (UTC)',closesAt:'Voting closes (UTC)',submissionCutoff:'Submission cutoff (UTC, optional)'})[key]}
-            <input value={settings[key] || ''} required={key!=='submissionCutoff'} maxLength={40} placeholder="DD/MM/YYYY HH:mm"
+            <input value={settings[key] || ''} required={key==='opensAt'} maxLength={40} placeholder="DD/MM/YYYY HH:mm"
               onChange={event => setSettings({...settings,[key]:event.target.value || null})} /></label>)}
           <label>Live availability<select value={settings.availability} onChange={event=>setSettings({...settings,availability:event.target.value})}>
             <option value="scheduled">Use voting dates</option><option value="closed">Closed</option><option value="unavailable">Unavailable</option>

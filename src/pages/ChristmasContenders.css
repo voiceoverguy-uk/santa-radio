@@ -744,9 +744,11 @@
 .contender-result .result-info strong { color:var(--cc-gold); }
 .contender-result .result-playback { grid-area:audio; min-width:0; }
 .contender-result .contender-vote-count { grid-area:score; }
-.result-disabled { display:flex; align-items:center; gap:12px; font-size:.85rem; opacity:.65; }
-.result-disabled button:disabled { opacity:.55; cursor:not-allowed; }
+.contender-result:not(:has(.result-playback)) {
+  grid-template-areas:"art info info score";
+}
 @media (max-width:700px) {
   .contender-result { grid-template-columns:54px minmax(0,1fr) auto; gap:.75rem;
     grid-template-areas:"art info score" "audio audio audio"; }
+  .contender-result:not(:has(.result-playback)) { grid-template-areas:"art info score"; }
 }

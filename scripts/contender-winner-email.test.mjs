@@ -6,8 +6,10 @@ import {resultsPlayable} from '../src/lib/contenderPlayback.js';
 import {previewWinners,sendWinner} from '../server/contender-winner-email.js';
 import {winnerRecords} from '../server/contender-winners.js';
 
-test('results require two confirmed votes',()=>{
-  assert.deepEqual([0,1,2,3,null].map(resultsPlayable),[false,false,true,true,false]);
+test('only marked winners have playback in August',()=>{
+  assert.equal(resultsPlayable({winner:true,total:0},Date.parse('2027-08-01')),true);
+  assert.equal(resultsPlayable({winner:false,total:333},Date.parse('2027-08-01')),false);
+  assert.equal(resultsPlayable({total:20},Date.parse('2027-08-01')),false);
 });
 
 test('winner emails require a fresh preview, one approved recipient, and an exclusive claim',
@@ -16,7 +18,7 @@ test('winner emails require a fresh preview, one approved recipient, and an excl
   const db=new PGlite();
   t.after(()=>db.close());
   await db.exec(await readFile(new URL('../database/contender-winners.sql',import.meta.url),'utf8'));
-  await db.exec(`CREATE TABLE christmas_contenders_entries(competition text,id text,mode text,approved boolean,contact_email text);
+  await db.exec(`CREATE TABLE christmas_contenders_settings(competition text,settings jsonb); CREATE TABLE christmas_contenders_entries(competition text,id text,mode text,approved boolean,contact_email text);
     INSERT INTO christmas_contenders_entries VALUES
       ('${COMPETITION}','one','live',true,'one@example.org'),
       ('${COMPETITION}','two','live',true,'two@example.org'),

@@ -7,8 +7,7 @@ import { staffAuth } from './staff-auth.js';
 import { authorize } from './name-requests.js';
 import { getClerkProxyHost } from './middlewares/clerkProxyMiddleware.js';
 import { competitionState, demoBallot, requestLimit, manageCompetition, staffCompetition, rememberedDemo } from './contenders-store.js';
-import { bobEntry, defaultSettings, secureMediaLink, sourceContenderCatalogue } from '../src/lib/contenders.js';
-import waveformCatalogue from '../src/lib/contender-waveforms.json' with { type: 'json' };
+import { bobEntry, defaultSettings, secureMediaLink } from '../src/lib/contenders.js';
 import { normalizeVotingEmail } from './contender-consent.js';
 import { preparePreviewVoteNotification } from './contender-song-notification.js';
 import { contenderFailureDiagnostic } from './contender-diagnostics.js';
@@ -29,10 +28,10 @@ export function validateManagement(body) {
     if (!s || !['scheduled','closed','unavailable'].includes(s.availability) ||
       !['open','closed','unavailable'].includes(s.demoAvailability) ||
       !(s.repeatDemo === undefined || typeof s.repeatDemo === 'boolean') ||
-      !validDate(s.opensAt) || !validDate(s.closesAt) ||
+      !validDate(s.opensAt) || (s.closesAt!==null && !validDate(s.closesAt)) ||
       Date.parse(s.opensAt) >= Date.parse(s.closesAt) ||
       !(s.submissionCutoff === null || validDate(s.submissionCutoff))) return false;
-    body.settings = { opensAt: new Date(s.opensAt).toISOString(), closesAt: new Date(s.closesAt).toISOString(),
+    body.settings = { opensAt: new Date(s.opensAt).toISOString(), closesAt: s.closesAt===null ? null : new Date(s.closesAt).toISOString(),
       availability: s.availability, demoAvailability: s.demoAvailability,
       repeatDemo: s.repeatDemo === true,
       submissionCutoff: s.submissionCutoff === null ? null : new Date(s.submissionCutoff).toISOString() };
@@ -169,11 +168,9 @@ export function createContendersHandler({ read = competitionState, vote = demoBa
       try { logDiagnostic(contenderFailureDiagnostic(error, stage)); } catch { /* Logging must not change the response. */ }
       if (error.code === 'CONTENDERS_EMAIL_UNAVAILABLE') return res.status(503).json({error:'We couldn’t send your verification email. Please try again shortly. Your vote has not been counted yet.'});
       if (req.method === 'GET' && !staff) return res.status(503).json({
-        settings:defaultSettings,entries:sourceContenderCatalogue.map(entry => ({
-          ...entry, total:null, waveform:waveformCatalogue[entry.audio] || null,
-        })),ready:false,status:'unavailable',
+        settings:defaultSettings,entries:[],ready:false,status:'unavailable',
         demoStatus:'unavailable',serverNow:new Date().toISOString(),realVotingEnabled:false,
-        launchDependency:'Shared storage, schema or signing is unavailable. The approved source catalogue is shown, but totals are unknown and no ballots can be recorded.',
+        launchDependency:'Shared storage, schema or signing is unavailable. No ballots can be recorded.',
       });
       return res.status(503).json({error:'Shared voting storage, schema or signing is unavailable. Please try later.'});
     }

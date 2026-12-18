@@ -1,14 +1,14 @@
 import WinnerEmails, {EmailStatus} from './WinnerEmails.jsx';
 import { Trophy } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { COMPETITION } from '../lib/contenders.js';
+
 import './ContenderWinner.css';
 
 export function WinnerBadge() {
   return <span className="contender-winner-badge"><Trophy size={14} aria-hidden="true"/> Winner</span>;
 }
 
-export function useWinners(request, votes) {
+export function useWinners(request, votes, competition) {
   const [emailBusy,setEmailBusy] = useState(false);
   const [records,setRecords] = useState(null);
   const [saving,setSaving] = useState(null);
@@ -32,25 +32,25 @@ export function useWinners(request, votes) {
     setSaving(row.id);
     setMessage('Saving…');
     try {
-      const result = await request({action:'set-winner',competition:COMPETITION,id:row.id,winner});
+      const result = await request({action:'set-winner',competition:competition,id:row.id,winner});
       setRecords(result.winners);
       setMessage(winner ? `Winner badge published for ${row.title}.` : `Winner badge removed from ${row.title}.`);
     } catch {
       setMessage('Save could not be confirmed. Check the selection and retry.');
     } finally { setSaving(null); }
   }
-  const ids = new Set(records?.filter(r=>r.competition===COMPETITION).map(r=>r.id));
+  const ids = new Set(records?.filter(r=>r.competition===competition).map(r=>r.id));
   const summary = <section className="winner-records" aria-label="Winner records">
     <p>Tick a winner to publish their badge on Christmas Contenders. Untick to remove it.</p>
     <p role="status">{message}</p>
     <WinnerEmails key={[...ids].join(',')} request={request} disabled={!!saving || !ids.size}
       busy={emailBusy} setBusy={setEmailBusy} refresh={()=>setRetry(n=>n+1)}/>
-    {records ? <details><summary>Winner records · {ids.size} selected for {COMPETITION.slice(-4)}</summary>
+    {records ? <details><summary>Winner records · {ids.size} selected for {competition.slice(-4)}</summary>
       {records.length ? <ul>{records.map(r=><li key={r.competition+':'+r.id}>
         <strong>{r.competition.slice(-4)} · {r.artist}</strong> — {r.title} · {r.votes} votes when selected <EmailStatus record={r}/>
       </li>)}</ul> : <p>No winners selected yet.</p>}
     </details> : message ? <button type="button" onClick={()=>setRetry(n=>n+1)}>Retry</button> : 'Loading winners…'}
   </section>;
-  const emailStatus=id=><EmailStatus record={records?.find(r=>r.competition===COMPETITION && r.id===id)}/>;
+  const emailStatus=id=><EmailStatus record={records?.find(r=>r.competition===competition && r.id===id)}/>;
   return {summary, ids, change, emailStatus, disabled: emailBusy || !records || !!saving};
 }

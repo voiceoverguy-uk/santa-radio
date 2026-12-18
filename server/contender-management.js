@@ -1,10 +1,11 @@
-import { resultsPlayable } from '../src/lib/contenderPlayback.js';
+import { season, saveSchedule } from './contender-schedule.js';
+import { resultsPlayable,votingPaused,SEASON_2027 } from '../src/lib/contenderPlayback.js';
 import { previewContenderReminder, sendContenderReminder, reminderAvailability } from './contender-reminders.js';
 import { contenderShareUrl } from '../src/lib/contenderShare.js';
 import { handleUploadPresigned } from '@vercel/blob/client';
 import { head, issueSignedToken, presignUrl } from '@vercel/blob';
 import { databasePool } from './contenders-database.js';
-import { COMPETITION, votingStatus } from '../src/lib/contenders.js';
+import { votingStatus } from '../src/lib/contenders.js';
 import { normalizeVotingEmail } from './contender-consent.js';
 
 const fail = (message, status = 400) => { throw Object.assign(new Error(message), { status }); };
@@ -24,13 +25,17 @@ async function uploadedMedia(key,ext) {
 import {setWinner, winnerRecords} from './contender-winners.js';
 import {previewWinners, sendWinner} from './contender-winner-email.js';
 export async function manageContenders(body, pool=databasePool()) {
+  const {competitionId,schedule} = await season(pool);
+  if(body?.action==='schedule') return {competitionId,schedule};
+  if(body?.action==='save-schedule') return saveSchedule(pool,body.schedule,body.previous);
+  if(body?.competition && body.competition!==competitionId && body.action!=='download') fail('Season changed. Refresh the dashboard.',409);
   if (body?.action==='preview-winners') return previewWinners(pool);
   if (body?.action==='email-winner') return sendWinner(body,pool);
   if (body?.action === 'winner-records') return winnerRecords(pool);
   if (body?.action === 'set-winner') return setWinner(pool,body);
   if (body?.action === 'download') {
     if (!['audio','artwork'].includes(body.kind)) fail('Choose a song or artwork.');
-    const {rows} = await pool.query(`SELECT audio, artwork FROM christmas_contenders_entries WHERE ${live} AND id=$2`, [COMPETITION,body.id]);
+    const {rows} = await pool.query(`SELECT audio, artwork FROM christmas_contenders_entries WHERE ${live} AND id=$2`, [body.competition==='christmas-contenders-2026'?'christmas-contenders-2026':competitionId,body.id]);
     const file = rows[0]?.[body.kind];
     if (!file) fail('File unavailable.');
     const match = /^\/api\/christmas-contenders\?media=(song-[a-f0-9-]{36}\.(?:mp3|jpg|png|webp))$/.exec(file);
@@ -43,10 +48,10 @@ export async function manageContenders(body, pool=databasePool()) {
     return {url:(await presignUrl(signed,{pathname,operation:'get',access:'private'})).presignedUrl};
   }
   if (!body) {
-    const settings=(await pool.query('SELECT settings FROM christmas_contenders_settings WHERE competition=$1',[COMPETITION])).rows[0]?.settings;
+    const settings=(await pool.query('SELECT settings FROM christmas_contenders_settings WHERE competition=$1',[competitionId])).rows[0]?.settings;
     const rows=(await pool.query(`SELECT id,artist,title,audio,artwork,contact_name AS name,contact_email AS email,
       invitation_state AS state, invitation_sent_at AS "sentAt",reminder_state,reminder_sent_at,reminder_count
-      FROM christmas_contenders_entries WHERE ${live} ORDER BY artist,title`,[COMPETITION])).rows;
+      FROM christmas_contenders_entries WHERE ${live} ORDER BY artist,title`,[competitionId])).rows;
     return {entries:rows.map(({reminder_state,reminder_sent_at,reminder_count,...entry})=>({...entry,reminder:{state:reminder_state,sentAt:reminder_sent_at,count:reminder_count,
       ...reminderAvailability({invitation_state:entry.state,contact_email:entry.email,reminder_state,reminder_sent_at},settings || {})}}))};
   }
@@ -67,14 +72,14 @@ export async function manageContenders(body, pool=databasePool()) {
       reminder_sent_at=CASE WHEN contact_email<>$4 THEN NULL ELSE reminder_sent_at END,
       reminder_count=CASE WHEN contact_email<>$4 THEN 0 ELSE reminder_count END,
       reminder_attempt_id=CASE WHEN contact_email<>$4 THEN NULL ELSE reminder_attempt_id END
-      WHERE ${live} AND id=$2 AND (invitation_state<>'sending' OR contact_email=$4) AND (reminder_state NOT IN ('sending','unknown') OR contact_email=$4)`,[COMPETITION,id,name,email]);
+      WHERE ${live} AND id=$2 AND (invitation_state<>'sending' OR contact_email=$4) AND (reminder_state NOT IN ('sending','unknown') OR contact_email=$4)`,[competitionId,id,name,email]);
       if(!result.rowCount) fail('Refresh the entry and check its email status.',409);
     } else {
       const artist=readText(body.artist,120,true), title=readText(body.title,160,true);
       if(ext==='mp3') fail('Choose artwork.');
       const media=await Promise.all(['mp3',ext].map(suffix=>uploadedMedia(id,suffix)));
       await pool.query(`INSERT INTO christmas_contenders_entries(competition,id,mode,approved,artist,title,audio,artwork,contact_name,contact_email)
-        VALUES($1,$2,'live',true,$3,$4,$5,$6,$7,$8) ON CONFLICT(competition,id) DO NOTHING`,[COMPETITION,id,artist,title,...media,name,email]);
+        VALUES($1,$2,'live',true,$3,$4,$5,$6,$7,$8) ON CONFLICT(competition,id) DO NOTHING`,[competitionId,id,artist,title,...media,name,email]);
     }
     return {ok:true};
   }
@@ -82,7 +87,7 @@ export async function manageContenders(body, pool=databasePool()) {
     const artist=readText(body.artist,120,true), title=readText(body.title,160,true);
     const result=await pool.query(`UPDATE christmas_contenders_entries SET artist=$3,title=$4
       WHERE ${live} AND id=$2 AND ((artist=$5 AND title=$6) OR (artist=$3 AND title=$4))`,
-      [COMPETITION,id,artist,title,body.previousArtist,body.previousTitle]);
+      [competitionId,id,artist,title,body.previousArtist,body.previousTitle]);
     if (!result.rowCount) fail('The song details have changed. Refresh and check them before saving.',409);
     return {ok:true};
   }
@@ -95,7 +100,7 @@ export async function manageContenders(body, pool=databasePool()) {
     }
     const url = await uploadedMedia(body.key, audio ? 'mp3' : ext);
     const result = await pool.query(`UPDATE christmas_contenders_entries SET ${column}=$3
-      WHERE ${live} AND id=$2 AND ${column} IN ($3,$4)`, [COMPETITION, id, url, body.previous]);
+      WHERE ${live} AND id=$2 AND ${column} IN ($3,$4)`, [competitionId, id, url, body.previous]);
     if (!result.rowCount) fail(`The ${audio ? 'recording' : 'artwork'} has changed. Refresh the dashboard before replacing it.`, 409);
     return {ok: true, [column]: url};
   }
@@ -105,11 +110,11 @@ export async function manageContenders(body, pool=databasePool()) {
   const poster = await head(pathFor(body.poster, 'png'));
   if (poster.contentType !== 'image/png' || !poster.size) fail('The voting picture could not be verified.');
   const result=await pool.query(`UPDATE christmas_contenders_entries SET invitation_state='sending' WHERE ${live} AND id=$2
-    AND contact_email<>'' AND contact_email=$3 AND invitation_state='ready' RETURNING artist,title,contact_name,contact_email`,[COMPETITION,id,body.email]);
+    AND contact_email<>'' AND contact_email=$3 AND invitation_state='ready' RETURNING artist,title,contact_name,contact_email`,[competitionId,id,body.email]);
   const row=result.rows[0];
   if(!row) fail('Refresh the entry and check its saved contact and invitation status.',409);
   const update=state=>pool.query(`UPDATE christmas_contenders_entries SET invitation_state=$3, invitation_sent_at=CASE WHEN $3='sent' THEN now() END
-    WHERE ${live} AND id=$2 AND invitation_state='sending'`,[COMPETITION,id,state]);
+    WHERE ${live} AND id=$2 AND invitation_state='sending'`,[competitionId,id,state]);
   const url=contenderShareUrl({id});
   const picture='https://www.santaradio.co.uk/contenders/voting-picture.html?song='+encodeURIComponent(id);
   const escape = value => value.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -134,6 +139,7 @@ export async function manageContenders(body, pool=databasePool()) {
 
 const mediaRoute=(id,ext)=>`/api/christmas-contenders?media=${id}.${ext}`;
 export async function contenderMedia(file) {
+  const {competitionId,schedule} = await season(databasePool());
   if (typeof file === 'string' && /^poster-[a-f0-9-]{36}\.png$/.test(file)) {
     const pathname = 'christmas-contenders/' + file;
     const signed = await issueSignedToken({pathname,operations:['get'],validUntil:Date.now()+3600000,token:process.env.BLOB_READ_WRITE_TOKEN});
@@ -143,12 +149,13 @@ export async function contenderMedia(file) {
   if(!match) fail('Unknown media.',404);
   const [,id,ext]=match;
   const published=await databasePool().query(`SELECT s.settings,
-      (SELECT count(*)::integer FROM christmas_contenders_ballots b WHERE b.competition=e.competition
-       AND b.mode='live' AND b.state='confirmed' AND b.entry_id=e.id) AS total
+      (SELECT count(*)::integer FROM christmas_contenders_ballots b WHERE b.competition=e.competition AND b.mode=e.mode AND b.entry_id=e.id AND b.state='confirmed') AS total,
+      EXISTS (SELECT 1 FROM christmas_contenders_winners w WHERE w.competition=e.competition
+        AND w.entry_id=e.id AND w.withdrawn_at IS NULL) AS winner
     FROM christmas_contenders_entries e JOIN christmas_contenders_settings s USING (competition)
     WHERE e.competition=$1 AND e.mode='live' AND e.approved
-      AND $2=CASE WHEN $3='mp3' THEN e.audio ELSE e.artwork END`,[COMPETITION,mediaRoute(id,ext),ext]);
-  if(!published.rows.some(row=>ext!=='mp3' || votingStatus(row.settings)!=='closed' || resultsPlayable(row.total))) fail('Unknown media.',404);
+      AND $2=CASE WHEN $3='mp3' THEN e.audio ELSE e.artwork END`,[competitionId,mediaRoute(id,ext),ext]);
+  if(!published.rows.some(row=>ext!=='mp3' || (competitionId===SEASON_2027 && votingPaused(schedule)) || votingStatus(row.settings)!=='closed' || resultsPlayable(row, Date.now(), competitionId,schedule))) fail('Unknown media.',404);
   const pathname=pathFor(id,ext);
   const signed=await issueSignedToken({pathname,operations:['get'],validUntil:Date.now()+3600000,token:process.env.BLOB_READ_WRITE_TOKEN});
   return (await presignUrl(signed,{pathname,operation:'get',access:'private'})).presignedUrl;

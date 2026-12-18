@@ -56,9 +56,7 @@ test('GET failures log the exact fixed stage/category and preserve the unavailab
     assert.equal(res.statusCode,503);
     assert.equal(res.body.ready,false);
     assert.equal(res.body.realVotingEnabled,false);
-    assert.equal(res.body.entries.length,9);
-    assert.ok(res.body.entries.every(entry=>entry.total === null));
-    assert.equal(res.body.entries.filter(entry=>entry.mode === 'demo').length,1);
+    assert.deepEqual(res.body.entries,[]);
     assert.ok(!JSON.stringify(res.body).includes('DO_NOT_LOG'));
     assert.equal(res.body.category,undefined);
     assert.equal(res.body.stage,undefined);

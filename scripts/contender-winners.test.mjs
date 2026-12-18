@@ -6,6 +6,7 @@ import {competitionState} from '../server/contenders-store.js';
 import {COMPETITION} from '../src/lib/contenders.js';
 
 test('winner records are manual, reversible and scoped by season', {skip:!process.env.PGLITE_TEST_MODULE},async t=>{
+  t.mock.method(Date,'now',()=>Date.parse('2027-08-01'));
   const {PGlite}=await import(process.env.PGLITE_TEST_MODULE);
   const db=new PGlite();
   t.after(()=>db.close());
@@ -28,9 +29,11 @@ test('winner records are manual, reversible and scoped by season', {skip:!proces
     INSERT INTO christmas_contenders_winners(competition,entry_id,artist,title,confirmed_votes)
       VALUES ('christmas-contenders-2025','a','Earlier','Song',40);
   `);
+  await db.exec("UPDATE christmas_contenders_entries SET audio='/contenders/test.mp3'");
   const save=(winner,id='a',competition=COMPETITION)=>manageContenders({action:'set-winner',competition,id,winner},db);
   const publicEntry=async()=> (await competitionState(db)).entries.find(e=>e.id==='a');
   assert.equal((await publicEntry()).winner,false);
+  assert.equal((await publicEntry()).audio,null);
   await assert.rejects(save('true'));
   await assert.rejects(save(true,'test'));
   await assert.rejects(save(true,'hidden'));
@@ -41,11 +44,13 @@ test('winner records are manual, reversible and scoped by season', {skip:!proces
   assert.deepEqual(await save(true),first);
   const entry=await publicEntry();
   assert.equal(entry.winner,true);
+  assert.equal(entry.audio,'/contenders/test.mp3');
   assert.equal(entry.total,1);
   assert.ok(!('selectedAt' in entry));
   await save(true,'b');
   await save(false);
   assert.equal((await publicEntry()).winner,false);
+  assert.equal((await publicEntry()).audio,null);
   assert.equal((await publicEntry()).total,1);
   await db.exec('DELETE FROM christmas_contenders_entries');
   const history=await manageContenders({action:'winner-records'},db);

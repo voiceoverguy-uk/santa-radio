@@ -11,7 +11,7 @@ export function contenderReminderEmail(entry, closesAt) {
     'A quick post, Story or message to your listeners could make all the difference. Share your voting link and encourage them to listen and vote:',
     'Your contender card also has sharing buttons and a downloadable image for Instagram.',
     'We’re looking for artists who are keen to help bring their music to new listeners. Audience response and active participation will help inform our playlist decisions. Entries that attract no votes may be withdrawn and won’t automatically carry forward for future airplay consideration.',
-    `Voting closes ${deadline}.`,
+    ...(closesAt ? [`Voting closes ${deadline}.`] : []),
     'Thanks for being part of Christmas Contenders,',
     'Santa Radio',
   ];

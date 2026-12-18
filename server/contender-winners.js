@@ -1,4 +1,4 @@
-import { COMPETITION } from '../src/lib/contenders.js';
+import { season } from './contender-schedule.js';
 
 export async function winnerRecords(pool) {
   const {rows} = await pool.query(`SELECT competition, entry_id AS id, artist, title,
@@ -9,7 +9,8 @@ export async function winnerRecords(pool) {
 }
 
 export async function setWinner(pool, {competition, id, winner}) {
-  if (competition !== COMPETITION || typeof id !== 'string' || !/^[a-z0-9][a-z0-9-]{0,79}$/.test(id)
+  const {competitionId} = await season(pool);
+  if (competition !== competitionId || typeof id !== 'string' || !/^[a-z0-9][a-z0-9-]{0,79}$/.test(id)
       || typeof winner !== 'boolean') {
     throw Object.assign(new Error('Check the competition, song and winner selection.'), {status:400});
   }

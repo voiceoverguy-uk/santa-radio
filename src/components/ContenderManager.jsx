@@ -1,5 +1,5 @@
 import ContenderReminderControls from './ContenderReminderControls.jsx';
-import { COMPETITION } from '../lib/contenders.js';
+
 import { formatUkDate } from '../lib/ukDates.js';
 import { WinnerBadge, useWinners } from './ContenderWinner.jsx';
 import { Fragment, useCallback, useState } from 'react';
@@ -23,7 +23,7 @@ function Downloads({row, request}) {
     setPending(kind);
     setError('');
     try {
-      const {url} = await request({action:'download',id:row.id,kind});
+      const {url} = await request({action:'download',competition:row.competition,id:row.id,kind});
       const response = await fetch(url,{credentials:'omit',cache:'no-store'});
       if (!response.ok) throw new Error();
       const blob = await response.blob();
@@ -104,19 +104,19 @@ function Contact({entry,run,busy,replace,request}) {
     <ReviewLink id={entry.id}/>
   </>;
 }
-export default function ContenderManager({votes,ownerToken,onPublish}) {
+export default function ContenderManager({competition,archive=[],votes,ownerToken,onPublish}) {
   const [openPanel, setOpenPanel] = useState(null);
   const [entries,setEntries]=useState(null), [busy,setBusy]=useState(false), [notice,setNotice]=useState('');
   const [files,setFiles]=useState({}), [job,setJob]=useState(null);
   const [published,setPublished]=useState(null);
   const request = useCallback(async body => {
     const response=await fetch('/api/message-statistics?view=contenders',{method:body?'PATCH':'GET',cache:'no-store',
-      headers:{Authorization:`Bearer studio-owner.${ownerToken}`,'Content-Type':'application/json'},body:body && JSON.stringify(body)});
+      headers:{Authorization:`Bearer studio-owner.${ownerToken}`,'Content-Type':'application/json'},body:body && JSON.stringify({competition,...body})});
     const result=await response.json();
     if(!response.ok) throw new Error(result.error || 'Unable to update contenders.');
     return result;
-  }, [ownerToken]);
-  const winners = useWinners(request, votes);
+  }, [ownerToken,competition]);
+  const winners = useWinners(request, votes, competition);
   async function refresh(){setEntries((await request()).entries);}
   async function run(body,message) {
     setBusy(true);setNotice('');
@@ -186,11 +186,14 @@ export default function ContenderManager({votes,ownerToken,onPublish}) {
     if (panel !== 'add') run(null, '');
   }
   return <div className="contender-manager">
+    {competition==='christmas-contenders-2027'&&<details><summary>2026 results archive · {archive.length} songs</summary>
+      {archive.map(row=><div key={row.id}><p>{row.artist} — {row.title} · {row.votes} votes</p><Downloads row={row} request={request}/></div>)}
+    </details>}
     {winners.summary}
     <div className="santa-dashboard__table"><table aria-label="Christmas Contenders standings">
       <thead><tr>{['Artist', 'Invited', 'Song', 'Confirmed votes', 'Winner'].map(label => <th scope="col" key={label}>{label}</th>)}</tr></thead>
       <tbody>{votes.map(row => {
-        const editable = row.competition === COMPETITION && Boolean(row.id);
+        const editable = row.competition === competition && Boolean(row.id);
         const panel = 'contender-edit-' + row.id;
         const expanded = editable && openPanel === panel;
         const entry = editable ? entriesById.get(row.id) : null;

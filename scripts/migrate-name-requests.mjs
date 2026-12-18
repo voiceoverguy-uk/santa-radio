@@ -13,6 +13,7 @@ if (process.env.VERCEL_ENV === 'production') {
     await competition.connect();
     try {
       await competition.query(await readFile(new URL('../database/contender-winners.sql', import.meta.url), 'utf8'));
+      await competition.query(await readFile(new URL('../database/contenders-2027.sql', import.meta.url), 'utf8'));
     } finally { await competition.end(); }
   }
   const client = new pg.Client({ connectionString: process.env.DATABASE_URL,

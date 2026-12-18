@@ -92,6 +92,7 @@ export function votingStatus(settings, now = Date.now()) {
   if (settings.availability === 'unavailable') return 'unavailable';
   if (settings.availability === 'closed') return 'closed';
   if (now < Date.parse(settings.opensAt)) return 'upcoming';
+  if (settings.closesAt === null) return 'open';
   return now >= Date.parse(settings.closesAt) ? 'closed' : 'open';
 }
 export function secureMediaLink(value) {

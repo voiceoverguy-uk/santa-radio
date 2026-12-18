@@ -12,6 +12,6 @@ test('share HTML replaces generic metadata, escapes fields and uses song artwork
  assert.equal((html.match(/property="og:title"/g)||[]).length,1);assert.match(html,/<body>App<\/body>/);
 });
 test('public share lookup rejects bad IDs and selects only approved live public fields',async()=>{
- let calls=0;const pool={query:async(sql,args)=>{calls++;assert.match(sql,/mode='live' AND approved/);assert.doesNotMatch(sql,/contact|email|invitation/);assert.equal(args[1],entry.id);return {rows:[entry]};}};
+ let calls=0;const pool={query:async(sql,args)=>{if(sql.includes('SELECT settings'))return {rows:[]};calls++;assert.match(sql,/mode='live' AND approved/);assert.doesNotMatch(sql,/contact|email|invitation/);assert.equal(args[1],entry.id);return {rows:[entry]};}};
  assert.equal(await contenderShareEntry('../secret',pool),null);assert.equal(calls,0);assert.deepEqual(await contenderShareEntry(entry.id,pool),entry);
 });

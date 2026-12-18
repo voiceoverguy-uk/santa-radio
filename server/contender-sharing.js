@@ -1,11 +1,12 @@
+import { season } from './contender-schedule.js';
 import { databasePool } from './contenders-database.js';
-import { COMPETITION } from '../src/lib/contenders.js';
 import { contenderShareMetadata } from '../src/lib/contenderShare.js';
 import display from '../src/lib/contender-display.json' with {type:'json'};
 const escape=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export async function contenderShareEntry(id,pool=databasePool()) {
   if(!/^[a-z0-9][a-z0-9-]{0,79}$/.test(id || ''))return null;
-  return (await pool.query(`SELECT id,artist,title,artwork FROM christmas_contenders_entries WHERE competition=$1 AND id=$2 AND mode='live' AND approved`,[COMPETITION,id])).rows[0] || null;
+  const {competitionId} = await season(pool);
+  return (await pool.query(`SELECT id,artist,title,artwork FROM christmas_contenders_entries WHERE competition=$1 AND id=$2 AND mode='live' AND approved`,[competitionId,id])).rows[0] || null;
 }
 export function contenderShareHtml(html,entry) {
   const m=contenderShareMetadata(entry,display.artwork[entry.artwork] || entry.artwork);

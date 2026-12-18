@@ -1,4 +1,4 @@
-import { resultsPlayable } from '../lib/contenderPlayback.js';
+import { resultsPlayable,votingPaused,defaultSchedule,acceptingSongs,SEASON_2026,SEASON_2027 } from '../lib/contenderPlayback.js';
 import PageSeo from '../seo/PageSeo.jsx';
 import { contenderShareUrl, contenderShareMetadata } from '../lib/contenderShare.js';
 import ContenderSocialIcon from '../components/ContenderSocialIcon.jsx';
@@ -138,6 +138,7 @@ export default function ChristmasContenders() {
     return audioCallbacks.current.get(id);
   };
 
+  const lastSeason=useRef(null);
   const load = useCallback(async (initial = false) => {
     if (initial && alive.current) setLoading(true);
     pollRequest.current?.abort();
@@ -146,6 +147,8 @@ export default function ChristmasContenders() {
     try {
       const next = await fetchJson(API, { signal: controller.signal });
       if (!alive.current) return;
+      if(next.competition && lastSeason.current && lastSeason.current!==next.competition){window.location.reload();return;}
+      if(next.competition)lastSeason.current=next.competition;
       setData(next);
       if (!entryOrdering.current) entryOrdering.current = createContenderOrdering();
       setEntries(entryOrdering.current(Array.isArray(next.entries) ? next.entries : []));
@@ -437,6 +440,12 @@ export default function ChristmasContenders() {
   const settings = data?.settings || {};
   const repeatDemo = !data?.realVotingEnabled && settings.repeatDemo === true;
   const currentServerTime = now + serverOffset;
+  const schedule=data?.schedule||defaultSchedule;
+  const competition=data?.competition||SEASON_2026;
+  const fresh=competition===SEASON_2027;
+  const accepting=fresh&&acceptingSongs(schedule,currentServerTime);
+  const rollover=data?.competition===SEASON_2026&&currentServerTime>=Date.parse(schedule.launchAt);
+  useEffect(()=>{if(rollover)load(false);},[rollover,load]);
   const opens = settings.opensAt ? new Date(settings.opensAt).getTime() : NaN;
   const closes = settings.closesAt ? new Date(settings.closesAt).getTime() : NaN;
   const votingState = !data
@@ -450,7 +459,7 @@ export default function ChristmasContenders() {
   const remaining = countdownTarget - currentServerTime;
   const statusCopy = {
     upcoming: Number.isFinite(remaining) && remaining > 0 ? `Voting opens in ${countdownLabel(remaining)}` : 'Voting opens soon',
-    open: Number.isFinite(remaining) && remaining > 0 ? `Voting closes in ${countdownLabel(remaining)}` : 'Voting closes soon',
+    open: Number.isFinite(remaining) && remaining > 0 ? `Voting closes in ${countdownLabel(remaining)}` : 'Voting is open',
     closed: 'Voting closed',
     unavailable: '',
     checking: 'Checking voting status',
@@ -477,7 +486,8 @@ export default function ChristmasContenders() {
     });
   };
 
-  const closed = votingState === 'closed';
+  const paused=fresh && votingPaused(schedule,currentServerTime);
+  const closed = votingState === 'closed' && !paused;
   useEffect(() => {
     if (closed && data?.status !== 'closed') load(false);
   }, [closed, data?.status, load]);
@@ -491,7 +501,11 @@ export default function ChristmasContenders() {
         <div className="contenders-hero__inner">
           <img className="contenders-hero__logo" src="/contenders/christmas-contenders-logo.webp" alt="Santa Radio Christmas Contenders" width="760" height="422" />
           <h1>Voting now closed</h1>
-          <p className="contenders-intro">Thank you to everyone who entered and voted in Christmas Contenders 2026!</p>
+          <p className="contenders-intro">Thank you to everyone who entered and voted in Christmas Contenders {competition.slice(-4)}!</p>
+          {!fresh&&<p>{Date.parse(schedule.winnersAt)<Date.parse(schedule.launchAt)&&currentServerTime<Date.parse(schedule.winnersAt)
+            ? <>Songs with at least two votes can play until {dateLabel(schedule.winnersAt)}. After that, only winners can play. </>:null}
+            Playback ends {dateLabel(schedule.launchAt)} UK time.</p>}
+          {accepting&&<Link className="btn-red" to="/submit-a-song?mode=song">Submit your song for 2027</Link>}
         </div>
       </section>
       <div className="contenders-content">
@@ -502,15 +516,11 @@ export default function ChristmasContenders() {
             {entry.artwork ? <img className="result-art" src={contenderDisplay.artwork[entry.artwork] || entry.artwork}
               alt="" width="68" height="68" loading="lazy" decoding="async"/> : <span className="result-art"/>}
             <div className="result-info"><strong>{entry.artist}</strong>{entry.winner && <WinnerBadge/>}<br/>{entry.title}</div>
-            <div className="result-playback">
-              {resultsPlayable(entry.total) && entry.audio
-                ? <ContenderWaveformPlayer src={entry.audio} waveform={contenderDisplay.waveforms[entry.audio] || entry.waveform}
-                    title={entry.title} artist={entry.artist} audioRef={audioRefFor(entry.id)}
-                    onClaim={claimContenderAudio} onRelease={releaseContenderAudio}/>
-                : <div className="result-disabled"><button type="button" disabled className="contender-wave-player__toggle"
-                    aria-label={`Playback unavailable for ${entry.title}`}><span className="contender-wave-player__icon" aria-hidden="true"/></button>
-                    <span>Playback unavailable</span></div>}
-            </div>
+            {resultsPlayable(entry,currentServerTime,competition,schedule) && entry.audio && <div className="result-playback">
+              <ContenderWaveformPlayer src={entry.audio} waveform={contenderDisplay.waveforms[entry.audio] || entry.waveform}
+                title={entry.title} artist={entry.artist} audioRef={audioRefFor(entry.id)}
+                onClaim={claimContenderAudio} onRelease={releaseContenderAudio}/>
+            </div>}
             <strong className="contender-vote-count">{Number.isFinite(entry.total) ? entry.total.toLocaleString('en-GB') : '—'}</strong>
           </li>)}
         </ol>
@@ -524,15 +534,17 @@ export default function ChristmasContenders() {
       <section className="contenders-hero starry-bg">
         <div className="contenders-hero__inner">
           <img className="contenders-hero__logo" src="/contenders/christmas-contenders-logo.webp" alt="Santa Radio Christmas Contenders" width="760" height="422" />
-          <p className="contenders-kicker">Christmas Contenders · 2026</p>
-          <h1>Five artists will join our Christmas playlist</h1>
+          <p className="contenders-kicker">Christmas Contenders · {competition.slice(-4)}</p>
+          <h1>{accepting?'New submissions are open for 2027':'Five artists will join our Christmas playlist'}</h1>
+          {accepting&&<Link className="btn-red" to="/submit-a-song?mode=song">Submit your song</Link>}
+          {fresh&&!accepting&&<p>Song submissions are closed.</p>}
           <p className="contenders-intro">
-            Who would you love to hear on Santa Radio in the run-up to Christmas? Listen below, pick your favourite and confirm your vote by email. Then share their song and get the votes in!
+            Approved songs will appear below. {votingState==='open'?'Listen, pick your favourite and confirm your vote by email.':'Check back when voting opens.'}
           </p>
           {votingState !== 'unavailable' && <div className={`contenders-countdown contenders-countdown--${votingState}`} role="timer" aria-live="off">
-            {statusCopy}
+            {paused?'Voting is paused':statusCopy}
           </div>}
-          <p className="contenders-close-note">Voting closes {votingCloseLabel(settings.closesAt)}</p>
+          {settings.closesAt&&<p className="contenders-close-note">Voting closes {votingCloseLabel(settings.closesAt)}</p>}
         </div>
       </section>
 
@@ -543,10 +555,10 @@ export default function ChristmasContenders() {
               <p className="contenders-kicker">THE LISTENING ROOM - Studio C</p>
               <h2 id="contenders-list-title">Meet the contenders</h2>
             </div>
-            <div className="contenders-sort" role="group" aria-label="Sort contenders">
+            {entries.length>1&&<div className="contenders-sort" role="group" aria-label="Sort contenders">
               <button type="button" aria-pressed={orderMode === 'votes'} onClick={() => setOrderMode('votes')}>Most votes</button>
               <button type="button" aria-pressed={orderMode === 'random'} onClick={randomiseEntries}>Random order</button>
-            </div>
+            </div>}
           </header>
 
           {loading ? <div className="contender-skeleton" aria-label="Loading contenders">
@@ -615,7 +627,7 @@ export default function ChristmasContenders() {
           </div>}
         </section>
 
-        <section className="shared-ballot" id="shared-ballot" aria-labelledby="shared-ballot-title" tabIndex="-1">
+        {entries.length>0&&<section className="shared-ballot" id="shared-ballot" aria-labelledby="shared-ballot-title" tabIndex="-1">
           <h2 id="shared-ballot-title" className="sr-only">Your vote</h2>
           <div className="shared-ballot__form-area">
             {storageUnavailable && <p className="ballot-unavailable">Voting is temporarily unavailable. Please try again later.</p>}
@@ -677,10 +689,10 @@ export default function ChristmasContenders() {
               {message.text}
             </div>}
             {!storageUnavailable && !alreadyUsed && !unresolved && (data?.realVotingEnabled ? votingState === 'closed' : data?.demoStatus === 'closed')
-                ? <p className="ballot-unavailable">Voting is closed.</p>
+                ? <p className="ballot-unavailable">{paused?'Voting is paused.':'Voting is closed.'}</p>
                 : null}
           </div>
-        </section>
+        </section>}
 
         <section className="contenders-how" aria-labelledby="how-title">
           <div className="contenders-how__heading">
@@ -691,12 +703,12 @@ export default function ChristmasContenders() {
             <p>Listen, select one song and enter your email. Confirm the code we send to permanently register your vote. You can’t change your choice after confirmation.</p>
             <ul>
               <li>Only screened, family-friendly Christmas songs are considered.</li>
-              <li>One vote per person during November. Multiple accounts, automated voting and other attempts to manipulate the result are not allowed; suspicious votes may be removed.</li>
-              <li>Voting closes {dateLabel(settings.closesAt)} (UK time).</li>
+              <li>One vote per person for the competition. Multiple accounts, automated voting and other attempts to manipulate the result are not allowed; suspicious votes may be removed.</li>
+              {settings.closesAt&&<li>Voting closes {dateLabel(settings.closesAt)} (UK time).</li>}
               <li>Santa Radio will choose five artists for the Christmas playlist. Listener votes help us decide which songs to play.</li>
             </ul>
             <p>Artists: use your song’s Share button to invite your fans to listen and vote. A strong response helps us discover what listeners love.</p>
-            <p>Have a recording for the team to consider? Send it through the existing <Link to="/submit-a-song?mode=song">SONG submission form</Link>. Submissions are reviewed before publication and are not automatically added here.</p>
+            {accepting&&<p>Have a recording for the team to consider? Send it through the existing <Link to="/submit-a-song?mode=song">SONG submission form</Link>. Submissions are reviewed before publication and are not automatically added here.</p>}
             {settings.submissionCutoff && <p>Song submission cutoff: {dateLabel(settings.submissionCutoff)}.</p>}
           </div>
         </section>

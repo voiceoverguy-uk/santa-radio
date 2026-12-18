@@ -4,7 +4,7 @@ import { randomBytes } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import pg from 'pg';
 import { defaultSettings, votingStatus, COMPETITION, bobEntry, sourceApprovedContenders, sourceContenderCatalogue } from '../src/lib/contenders.js';
-import { getSponsorshipPackage, buildSponsorshipMessage, buildSongMessage, validateSongFields, submitSong, emptySongFields, SONG_FORM_URL, GENERAL_FORM_URL } from '../src/lib/songSubmission.js';
+import { getSponsorshipPackage, buildSponsorshipMessage, buildSongDetails, validateSongFields, submitSong, emptySongFields, SONG_FORM_URL, GENERAL_FORM_URL } from '../src/lib/songSubmission.js';
 import { createContendersHandler as createHandler, validateManagement, privateDigest } from '../server/christmas-contenders.js';
 const createContendersHandler = options => createHandler({ abuseLimit: async () => {}, ...options });
 import { demoBallot, competitionState, manageCompetition } from '../server/contenders-store.js';
@@ -43,17 +43,17 @@ test('source fallback matches only the approved live SQL catalogue', async () =>
 });
 
 const fields = { ...emptySongFields,FIRSTNAME:'Demo',LASTNAME:'Sender',EMAIL:'demo@example.test',
-  SONG_REQUEST:'Artist, title, bio, promotion https://example.test/p',criteriaMet:true,
+  SONG_REQUEST:'Artist, title, bio, promotion https://example.test/p',criteriaMet:true,noAi:true,SONG_ARTIST:"Artist",SONG_TITLE:"Song",
   lyricsLink:'https://example.test/l',audioLink:'https://example.test/a',artworkLink:'https://example.test/i',hostPermission:true };
 test('complete SONG payload rejects excess without discarding lyrics/media/rights', () => {
   const base = {...fields,SONG_REQUEST:''};
-  const exact = {...base,SONG_REQUEST:'x'.repeat(500-buildSongMessage(base).length)};
-  assert.equal(buildSongMessage(exact).length,500);
+  const exact = {...base,SONG_REQUEST:'x'.repeat(500)};
+  assert.equal(exact.SONG_REQUEST.length,500);
   assert.deepEqual(validateSongFields(exact,'song'),{});
   assert.ok(validateSongFields({...exact,SONG_REQUEST:exact.SONG_REQUEST+'x'},'song').SONG_REQUEST);
-  const text = buildSongMessage(fields);
-  for(const value of [fields.lyricsLink,fields.audioLink,fields.artworkLink,'confirmed']) assert.ok(text.includes(value));
-  assert.ok(validateSongFields({...fields,lyricsLink:''},'song').lyricsLink);
+  const text = buildSongDetails(fields);
+  for(const value of [fields.audioLink,fields.artworkLink,'confirmed']) assert.ok(text.includes(value));
+  assert.ok(validateSongFields({...fields,noAi:false},'song').noAi);
   assert.equal(validateSongFields({...fields,lyricsLink:'',instrumental:true},'song').lyricsLink,undefined);
   assert.ok(validateSongFields({...fields,hostPermission:false},'song').hostPermission);
   assert.deepEqual(validateSongFields({...fields,lyricsLink:'',hostPermission:false,criteriaMet:false},'general'),{});
@@ -83,11 +83,11 @@ test('provider fields and General/Sponsorship destination split stay unchanged (
     assert.equal(captured[0].url,`${SONG_FORM_URL}?isAjax=1`);
     assert.equal(captured[1].url,`${GENERAL_FORM_URL}?isAjax=1`);
     assert.equal(captured[2].url,`${GENERAL_FORM_URL}?isAjax=1`);
-    assert.equal(captured[0].body.SONG_REQUEST,buildSongMessage(fields));
+    assert.equal(captured[0].body.SONG_DETAILS,buildSongDetails(fields));
     assert.equal(captured[1].body.SONG_REQUEST,fields.SONG_REQUEST);
     assert.ok(captured[2].body.SONG_REQUEST.includes(`Preferred launch: 01/11/${getSponsorshipPackage().year}`));
     assert.equal(captured[2].body.SONG_REQUEST, buildSponsorshipMessage(sponsorship));
-    assert.deepEqual(Object.keys(captured[0].body),['FIRSTNAME','LASTNAME','EMAIL','SONG_REQUEST','email_address_check','locale']);
+    assert.deepEqual(Object.keys(captured[0].body),['FIRSTNAME','LASTNAME','EMAIL','SONG_REQUEST','SONG_ARTIST','SONG_TITLE','SONG_DETAILS','email_address_check','locale']);
   } finally {global.fetch=previous;}
 });
 
@@ -164,15 +164,8 @@ test('signing and storage failures show Bob demo plus all genuine songs without 
     assert.equal(res.body.status, 'unavailable');
     assert.equal(res.body.demoStatus, 'unavailable');
     assert.equal(res.body.realVotingEnabled, false);
-    assert.equal(res.body.entries.length, 9);
-    assert.ok(res.body.entries.every(entry => entry.approved && entry.total === null));
-    assert.equal(res.body.entries.filter(entry => entry.mode === 'live').length, 8);
-    assert.equal(res.body.entries.filter(entry => entry.mode === 'demo').length, 1);
-    assert.equal(res.body.entries.find(entry => entry.id === 'bob-the-elf')?.mode, 'demo');
-    assert.ok(res.body.entries.every(entry => !('description' in entry)));
-    assert.match(res.body.launchDependency, /totals are unknown/);
-    assert.ok(res.body.entries.every(entry => entry.waveform?.url));
-    assert.equal(res.body.entries.find(entry => entry.id === 'bob-the-elf')?.waveform?.url, waveformCatalogue[bobEntry.audio].url);
+    assert.deepEqual(res.body.entries, []);
+    assert.match(res.body.launchDependency, /No ballots/);
     return res;
   };
 

@@ -1,3 +1,4 @@
+import {acceptingSongs,SEASON_2027} from '../lib/contenderPlayback.js';
 import SongMediaField from '../components/SongMediaField.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -14,6 +15,16 @@ export default function SubmitASong() {
     ? searchParams.get('mode') : 'general';
   const [mode, setMode] = useState(requestedMode);
   const isSong = mode === 'song';
+  const [season,setSeason]=useState(null);
+  useEffect(()=>{
+    if(!isSong)return;
+    const controller=new AbortController();
+    const refresh=()=>fetch('/api/christmas-contenders',{signal:controller.signal,cache:'no-store'}).then(r=>r.json()).then(setSeason).catch(()=>{});
+    refresh();
+    window.addEventListener('focus',refresh);
+    return ()=>{controller.abort();window.removeEventListener('focus',refresh);};
+  },[isSong]);
+  const takingEntries=season?.schedule&&acceptingSongs(season.schedule,Date.parse(season.serverNow));
   const isSponsorship = mode === 'sponsorship';
   const sponsorshipPackage = getSponsorshipPackage();
   const [fields, setFields] = useState(() => {
@@ -125,6 +136,15 @@ export default function SubmitASong() {
     }, SONG_REQUEST_TIMEOUT_MS);
     setPending(true);
     try {
+      if(request.mode==='song'){
+        const response=await fetch('/api/christmas-contenders',{cache:'no-store',signal:request.controller.signal});
+        const latest=await response.json();
+        if(!response.ok||!latest.schedule)throw new SongSubmissionError('Unable to check song submissions. Please try again.');
+        setSeason(latest);
+        if((latest.competition===SEASON_2027||season?.competition===SEASON_2027)&&!acceptingSongs(latest.schedule,Date.parse(latest.serverNow))){
+          throw new SongSubmissionError('Christmas Contenders submissions are closed.');
+        }
+      }
       await submitSong(fields, request.controller.signal, request.mode);
       if (requestRef.current !== request) return;
       request.controller.signal.throwIfAborted();
@@ -210,7 +230,7 @@ export default function SubmitASong() {
               <p>Keep your message within 500 characters. Artist, title, uploads and confirmations do not count towards this limit. Please check that all links work before sending, and no A.I. songs.</p>
             </section>
             <p>Submissions are considered for airplay, but sending a song does not guarantee a playlist place or an individual reply.</p>
-            <p>We screen lyrics for explicit content and family suitability before approving any entry. Your files are reviewed before we decide to feature the song. Suitable songs will feature on <Link to="/christmas-contenders">Christmas Contenders</Link>.</p>
+            <p>{season?.competition===SEASON_2027&&!takingEntries&&<strong>Song submissions are currently closed. </strong>}We screen lyrics for explicit content and family suitability before approving any entry. Your files are reviewed before we decide to feature the song. {takingEntries?'We’re accepting 2027 submissions for ':'General song submissions do not enter the competition while entries are closed for '} <Link to="/christmas-contenders">Christmas Contenders</Link>.</p>
             </> : isSponsorship ? <>
               <section className="sponsorship-offer" aria-labelledby="sponsorship-offer-title">
                 <p className="sponsorship-offer__eyebrow">The {sponsorshipPackage.year} Christmas package</p>
@@ -308,7 +328,7 @@ export default function SubmitASong() {
                   ? 'Your contact name, email, brand, website, preferred launch date and campaign description are sent via Brevo as your enquiry.'
                   : 'Your name, email and message are sent via Brevo to handle your enquiry.'} Read our <Link to="/privacy-policy">privacy policy</Link>.</p>
               {error && <p className="song-form-alert" role="alert">{error}</p>}
-              <button className="song-submit-button" type="submit" disabled={pending || uploading}>{pending
+              <button className="song-submit-button" type="submit" disabled={pending || uploading || (isSong && season?.competition===SEASON_2027 && !takingEntries)}>{pending
                 ? (isSong ? 'Submitting your song…' : isSponsorship ? 'Sending your sponsorship enquiry…' : 'Sending your enquiry…')
                 : (isSong ? 'Submit song' : isSponsorship ? 'Send sponsorship enquiry' : 'Send enquiry')}</button>
               {pending && <p className="song-pending" role="status">Waiting for Brevo to confirm acceptance. Please don’t submit again.</p>}

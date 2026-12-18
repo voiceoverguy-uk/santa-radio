@@ -6,6 +6,7 @@ import {COMPETITION} from '../src/lib/contenders.js';
 test('dashboard downloads use approved media even after voting closes',async()=>{
   const row={audio:'/contenders/sample.mp3',artwork:'/contenders/cover.webp'};
   const pool={query:async(sql,params)=>{
+    if(sql.includes('SELECT settings'))return {rows:[]};
     assert.match(sql,/approved/);
     assert.deepEqual(params,[COMPETITION,'sample']);
     return {rows:[row]};
