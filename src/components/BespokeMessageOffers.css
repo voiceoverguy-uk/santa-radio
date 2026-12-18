@@ -114,3 +114,13 @@
 }
 
 .bespoke-offer.black-friday-paper .bespoke-offer__price { min-height: 158px; }
+
+.bespoke-offer__voice-note {
+  margin: -6px 0 22px;
+  padding-left: 12px;
+  border-left: 2px solid #e4c47c;
+  font-size: .94rem;
+  line-height: 1.5;
+  color: #fff3d6;
+}
+.bespoke-offer__voice-note strong {color: #ffda82;}
