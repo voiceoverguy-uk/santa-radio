@@ -9,6 +9,8 @@ import { BESPOKE_MESSAGES_PATH, messageOfferPath } from '../lib/messageMakerOffe
 import { homeMetadata, pageMetadata } from '../seo/catalogue.js';
 import { useTrackEvent } from '../privacy/useTrackEvent.js';
 import { useLocation, useNavigate } from 'react-router-dom';
+import {useHomeLayout} from '../components/HomeMessageProvider.jsx';
+import {offerFreeSantaMessageName} from '../lib/freeSantaMessageHandoff.js';
 import HomeHero from '../components/HomeHero.jsx';
 import SantaTrackerBanner from '../tracker/components/SantaTrackerBanner.tsx';
 import NameChart from '../components/NameChart.jsx';
@@ -49,7 +51,12 @@ export default function Home({ shareOffer }) {
     setCheckerEntry(current => ({ name, id: current.id + 1 }));
     navigate({ pathname: '/', hash: '#nice-list' }, { preventScrollReset: true });
   };
-  const continueToBespokeMessages = () => navigate(BESPOKE_MESSAGES_PATH);
+  const layout = useHomeLayout();
+  const continueWithMessage = name => {
+    if (layout !== 'free') return navigate(BESPOKE_MESSAGES_PATH);
+    offerFreeSantaMessageName(name);
+    navigate('/free-santa-message#santa-messages');
+  };
   const trackEvent = useTrackEvent();
   const trackPartnership = event => {
     if (event.defaultPrevented ||
@@ -64,7 +71,7 @@ export default function Home({ shareOffer }) {
         description: shareOffer.description, image: shareOffer.image, imageAlt: shareOffer.title,
         imageWidth: 1200, imageHeight: 630, imageType: 'image/jpeg', noindex: true,
       }) : homeMetadata()} />
-      <HomeHero promoteBespoke onContinue={continueToBespokeMessages} onCheckNaughtyNice={checkNaughtyNice} />
+      <HomeHero promoteBespoke={layout !== 'free'} searchFirst={layout === 'focus'} onContinue={continueWithMessage} onCheckNaughtyNice={checkNaughtyNice} />
         <div id="santa-radio-milestones" className="container homepage-lifetime-stats" aria-label="Santa Radio over 11 years" style={{ scrollMarginTop: '110px' }}>
           <p><Sparkles aria-hidden="true" /><strong>11 years</strong><span>of Christmas magic</span></p>
           <p><Download aria-hidden="true" /><strong>500K+</strong><span>app downloads</span></p>

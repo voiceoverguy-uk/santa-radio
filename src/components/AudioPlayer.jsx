@@ -1,3 +1,4 @@
+import {useHomeLayout} from './HomeMessageProvider.jsx';
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { isStudioPath } from '../lib/studioRoute.js';
@@ -97,7 +98,8 @@ export default function AudioPlayer() {
       dock?.removeEventListener('pointerleave', scheduleHide);
     };
   }, [miniPlayerEnabled, pathname]);
-  const scrollIdleHidden = miniPlayerEnabled && !hidden && hasScrolled && !scrolling;
+  const searchLanding = useHomeLayout() === 'focus' && pathname === '/' && status === 'idle' && !hasScrolled;
+  const scrollIdleHidden = miniPlayerEnabled && !hidden && (searchLanding || (hasScrolled && !scrolling));
   useBrowserLayoutEffect(() => {
     if (!hidden) return;
     pointerInside.current = false;

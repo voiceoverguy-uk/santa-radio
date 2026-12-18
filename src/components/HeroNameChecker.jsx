@@ -7,7 +7,7 @@ import { selectSantaRecipient } from './useSantaRecipient.js';
 import { nameError } from '../naughty-or-nice/checkerLogic.js';
 import { BLOCKED_NAME_NOTE } from '../lib/nameLanguage.js';
 
-export default function HeroNameChecker({ blackFriday = false, promoteBespoke = false, onContinue, onSelectedNameChange, onCheckNaughtyNice }) {
+export default function HeroNameChecker({ blackFriday = false, promoteBespoke = false, searchFirst = false, onContinue, onSelectedNameChange, onCheckNaughtyNice }) {
   const id = useId();
   const [name, setName] = useState('');
   const [selected, setSelected] = useState(null);
@@ -56,7 +56,7 @@ export default function HeroNameChecker({ blackFriday = false, promoteBespoke = 
   const expanded = open && options.length > 0 && !search.loading && !search.error;
   const choose = record => {
     if (search.blocked || !options.includes(record)) return;
-    selectSantaRecipient(record.name);
+    if (promoteBespoke) selectSantaRecipient(record.name);
     interacted.current = true;
     setValidation('');
     setName(santaNameDisplay(record.name));
@@ -78,7 +78,7 @@ export default function HeroNameChecker({ blackFriday = false, promoteBespoke = 
 
   return <section className="hero-name-checker" aria-labelledby={`${id}-title`}>
     <h2 id={`${id}-title`}>{blackFriday ? 'START WITH 50% OFF A MESSAGE FROM SANTA' : promoteBespoke
-      ? <span className="hero-name-checker__headline">PERSONALISED <strong>HUMAN</strong><br />MESSAGE FROM SANTA</span>
+      ? <span className="hero-name-checker__headline">{searchFirst && 'A '}PERSONALISED <strong>HUMAN</strong><br />MESSAGE FROM SANTA</span>
       : <>START WITH A <span className="hero-name-checker__free-glow">FREE MESSAGE</span> <br />FROM SANTA</>}</h2>
     {promoteBespoke && !blackFriday && <>
       <div className="hero-name-checker__offer">
@@ -93,7 +93,7 @@ export default function HeroNameChecker({ blackFriday = false, promoteBespoke = 
           <span>Free Nice List certificate<small>Included for kids</small></span>
         </span>
       </div>
-      <p className="hero-name-checker__voice">Voiced by a real human Santa. No AI voice.</p>
+      <p className="hero-name-checker__voice">{searchFirst ? 'Hear Santa say their name in a personalised video.' : 'Voiced by a real human Santa. No AI voice.'}</p>
     </>}
     <form noValidate onSubmit={event => {
       event.preventDefault();
@@ -120,7 +120,7 @@ export default function HeroNameChecker({ blackFriday = false, promoteBespoke = 
       setValidation('');
       onContinue(selected.name);
     }}>
-      <label htmlFor={id}>Child’s first name</label>
+      <label htmlFor={id}>{searchFirst ? 'First name' : 'Child’s first name'}</label>
       <div className="hero-name-checker__picker">
         <input ref={inputRef} id={id} type="text" role="combobox" value={name}
           placeholder="Start typing a name…" autoComplete="off" autoCapitalize="words"
@@ -176,7 +176,7 @@ export default function HeroNameChecker({ blackFriday = false, promoteBespoke = 
         search.refresh();
       }}>Retry name search</button>}
       {blackFriday ? <Link className="btn-red hero-name-checker__submit" to={BESPOKE_MESSAGES_PATH}>CREATE YOUR SANTA MESSAGE</Link>
-        : <button className="btn-red hero-name-checker__submit" type="submit">{promoteBespoke ? 'Explore Santa messages →' : 'Create my free Santa message →'}</button>}
+        : <button className="btn-red hero-name-checker__submit" type="submit">{searchFirst ? 'See message options →' : promoteBespoke ? 'Explore Santa messages →' : 'Create my free Santa message →'}</button>}
       {!blackFriday && onCheckNaughtyNice && !nameError(name) && !search.blocked && <button
         className="hero-name-checker__nice" type="button" onClick={() => {
           setOpen(false);

@@ -10,6 +10,7 @@ import HeroNameChecker from './HeroNameChecker.jsx';
 import HalloweenGreeting from './HalloweenGreeting.jsx';
 import '../pages/Home.css';
 import '../pages/HeroNamePreview.css';
+import './MessageFirst.css';
 
 export function useHeroNameSelection() {
   const [pendingName, setPendingName] = useState(null);
@@ -33,7 +34,7 @@ export function useHeroNameSelection() {
   return { pendingName, continueWithName, selectedName, setSelectedName };
 }
 
-export default function HomeHero({ preview = false, promoteBespoke = false, onContinue, onSelectedNameChange, onCheckNaughtyNice }) {
+export default function HomeHero({ preview = false, promoteBespoke = false, searchFirst = false, onContinue, onSelectedNameChange, onCheckNaughtyNice }) {
   const layoutRef = useRef(null);
   const titleRef = useRef(null);
   const blackFriday = useBlackFridayOfferWindow() && !preview;
@@ -58,6 +59,7 @@ export default function HomeHero({ preview = false, promoteBespoke = false, onCo
   const checkerRef = useRef(null);
 
   useEffect(() => {
+    if (searchFirst) return;
     const layout = layoutRef.current;
     const title = titleRef.current;
     const checker = checkerRef.current;
@@ -85,19 +87,9 @@ export default function HomeHero({ preview = false, promoteBespoke = false, onCo
       desktop.removeEventListener('change', alignChecker);
       layout.style.removeProperty('--hero-checker-offset');
     };
-  }, []);
+  }, [searchFirst]);
 
-  return (
-    <section className="hero hero-name-preview__hero" aria-labelledby="hero-name-preview-title">
-      <picture className="hero-picture">
-        <source media="(max-width: 600px)" srcSet="/images/north-pole-hero-mobile.webp" />
-        <img src="/images/north-pole-hero.webp"
-          alt="A snowy North Pole village with warmly lit windows beneath the northern lights"
-          fetchpriority="high" />
-      </picture>
-      <div className="hero-aurora" aria-hidden="true" />
-      <SantaFlyby />
-      <div ref={layoutRef} className="hero-layout hero-name-preview__layout hero-unified">
+  const radioPanel = <>
         <div className="hero-content hero-name-preview__intro">
           {preview && <div className="hero-name-preview__flag" aria-label="Preview only">
             <span className="hero-name-preview__flag-mark" aria-hidden="true" />
@@ -128,18 +120,38 @@ export default function HomeHero({ preview = false, promoteBespoke = false, onCo
             <NowPlayingArtwork />
           </div>
         </div>
+  </>;
+  const checkerPanel = (
         <aside ref={checkerRef} className={`hero-name-preview__checker${blackFriday ? ' black-friday-paper' : ''}`} aria-label={preview ? 'Santa name checker preview' : 'Santa name checker'}>
-          <div className="hero-name-preview__checker-top">
+          {searchFirst ? <Countdown messageReminder /> : <div className="hero-name-preview__checker-top">
             {blackFriday ? <>
               <span className="hero-name-preview__checker-kicker">BLACK FRIDAY</span>
               {thursdayAside && <span className="hero-name-preview__thursday-aside">(on a Thursday)</span>}
             </> : <>
             <span className="hero-name-preview__seal" aria-hidden="true">SR</span>
             <span className="hero-name-preview__checker-kicker">{promoteBespoke ? <Countdown messageReminder /> : 'The North Pole'}</span></>}
-          </div>
-          <HeroNameChecker blackFriday={blackFriday} promoteBespoke={promoteBespoke} onCheckNaughtyNice={onCheckNaughtyNice} onContinue={onContinue} onSelectedNameChange={onSelectedNameChange} />
+          </div>}
+          <HeroNameChecker searchFirst={searchFirst} blackFriday={blackFriday} promoteBespoke={promoteBespoke} onCheckNaughtyNice={searchFirst ? undefined : onCheckNaughtyNice} onContinue={onContinue} onSelectedNameChange={onSelectedNameChange} />
         </aside>
+  );
+  return (<>
+    <section className={`hero hero-name-preview__hero${searchFirst ? ' message-first' : ''}`} aria-label={searchFirst ? "Personalised Santa messages" : undefined} aria-labelledby={searchFirst ? undefined : "hero-name-preview-title"}>
+      <picture className="hero-picture">
+        <source media="(max-width: 600px)" srcSet="/images/north-pole-hero-mobile.webp" />
+        <img src="/images/north-pole-hero.webp"
+          alt="A snowy North Pole village with warmly lit windows beneath the northern lights"
+          fetchpriority="high" />
+      </picture>
+      <div className="hero-aurora" aria-hidden="true" />
+      <SantaFlyby />
+      <div ref={layoutRef} className={searchFirst ? 'message-first__layout' : 'hero-layout hero-name-preview__layout hero-unified'}>
+        {searchFirst && checkerPanel}
+        {!searchFirst && radioPanel}
+        {!searchFirst && checkerPanel}
       </div>
     </section>
-  );
+    {searchFirst && <section className="message-first radio-below" aria-labelledby="hero-name-preview-title">
+      <div className="message-first__layout">{radioPanel}</div>
+    </section>}
+  </>);
 }

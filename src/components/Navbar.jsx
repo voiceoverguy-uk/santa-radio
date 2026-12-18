@@ -1,3 +1,4 @@
+import {scrollToSantaMessageDesk} from '../lib/scrollToSantaMessageDesk.js';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { RadioButton } from './AudioPlayer.jsx';
@@ -6,7 +7,10 @@ import useNavigationHighlight from './useNavigationHighlight.js';
 import './Navbar.css';
 import { isStudioPath } from '../lib/studioRoute.js';
 
+import {useHomeLayout} from './HomeMessageProvider.jsx';
 export default function Navbar() {
+  const free = useHomeLayout() === 'free';
+  const messagePath = free ? '/free-santa-message' : BESPOKE_MESSAGES_PATH;
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [hiddenOnScroll, setHiddenOnScroll] = useState(false);
@@ -105,7 +109,7 @@ export default function Navbar() {
     <nav ref={navRef} className={`navbar ${scrolled || location.pathname !== '/' ? 'solid' : ''} ${hiddenOnScroll && !menuOpen ? 'is-scroll-hidden' : ''}`} aria-label="Main navigation">
       <div className="navbar-inner">
         <Link to="/" onClick={openHomeFromLogo} className="navbar-logo" aria-label="Santa Radio home"><img className="navbar-logo-image" src="/images/santa-radio-gold-nav.webp" alt="Santa Radio" width="630" height="188" /></Link>
-        {!isStudio && <RadioButton className="nav-radio-icon" iconOnly />}
+        {!isStudio && <RadioButton className="nav-radio-pill" />}
         <button className="hamburger" onClick={() => setMenuOpen(!menuOpen)} aria-expanded={menuOpen} aria-controls="main-menu" aria-label={menuOpen ? 'Close menu' : 'Open menu'}><span /><span /><span /></button>
         <ul id="main-menu" ref={highlight.menuRef} style={highlight.style} {...highlight.handlers}
           data-interacting={highlight.target ? 'true' : undefined} className={`navbar-links ${menuOpen ? 'open' : ''}`}>
@@ -117,7 +121,11 @@ export default function Navbar() {
             ? <a href={link.to} target="_blank" rel="noopener noreferrer" title={`${link.label} (opens in a new tab)`} onClick={() => setMenuOpen(false)}>{link.label}</a>
             : <Link to={link.to} aria-current={isActive(link.to) ? (link.to.includes('#') ? 'location' : 'page') : undefined} className={isActive(link.to) ? 'active' : ''} onClick={link.to === '/' ? goHome : () => setMenuOpen(false)}>{link.label}</Link>
           }</li>)}
-          <li data-nav-key={BESPOKE_MESSAGES_PATH} data-highlighted={highlight.target === BESPOKE_MESSAGES_PATH ? 'true' : undefined}><Link to={BESPOKE_MESSAGES_PATH} className="btn-red nav-message" aria-current={isActive(BESPOKE_MESSAGES_PATH) ? 'page' : undefined} onClick={() => setMenuOpen(false)}>Message from Santa</Link></li>
+          <li data-nav-key={messagePath} data-highlighted={highlight.target === messagePath ? 'true' : undefined}><Link to={free ? messagePath + '#santa-messages' : messagePath} className="btn-red nav-message" aria-current={isActive(messagePath) ? 'page' : undefined} onClick={event => {
+            setMenuOpen(false);
+            if (free && location.pathname === messagePath && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey)
+              scrollToSantaMessageDesk(document.querySelector('#santa-messages .message-layout'));
+          }}>{free ? 'FREE Santa Message' : 'Message from Santa'}</Link></li>
         </ul>
       </div>
     </nav>

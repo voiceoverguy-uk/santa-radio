@@ -1,3 +1,5 @@
+import {useHomeLayout} from './HomeMessageProvider.jsx';
+import {BESPOKE_MESSAGES_PATH} from '../lib/messageMakerOffers.js';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocation } from 'react-router-dom';
@@ -128,6 +130,8 @@ export default function SantaMessageOffer() {
   const { pathname } = useLocation();
   const { ready, settingsOpen, storageWarning } = useCookieConsent();
   const blackFriday = useBlackFridayOfferWindow();
+  const layout = useHomeLayout();
+  if (layout === 'focus' && (pathname === '/' || pathname === BESPOKE_MESSAGES_PATH)) return null;
 
   if (blackFriday) {
     const privatePage = /^\/(?:santa-dashboard|my-santa-messages|dad-message-maker|message-maker-checkout)(?:\/|$)/i.test(pathname);

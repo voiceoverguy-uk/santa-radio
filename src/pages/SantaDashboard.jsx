@@ -1,3 +1,4 @@
+import HomeMessageSettings from "../components/HomeMessageSettings.jsx";
 import PlayoutDashboardLauncher from '../components/PlayoutDashboardLauncher.jsx';
 import LittleHelpersInbox from '../components/LittleHelpersInbox.jsx';
 import YouTubeDashboard from '../components/YouTubeDashboard.jsx';
@@ -93,6 +94,7 @@ export default function SantaDashboard() {
     </form>:<>
       {busy && <p role="status">Updating dashboard figures…</p>}<div className="santa-dashboard__actions"><button onClick={load} disabled={busy}>{busy?'Refreshing…':'Refresh figures'}</button><button onClick={()=>{request.current++;token.current='';setData(null);setBusy(false);setError('');}}>Lock dashboard</button></div>
       <DashboardSections anchor={anchor}>
+        <DashboardPanel id="homepage-messages"><HomeMessageSettings ownerToken={token.current}/></DashboardPanel>
         <DashboardPanel id="playout"><PlayoutDashboardLauncher ownerToken={token.current}/></DashboardPanel>
         <DashboardPanel id="youtube"><YouTubeDashboard ownerToken={token.current} /></DashboardPanel>
         <DashboardPanel id="overview">

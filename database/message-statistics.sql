@@ -57,3 +57,11 @@ CREATE TABLE IF NOT EXISTS santa_elf_share_clicks (
   day date NOT NULL
 );
 CREATE INDEX IF NOT EXISTS santa_elf_share_clicks_day ON santa_elf_share_clicks(day);
+
+-- One shared layout for the website navigation and homepage.
+CREATE TABLE IF NOT EXISTS santa_home_message (
+  singleton boolean PRIMARY KEY DEFAULT true CHECK (singleton),
+  settings jsonb NOT NULL DEFAULT '{}',
+  revision integer NOT NULL DEFAULT 0
+);
+INSERT INTO santa_home_message (singleton) VALUES (true) ON CONFLICT DO NOTHING;

@@ -12,6 +12,7 @@ const sections = [
   {id:'playout',label:'PLAYOUT Centre',icon:Film,anchors:[]},
   { id: 'youtube', label: 'YouTube live', icon: Film, anchors: ['youtube-live'] },
   { id: 'overview', label: 'Overview', icon: LayoutDashboard, anchors: ['stats-overview', 'website-visitors-title'] },
+  { id: 'homepage-messages', label: 'Homepage messages', icon: LayoutDashboard, anchors: [] },
   { id: 'message-maker', label: 'Message Maker', icon: Mail, anchors: messageTools.map(([id]) => id) },
   { id: 'vouchers', label: 'Dads & Kids Vouchers', icon: Ticket, anchors: ['voucher-heading'] },
   { id: 'video-stitcher', label: 'Video stitcher', icon: Film, anchors: [] },

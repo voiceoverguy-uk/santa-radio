@@ -1,3 +1,4 @@
+import {homeMessage} from './home-message.js';
 import {broadcastSettings,streamSettings,saveStreamSettings} from './stream-settings.js';
 import { recordPictureStyle, pictureStyleReport } from './studio-picture-statistics.js';
 import {legacyAdvertOutput,legacyChoiceOutput,retiredGraphicAction} from './overlay-control-policy.js';
@@ -42,6 +43,11 @@ export function createStatisticsHandler({ allowed=validOwnerToken, youtube=youtu
       if (req.method !== 'GET') {
         let origin; try { origin=new URL(req.headers.origin); } catch { /* rejected below */ }
         if (!origin || origin.host !== getClerkProxyHost(req) || req.headers['sec-fetch-site']==='cross-site') return res.status(403).json({error:'Please use the Santa Radio website.'});
+      }
+      if(req.query?.view==='homepage-messages'){
+        if(req.method==='PATCH'&&!allowed(req))return res.status(401).json({error:'Unlock the dashboard first.'});
+        if(!['GET','PATCH'].includes(req.method))return res.status(405).json({error:'Method not allowed.'});
+        return await homeMessage(req,res);
       }
       if(req.query?.view==='broadcast-settings'&&req.method==='GET')return res.json(await broadcastSettings());
       if(req.query?.view==='stream-settings'){

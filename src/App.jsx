@@ -60,6 +60,7 @@ function StudioRedirect() {
   return <Navigate to={{ pathname: STUDIO_PATH, search, hash }} state={state} replace />;
 }
 
+import HomeMessageProvider from './components/HomeMessageProvider.jsx';
 function WebsiteLayout() {
   const capture = isTrackerCapturePath(useLocation().pathname);
   const checkout = useLocation().pathname === STUDIO_CHECKOUT_PATH;
@@ -127,7 +128,7 @@ function WebsiteLayout() {
 function App({ Router = BrowserRouter, routerProps = {} }) {
   return (
     <RadioProvider><SantaMessageAccessProvider><CookieConsentProvider><Router {...routerProps}><RadioDockVisibilityProvider>
-      <WebsiteLayout />
+      <HomeMessageProvider><WebsiteLayout /></HomeMessageProvider>
     </RadioDockVisibilityProvider></Router></CookieConsentProvider></SantaMessageAccessProvider></RadioProvider>
   );
 }

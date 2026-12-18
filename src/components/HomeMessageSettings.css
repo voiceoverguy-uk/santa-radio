@@ -1,0 +1,24 @@
+.hm-settings {background:#0b2921;padding:clamp(14px,3vw,30px);border:1px solid #d5b56a66;border-radius:16px;color:#fff6dc}
+.hm-settings .hm-live {color:#ffdc86}
+.hm-settings fieldset {border:0;padding:0;margin:24px 0 10px;min-width:0}
+.hm-settings legend,.hm-settings h3 {font-size:1.2rem;font-weight:bold;margin:20px 0 12px}
+.hm-settings .hm-options {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:12px}
+.hm-settings .hm-options button {border:2px solid #ffffff36;display:flex;flex-direction:column;align-items:stretch;text-align:center;gap:10px;padding:12px;background:#102f26;border-radius:10px;color:#fff6dc}
+.hm-settings .hm-options [aria-pressed=true] {border-color:#f5ce7b;background:#285443}
+.hm-settings .hm-options [aria-pressed=true]::before {content:'✓ Selected';color:#ffda89;font-size:12px}
+.hm-preview,.hm-auto {display:flex;align-items:center;justify-content:center;flex:1;gap:10px;padding:12px;border-radius:8px;background:#100f0b;color:#ffe0a2;font:14px Georgia,serif}
+.hm-preview span {flex:1}
+.hm-preview small,.hm-preview b {display:block;margin:6px auto;padding:5px;background:#fff6dc;color:#293126;font:11px system-ui;border-radius:4px}
+.hm-preview b,.hm-radio small {background:#981517;color:white}
+.hm-focus {flex-direction:column}
+.hm-focus .hm-radio {font-size:11px}
+.hm-focus .hm-radio small {display:inline;margin-left:8px}
+.hm-settings .hm-date {display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:12px 0}
+.hm-date strong {flex:1 1 170px}
+.hm-settings .hm-date :is(input,select) {width:auto;background:#fff7e6;color:#11291e;border:0;border-radius:6px;padding:8px;font-size:16px}
+.hm-settings button {padding:10px 14px;cursor:pointer;border-radius:6px}
+.hm-settings .hm-save {background:#ffdc86;color:#172119;font-weight:700}
+.hm-settings button:disabled {opacity:.6}
+.hm-settings .hm-options button {justify-content:flex-end}
+.hm-settings .hm-options button[aria-pressed=true] {box-shadow:0 0 0 2px #f5ce7b44}
+@media(min-width:780px){.hm-settings .hm-options{grid-template-columns:repeat(2,minmax(0,1fr))}}

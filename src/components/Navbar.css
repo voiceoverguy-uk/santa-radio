@@ -178,3 +178,33 @@
 @media (max-width: 767px), (max-width: 1024px) and (max-height: 500px) and (orientation: landscape) {
   html body .navbar .nav-radio-icon { border-radius: 999px; }
 }
+
+.navbar .nav-radio-pill {display:none}
+.navbar .navbar-links .nav-radio,.navbar .nav-radio-pill {
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  background:#a7101c;
+  border:1px solid #edb471;
+  border-radius:999px;
+  padding:10px 16px;
+  gap:6px;
+  color:#fff9ea;
+  font-weight:700;
+  white-space:nowrap;
+}
+.navbar .navbar-links .nav-radio:hover,.navbar .nav-radio-pill:hover {background:#c61926}
+.navbar .nav-radio:focus-visible,.navbar .nav-radio-pill:focus-visible {outline:3px solid #ffe39a;outline-offset:3px}
+@container santa-navigation (max-width:75rem) {
+  .navbar .nav-radio-pill {display:inline-flex;margin-left:auto;min-height:42px;font-size:.88rem}
+  .navbar .nav-radio-pill + .hamburger {margin-left:0}
+  .navbar .navbar-links .nav-listen {display:none}
+}
+@media(max-width:440px) {
+  .navbar .nav-radio-pill {font-size:.78rem;padding:9px 10px;gap:3px}
+  .navbar .navbar-logo-image {width:min(41vw,160px)}
+}
+@media(max-width:350px) {
+  .navbar .navbar-logo-image {width:36vw}
+  .navbar .nav-radio-pill {padding-inline:7px}
+}
