@@ -12,7 +12,7 @@ function timeUnits(diff) {
   };
 }
 
-export default function Countdown({ showBlackFriday = false, finalHoursOnly = false }) {
+export default function Countdown({ showBlackFriday = false, finalHoursOnly = false, messageReminder = false }) {
   const [now, setNow] = useState(() => new Date());
   const [mounted, setMounted] = useState(false);
   useEffect(() => {
@@ -26,6 +26,16 @@ export default function Countdown({ showBlackFriday = false, finalHoursOnly = fa
       document.removeEventListener('visibilitychange', tick);
     };
   }, []);
+
+  if (messageReminder) {
+    // Use the same full days and local midnight as the main Christmas clock.
+    if (!mounted || now.getMonth() !== 11 || now.getDate() > 25) return 'The North Pole';
+    const days = timeUnits(new Date(now.getFullYear(), 11, 25) - now).days;
+    const label = now.getDate() === 25 ? 'Merry Christmas!'
+      : now.getDate() === 24 ? 'Christmas is tomorrow!'
+      : days === 1 ? 'Just 1 day to go!' : `Just ${days} days to go!`;
+    return <strong className="hero-name-preview__reminder">{label}</strong>;
+  }
 
   if (mounted && (showBlackFriday || finalHoursOnly) && isBlackFridayFinalHours(now)) {
     const { hours, minutes, seconds } = timeUnits(Math.ceil((BLACK_FRIDAY_END - now) / 1000) * 1000);

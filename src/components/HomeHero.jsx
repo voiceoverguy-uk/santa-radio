@@ -135,7 +135,7 @@ export default function HomeHero({ preview = false, promoteBespoke = false, onCo
               {thursdayAside && <span className="hero-name-preview__thursday-aside">(on a Thursday)</span>}
             </> : <>
             <span className="hero-name-preview__seal" aria-hidden="true">SR</span>
-            <span className="hero-name-preview__checker-kicker">The North Pole</span></>}
+            <span className="hero-name-preview__checker-kicker">{promoteBespoke ? <Countdown messageReminder /> : 'The North Pole'}</span></>}
           </div>
           <HeroNameChecker blackFriday={blackFriday} promoteBespoke={promoteBespoke} onCheckNaughtyNice={onCheckNaughtyNice} onContinue={onContinue} onSelectedNameChange={onSelectedNameChange} />
         </aside>

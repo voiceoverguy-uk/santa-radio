@@ -127,6 +127,18 @@
   text-transform: uppercase;
 }
 
+.hero-name-preview__reminder {
+  display: inline-block;
+  padding: .35em .8em;
+  border: 1px solid #dbb667;
+  border-radius: 6px;
+  background: #8b121c;
+  color: #fff4cf;
+  font: 700 clamp(.8rem, 1.2vw, 1rem)/1.35 'Cinzel', serif;
+  letter-spacing: .06em;
+  text-wrap: balance;
+}
+
 .hero-name-preview__seal {
   display: grid;
   width: 25px;
