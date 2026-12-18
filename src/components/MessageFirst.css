@@ -225,3 +225,21 @@
   .message-first .hero-name-checker__price {flex-basis:62px}
 }
 .message-first .nice-list-name {white-space:nowrap}
+
+/* Keep off-screen scenery out of the mobile viewport. Allow the suggestions
+   to extend vertically without creating a second scrolling container. */
+@media (max-width: 1024px), (pointer: coarse) {
+  .home-page .hero.message-first {
+    overflow-x: clip;
+    overflow-y: visible;
+  }
+  .home-page .hero .santa-flyby {contain: paint}
+  .home-page .hero-name-checker__picker input {font-size: max(16px, 1rem)}
+  .home-page .hero-name-checker {touch-action: pan-y pinch-zoom}
+  html:has(.home-page .hero-name-checker:focus-within),
+  body:has(.home-page .hero-name-checker:focus-within) {
+    overflow-x: clip;
+    overscroll-behavior-x: none;
+    scroll-behavior: auto;
+  }
+}

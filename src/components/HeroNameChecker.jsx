@@ -18,8 +18,6 @@ export default function HeroNameChecker({ blackFriday = false, promoteBespoke = 
   const [active, setActive] = useState(-1);
   const [validation, setValidation] = useState('');
   const inputRef = useRef(null);
-  const touch = useRef(null);
-  const suppressClick = useRef(false);
   const interacted = useRef(false);
   useEffect(() => {
     // Browsers can restore form DOM independently of controlled React state.
@@ -34,8 +32,6 @@ export default function HeroNameChecker({ blackFriday = false, promoteBespoke = 
       setOpen(false);
       setActive(-1);
       setValidation('');
-      touch.current = null;
-      suppressClick.current = false;
     };
     const shown = event => {
       if (event.persisted) return;
@@ -142,7 +138,7 @@ export default function HeroNameChecker({ blackFriday = false, promoteBespoke = 
           aria-invalid={search.blocked || !!validation}
           onChange={event => { interacted.current = true; setName(event.target.value.replace(/^(\s*)(\p{L})/u, (_, space, letter) => space + letter.toLocaleUpperCase())); setSelected(null); setValidation(''); setActive(-1); setOpen(true); }}
           onFocus={() => { if (!selected) setOpen(true); }}
-          onBlur={() => { if (!touch.current) setOpen(false); }}
+          onBlur={() => { setOpen(false); }}
           onKeyDown={event => {
             interacted.current = true;
             if (event.key === 'Escape') { setOpen(false); setActive(-1); }
@@ -160,21 +156,10 @@ export default function HeroNameChecker({ blackFriday = false, promoteBespoke = 
         {expanded && <ul id={`${id}-options`} role="listbox" aria-label="Matching recorded names">
           {options.map((record, index) => <li key={record.id} id={`${id}-option-${index}`}
             role="option" aria-selected={active === index}
-            onPointerDown={event => {
-              event.preventDefault();
-              suppressClick.current = event.pointerType === 'touch';
-              touch.current = event.pointerType === 'touch'
-                ? { pointerId: event.pointerId, x: event.clientX, y: event.clientY, moved: false } : null;
-            }}
-            onPointerMove={event => {
-              if (touch.current && Math.hypot(event.clientX - touch.current.x, event.clientY - touch.current.y) > 10) touch.current.moved = true;
-            }}
-            onPointerUp={event => {
-              const start = touch.current; touch.current = null;
-              if (start?.pointerId === event.pointerId && !start.moved) { event.preventDefault(); choose(record); }
-            }}
-            onPointerCancel={() => { touch.current = null; }}
-            onClick={event => { if (!suppressClick.current || event.detail === 0) choose(record); }}>
+            // Commit on click so the option is still under the finger when
+            // the browser dispatches the tap, even if the button replaces it.
+            onMouseDown={event => event.preventDefault()}
+            onClick={() => choose(record)}>
             {santaNameDisplay(record.name)}{record.variant && <small> — {record.variant}</small>}
           </li>)}
         </ul>}
