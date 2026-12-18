@@ -73,8 +73,44 @@
 .message-first .hero-actions .btn-red {min-width:170px;justify-content:center}
 .home-page .message-first .hero-name-checker__submit {font-size:.91rem;min-height:48px;border-radius:26px}
 .message-first .hero-name-checker__status:empty {min-height:0;margin:0;height:16px}
-.message-first .hero-name-preview__artwork-slot:has(.now-playing-artwork) {width:min(32%,150px);flex:none;align-self:center}
-.message-first .hero-name-preview__broadcast:has(.now-playing-artwork) {flex-wrap:wrap;gap:16px}
+/* Keep the playing card in the radio grid instead of floating over the controls. */
+.radio-below .message-first__layout:has(.now-playing-artwork) {
+  grid-template-columns:minmax(0,1fr) 180px minmax(0,1fr);
+  grid-template-areas:"intro artwork listening";
+  gap:20px;
+}
+.radio-below .hero-name-preview__broadcast:has(.now-playing-artwork) {display:contents}
+.radio-below .hero-name-preview__left-stack {grid-area:listening;min-width:0;left:auto}
+.radio-below .hero-name-preview__intro {left:auto}
+.radio-below .hero-name-preview__artwork-slot:has(.now-playing-artwork) {
+  grid-area:artwork;
+  width:min(100%,180px);
+  grid-template-columns:minmax(0,1fr);
+  place-self:center;
+  margin:0;
+  inset:auto;
+}
+.radio-below .hero-name-preview__artwork-slot .now-playing-artwork {
+  position:static;
+  transform:none;
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:8px;
+  width:100%;
+  padding:0;
+  border:0;
+  background:none;
+  box-shadow:none;
+}
+@media(max-width:939px) {
+  .radio-below .message-first__layout:has(.now-playing-artwork) {
+    grid-template-columns:minmax(0,1fr);
+    grid-template-areas:"intro" "listening" "artwork";
+    gap:12px;
+    padding-bottom:20px;
+  }
+  .radio-below .hero-name-preview__left-stack {max-width:480px;justify-self:center;padding-inline:12px}
+}
 @media (max-width:760px) {
   .message-first .hero-name-preview__reminder {font-size:.77rem}
   .home-page .message-first .hero-name-checker__submit {font-size:.83rem}
@@ -142,4 +178,23 @@
 @media(max-width:360px){
   .hero-heard-on > div {display:flex;flex-wrap:wrap;justify-content:center;gap:7px 12px}
   .hero-heard-on img {width:27%}
+}
+.message-first .hero-name-checker__status--confirmed {
+  position:absolute;
+  width:1px;
+  height:1px;
+  overflow:hidden;
+  clip-path:inset(50%);
+}
+.home-page .message-first button.hero-name-checker__submit {
+  width:min(100%,460px);
+  height:auto;
+  margin-top:16px;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  text-wrap:balance;
+}
+.message-first form:has(.hero-name-checker__status--confirmed) .hero-name-checker__picker input {
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='11' fill='%23087446'/%3E%3Cpath d='m6.5 12 3.5 3.5 7.5-7.5' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-size:24px 24px;
 }

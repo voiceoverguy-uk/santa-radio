@@ -179,7 +179,7 @@ export default function HeroNameChecker({ blackFriday = false, promoteBespoke = 
           </li>)}
         </ul>}
       </div>
-      <p className={`hero-name-checker__status${search.blocked || validation ? ' hero-name-checker__status--error' : ''}`} id={`${id}-status`} role="status" aria-live="polite" aria-atomic="true">{search.blocked ? BLOCKED_NAME_NOTE : validation || status}</p>
+      <p className={`hero-name-checker__status${search.blocked || validation ? ' hero-name-checker__status--error' : searchFirst && selected ? ' hero-name-checker__status--confirmed' : ''}`} id={`${id}-status`} role="status" aria-live="polite" aria-atomic="true">{search.blocked ? BLOCKED_NAME_NOTE : validation || status}</p>
       {selected && search.warning && <p role="status">{search.warning}</p>}
       {(search.error || search.warning) && <button type="button" className="hero-name-checker__retry" onClick={() => {
         setOpen(true);
@@ -187,7 +187,7 @@ export default function HeroNameChecker({ blackFriday = false, promoteBespoke = 
         search.refresh();
       }}>Retry name search</button>}
       {blackFriday ? <Link className="btn-red hero-name-checker__submit" to={BESPOKE_MESSAGES_PATH}>CREATE YOUR SANTA MESSAGE</Link>
-        : (!searchFirst || (selected && !search.blocked)) && <button className="btn-red hero-name-checker__submit" type="submit">{searchFirst ? 'Let’s get Santa recording! →' : promoteBespoke ? 'Explore Santa messages →' : 'Create my free Santa message →'}</button>}
+        : (!searchFirst || (selected && !search.blocked)) && <button className="btn-red hero-name-checker__submit" type="submit">{searchFirst ? `Let’s get Santa recording for ${santaNameDisplay(selected.name)}!` : promoteBespoke ? 'Explore Santa messages →' : 'Create my free Santa message →'}</button>}
       {!blackFriday && onCheckNaughtyNice && !nameError(name) && !search.blocked && <button
         className="hero-name-checker__nice" type="button" onClick={() => {
           setOpen(false);
