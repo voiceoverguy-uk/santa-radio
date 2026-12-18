@@ -66,12 +66,13 @@ export default function Home({ shareOffer }) {
         description: shareOffer.description, image: shareOffer.image, imageAlt: shareOffer.title,
         imageWidth: 1200, imageHeight: 630, imageType: 'image/jpeg', noindex: true,
       }) : homeMetadata()} />
-      <HomeHero promoteBespoke={layout !== 'free'} searchFirst={layout === 'focus'} onContinue={continueWithMessage} onCheckNaughtyNice={checkNaughtyNice} />
+      <HomeHero promoteBespoke={layout !== 'free'} searchFirst={layout === 'focus'} onContinue={continueWithMessage} onCheckNaughtyNice={checkNaughtyNice}>
         <div id="santa-radio-milestones" className="container homepage-lifetime-stats" aria-label="Santa Radio over 11 years" style={{ scrollMarginTop: '110px' }}>
           <p><Sparkles aria-hidden="true" /><strong>11 years</strong><span>of Christmas magic</span></p>
           <p><Download aria-hidden="true" /><strong>500K+</strong><span>app downloads</span></p>
           <p><Headphones aria-hidden="true" /><strong>5M+</strong><span>listeners over 11 years</span></p>
         </div>
+      </HomeHero>
       <HomepageSantaStudio />
       <SantaTrackerBanner />
       <YouTubeSection />

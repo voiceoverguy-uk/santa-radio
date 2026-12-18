@@ -183,7 +183,7 @@
 
 .hero-name-checker__headline strong {
   color: #f4cf70;
-  font-weight: 700;
+  font-weight: inherit;
   text-shadow: none;
 }
 

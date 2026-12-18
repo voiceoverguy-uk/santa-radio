@@ -34,7 +34,7 @@ export function useHeroNameSelection() {
   return { pendingName, continueWithName, selectedName, setSelectedName };
 }
 
-export default function HomeHero({ preview = false, promoteBespoke = false, searchFirst = false, onContinue, onSelectedNameChange, onCheckNaughtyNice }) {
+export default function HomeHero({ children, preview = false, promoteBespoke = false, searchFirst = false, onContinue, onSelectedNameChange, onCheckNaughtyNice }) {
   const sceneryRef = useRef(null);
   useEffect(() => {
     if (!searchFirst) return;
@@ -44,8 +44,8 @@ export default function HomeHero({ preview = false, promoteBespoke = false, sear
     const update = () => {
       frame = 0;
       const { top, height } = picture.getBoundingClientRect();
-      // Keep the village moving at 75% of the panel's speed within the hero.
-      const offset = Math.min(height, Math.max(0, -top)) * 0.25;
+      // Keep the village moving at 65% of the panel's speed within the hero.
+      const offset = Math.min(height, Math.max(0, -top)) * 0.35;
       if (offset === previous) return;
       previous = offset;
       picture.style.setProperty('--village-offset', offset + 'px');
@@ -179,8 +179,9 @@ export default function HomeHero({ preview = false, promoteBespoke = false, sear
         {!searchFirst && checkerPanel}
       </div>
     </section>
-    {searchFirst && <section className="message-first radio-below" aria-labelledby="hero-name-preview-title">
+    {searchFirst ? <section className="message-first radio-below" aria-labelledby="hero-name-preview-title">
       <div className="message-first__layout">{radioPanel}</div>
-    </section>}
+      {children}
+    </section> : children}
   </>);
 }

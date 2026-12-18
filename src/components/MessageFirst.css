@@ -55,7 +55,7 @@
 .message-first .hero-name-checker__picker {text-align:left}
 .message-first .hero-name-checker__submit {align-self:center; width:min(100%,330px);min-height:50px;border-radius:30px}
 .message-first .hero-name-preview__intro {grid-area:intro;text-align:center;width:100%;padding:26px 16px;margin:auto}
-.message-first .hero-name-preview__intro .hero-title {font-size:clamp(2rem,4vw,2.8rem);margin:0 auto 8px}
+.message-first .hero-name-preview__intro .hero-title {font-size:clamp(2.15rem, min(9.6vw, 12cqi), 3.35rem);margin:0 auto 8px}
 .message-first .hero-title .hero-name-preview__strapline {display:block;font-size:1.05rem;line-height:1.4;margin:5px auto}
 .message-first .hero-name-preview__radio-tagline {margin:auto}
 .message-first .hero-name-preview__broadcast {grid-area:listening;display:flex;justify-content:center;padding:26px 16px;min-width:0;width:100%}
@@ -123,9 +123,32 @@
 .hero.message-first .message-first__layout .hero-name-preview__checker {border:0;border-radius:22px}
 .home-page .radio-below {
   position:relative;
-  background:#071f18;
-  padding:36px 20px;
-  border-block:1px solid #dcb76340;
+  background:radial-gradient(ellipse at center, #103c2e, #071f18 80%);
+  padding:32px 20px 42px;
+  isolation:isolate;
+  view-timeline-name: --radio-view;
+}
+.radio-below::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background:url('/images/bespoke-christmas-wallpaper.webp') center top / 400px auto repeat;
+  mix-blend-mode:screen;
+  opacity:.28;
+  mask-image:linear-gradient(transparent,black 18%,black 85%,transparent);
+}
+@media (prefers-reduced-motion:no-preference) {
+  @supports (animation-timeline:view()) {
+    html:not([data-effects="off"]) .radio-below::before {
+      animation:radio-wallpaper linear both;
+      animation-timeline: --radio-view;
+    }
+  }
+}
+@keyframes radio-wallpaper {
+  from {background-position:center -70px}
+  to {background-position:center 70px}
 }
 .radio-below .message-first__layout {
   grid-template-areas:"intro listening";
@@ -133,9 +156,21 @@
   border:none;
   box-shadow:none;
 }
-.home-page .radio-below + .homepage-lifetime-stats {margin-top:0;padding-top:36px}
+.home-page .radio-below .homepage-lifetime-stats {
+  margin-top:0;
+  padding-block:16px 0;
+  max-width:960px;
+}
+.home-page .radio-below .homepage-lifetime-stats p {gap:5px;grid-template-rows:auto auto 1fr}
+.home-page .radio-below .homepage-lifetime-stats svg {width:21px;height:21px;margin-bottom:0}
+.home-page .radio-below .homepage-lifetime-stats strong {
+  font:400 clamp(1.08rem,4.5vw,1.65rem)/1.2 'Cinzel',serif;
+}
+.home-page .radio-below .homepage-lifetime-stats span {font-size:clamp(.75rem,2.8vw,.85rem);color:#d5e0d6;line-height:1.35;text-wrap:balance}
+.radio-below .hero-name-preview__intro {container-type:inline-size}
+.home-page.home-page .radio-below .homepage-lifetime-stats {width:min(100%,960px)}
 @media(max-width:760px){
-  .home-page .radio-below {padding:6px 12px}
+  .home-page .radio-below {padding:12px 12px 30px}
   .radio-below .message-first__layout {grid-template-areas:"intro" "listening"}
 }
 .hero-name-checker .hero-heard-on {
