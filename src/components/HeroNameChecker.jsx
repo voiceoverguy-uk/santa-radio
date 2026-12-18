@@ -93,9 +93,9 @@ export default function HeroNameChecker({ blackFriday = false, promoteBespoke = 
           <span>Free Nice List certificate<small>Included for kids</small></span>
         </span>
       </div>
-      <p className="hero-name-checker__voice">{searchFirst ? 'Hear the real Santa say their name in a personalised video.' : 'Voiced by a real human Santa. No AI voice.'}</p>
+      {searchFirst && <p className="hero-name-checker__voice">Hear the real Santa say their name in a personalised video.</p>}
       <div className="hero-heard-on">
-        <span>Santa, as heard on</span>
+        <span>The real Santa, as heard on</span>
         <div>
           <img src="/images/bbc-radio-2.svg" alt="BBC Radio 2" width="64" height="27" />
           <img src="/images/gb-news.webp" alt="GB News" width="60" height="21" />

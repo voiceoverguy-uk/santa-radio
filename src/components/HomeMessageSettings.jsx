@@ -21,14 +21,6 @@ function AnnualDate({label,value,onChange}){
   </div>;
 }
 
-function LayoutPreview({mode}){
-  const radio=<span className="hm-radio">Santa Radio <small>▶ Listen Live</small></span>;
-  const message=<span>{mode==='free'?'Free message from Santa':'Personalised human message'}<small>Start typing a name…</small><b>{mode==='free'?'Create free message':'Only £5 · Free certificate'}</b></span>;
-  return <span aria-hidden="true" className={'hm-preview hm-'+mode}>
-    {mode==='focus'?<>{message}{radio}</>:<>{radio}{message}</>}
-  </span>;
-}
-
 export default function HomeMessageSettings({ownerToken}){
   const [saved,setSaved]=useState(null);
   const [draft,setDraft]=useState(null);
@@ -59,8 +51,9 @@ export default function HomeMessageSettings({ownerToken}){
     return ()=>clearInterval(timer);
   },[saved]);
   const change=patch=>{setDraft({...draft,...patch});setNote('');};
+  const preview=draft && validSchedule(draft) ? layoutAt(draft,now) : null;
   return <section className="hm-settings">
-    <h2>Homepage messages</h2>
+    <h2>HomePage Layout</h2>
     {saved && <p className="hm-live">Live now · <strong>{layouts[layoutAt(saved,now)]}</strong> · {saved.mode==='auto'?'Automatic':'Manual override'}</p>}
     <p>Choose what the top navigation and name search promote. The paid cards and free footer link stay available in every layout.</p>
     {draft && <fieldset disabled={busy}>
@@ -68,8 +61,15 @@ export default function HomeMessageSettings({ownerToken}){
       <div className="hm-options">{Object.entries(layouts).map(([mode,label])=>
         <button type="button" key={mode} aria-pressed={mode===draft.mode} onClick={()=>change({mode})}>
           {label}
-          {mode==='auto'?<span className="hm-auto">Follow the yearly schedule</span>:<LayoutPreview mode={mode}/>}
         </button>)}</div>
+      {preview && <figure className="hm-example">
+        <figcaption>
+          <strong aria-live="polite">{draft.mode==='auto'?'Scheduled now':'Preview'} · {layouts[preview]}</strong>
+          <a href={`/images/layout-${preview}.jpg`} target="_blank" rel="noopener">View full size ↗</a>
+        </figcaption>
+        <img key={preview} src={`/images/layout-${preview}.jpg`} alt={layouts[preview]+' homepage example'}/>
+        <small>Example only. The countdown is illustrative. Save to apply your changes.</small>
+      </figure>}
       <h3>Annual schedule · UK time</h3>
       <p>{draft.mode==='auto'?'Dates repeat each year. Set both start times equal to skip the split paid layout.':'Your manual layout stays active until you save Automatic again.'}</p>
       {Object.entries(scheduleFields).map(([key,label])=><AnnualDate key={key} label={label} value={draft[key]} onChange={value=>change({[key]:value})}/>)}
