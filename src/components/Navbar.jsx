@@ -99,7 +99,7 @@ export default function Navbar() {
     { to: '/santa-radio-fun-stuff', label: searchHome ? 'Fun Stuff' : 'Fun' },
     { to: '/santa-tracker', label: 'Santa Tracker' },
     { to: '/naughty-or-nice-list-checker', label: 'Nice List?' },
-    ...(searchHome ? [{ radio: true }] : []),
+    ...(searchHome ? [{ to: BESPOKE_MESSAGES_PATH, label: 'Santa Message' }, { radio: true }] : []),
   ];
   const isStudio = isStudioPath(pathname);
   const isActive = to => {
