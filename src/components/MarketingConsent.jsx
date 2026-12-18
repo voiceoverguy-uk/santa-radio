@@ -14,7 +14,7 @@ const toDraft = choice => ({
   media: choice?.media === true,
 });
 
-export default function MarketingConsent() {
+export default function MarketingConsent({suppressAutomatic = false}) {
   const { pathname } = useLocation();
   const { ready, choice, chooseConsent, storageWarning, dismissStorageWarning, settingsOpen, setSettingsOpen } = useCookieConsent();
   const [draft, setDraft] = useState(EMPTY_CHOICES);
@@ -86,7 +86,7 @@ export default function MarketingConsent() {
     closeSettings();
   };
   const complete = choice !== null && typeof choice.analytics === 'boolean';
-  if ((isStudioPath(pathname) || pathname.replace(/\/+$/, '') === '/free-santa-message') && !settingsOpen) return null;
+  if ((suppressAutomatic || isStudioPath(pathname) || pathname.replace(/\/+$/, '') === '/free-santa-message') && !settingsOpen) return null;
   if (isTrackerCapturePath(pathname) || !ready || (complete && !settingsOpen && !storageWarning)) return null;
   if (complete && !settingsOpen && storageWarning) {
     return <section className="marketing-consent" style={{ '--audio-player-height': `${playerClearance}px` }}

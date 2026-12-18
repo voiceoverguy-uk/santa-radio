@@ -67,6 +67,7 @@ function WebsiteLayout() {
   const checkout = useLocation().pathname === STUDIO_CHECKOUT_PATH;
   const etsy = useLocation().pathname.replace(/\/+$/, '') === '/etsy';
   const pathForPlayout=useLocation().pathname;
+  const dashboard = /^\/(?:santa-dashboard|request-names)(?:\/|$)/i.test(pathForPlayout);
   const playout=['/playout-centre','/overlay-playout'].includes(pathForPlayout) || (pathForPlayout === '/' && typeof window !== 'undefined' && ['playoutcentre.com','www.playoutcentre.com'].includes(window.location.hostname));
   if(playout)return <LiveOverlayPlayout/>;
   if (checkout) return <StudioCheckout />;
@@ -121,8 +122,8 @@ function WebsiteLayout() {
         <Route path="*" element={<NotFound />} />
       </Routes></div>
       {!capture && <><Footer /><AudioPlayer /></>}
-      <MarketingConsent />
-      <SantaMessageOffer />
+      <MarketingConsent suppressAutomatic={dashboard} />
+      {!dashboard && <SantaMessageOffer />}
     </>
   );
 }
