@@ -91,7 +91,8 @@ export default function Navbar() {
   const links = [
     { to: '/', label: 'Home' }, { to: '/apps', label: 'Apps' },
     { radio: true }, { to: '/christmas-music', label: 'Music' },
-    { to: '/mugshots/all', label: 'Celebrity Mugshots' },
+    { to: '/mugshots/all', label: 'Mugshots' },
+    { to: '/santa-radio-fun-stuff', label: 'Fun' },
     { to: '/santa-tracker', label: 'Santa Tracker' },
     { to: '/naughty-or-nice-list-checker', label: 'Nice List?' },
   ];

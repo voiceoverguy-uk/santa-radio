@@ -1,0 +1,24 @@
+.fun-stuff-page { background: #061f1a; color: #fff4d9; }
+.fun-stuff-header { padding: clamp(32px, 5vw, 64px) 20px 32px; text-align: center; background: radial-gradient(ellipse at top, #214835, #061f1a 75%); }
+.fun-stuff-header h1 { margin: 0 auto; max-width: 660px; }
+.fun-stuff-header h1 img { display: block; width: 100%; height: auto; }
+.fun-stuff-header p { margin: 18px 0 24px; font-size: 1.1rem; }
+.fun-stuff-header nav { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; }
+.fun-stuff-header a { padding: 12px 22px; border: 1px solid #c4a15c; border-radius: 999px; background: #a30d23; color: #fff4d9; font-weight: 700; text-decoration: none; }
+.fun-stuff-header a:hover { background: #be1730; }
+.fun-stuff-header a:focus-visible { outline: 3px solid #e7c979; outline-offset: 4px; }
+.fun-stuff-page section { scroll-margin-top: 100px; }
+
+.fun-tree { padding: 32px 20px 64px; }
+.fun-tree__inner { max-width: 1180px; margin: auto; padding: clamp(24px,4vw,48px); display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 40px; border: 1px solid #c4a15c; border-radius: 24px; background: radial-gradient(ellipse at top left,#285a3e,#0b3025 75%); box-shadow: inset 0 0 0 5px #e7c9790a,0 16px 42px #0002; }
+.fun-tree__logo { width: 100%; height: auto; }
+.fun-tree__eyebrow { color: #e7c979; font-size: .75rem; font-weight: 700; letter-spacing: .13em; }
+.fun-tree__copy h2 { font-family: 'Cinzel',Georgia,serif; font-size: clamp(1.6rem,3vw,2.3rem); line-height: 1.25; color: #fff4d9; margin: 14px 0; }
+.fun-tree__copy > p:not([class]) { line-height: 1.75; color: #e0ebdd; margin: 0 0 24px; }
+.fun-tree__actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.fun-tree__actions a { display: inline-flex; gap: 12px; align-items: center; justify-content: center; padding: 13px 22px; min-height: 48px; border: 1px solid #c4a15c; border-radius: 999px; font-weight: 700; text-decoration: none; }
+.fun-tree__enter { color: #fff4d9; background: #a30d23; }
+.fun-tree__browse { color: #e7c979; background: #08271e; }
+.fun-tree__actions a:hover { filter: brightness(1.15); }
+.fun-tree__actions a:focus-visible { outline: 3px solid #e7c979; outline-offset: 4px; }
+@media(max-width:760px) { .fun-tree__inner { grid-template-columns: 1fr; gap: 20px; text-align: center; } .fun-tree__logo { max-width: 440px; margin: auto; } .fun-tree__actions { justify-content: center; } }

@@ -3,6 +3,7 @@ import PageSeo from './PageSeo.jsx';
 import { pageMetadata, mugPhotoTermsPath } from './catalogue.js';
 const featureCard=(name,imageAlt)=>({image:`/images/share/${name}-v1.jpg`,imageAlt,imageWidth:1200,imageHeight:630,imageType:'image/jpeg'});
 const pages = {
+  '/santa-radio-fun-stuff': ['The Fun Stuff | Santa Radio', 'Play Christmas Pairs, enjoy Santa’s Soundboard, challenge Santa Knows Christmas and discover My Elf Name. Free festive games and Christmas sounds for the whole family.', { image: '/images/santa-radio-fun-stuff-logo-v1.webp', imageAlt: 'Santa Radio — The Fun Stuff', imageType: 'image/webp' }],
   '/santa-radio-youtube-live': ['Santa Radio Live | North Pole TV & Christmas Wishes', 'Watch Santa Radio live from the North Pole and see Christmas wishes selected from our YouTube live chat.'],
   '/christmas-tree-competition': ['Christmas Tree Competition | Tree-mendous Effort! | Santa Radio', 'Share your Christmas tree, browse the photo gallery and vote for your favourite. Win a Santa Radio Christmas Eve mention and a homepage feature.', featureCard('tree-mendous', 'Tree-mendous Effort! — Show your tree. Vote for your favourite. Santa Radio.')],
   '/my-elf-name': ['My Elf Name | Funny Christmas Elf Name Maker | Santa Radio', 'Discover your funny elf name with Santa Radio’s free, family-friendly Christmas elf name maker. Three little clues, one very elfy alter ego.', featureCard('my-elf-name', 'My Elf Name — Discover your Christmas elf name. Santa Radio.')],

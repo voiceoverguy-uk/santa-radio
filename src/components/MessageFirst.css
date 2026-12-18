@@ -100,7 +100,7 @@
   .radio-below .message-first__layout {grid-template-areas:"intro" "listening"}
   .home-page .hero.message-first {padding-bottom:24px}
 }
-.message-first .hero-heard-on {
+.hero-name-checker .hero-heard-on {
   order:4;
   display:flex;
   align-items:center;
@@ -112,6 +112,9 @@
   font-size:.84rem;
   letter-spacing:.04em;
 }
+.hero-unified .hero-name-checker__voice {margin-bottom:0}
+.hero-unified .hero-heard-on {margin:8px 0 18px;justify-content:flex-start;gap:7px 14px;font-size:.8rem}
+.hero-unified .hero-heard-on img {max-width:52px;height:22px}
 .hero-heard-on > div {display:flex;align-items:center;gap:19px}
 .hero-heard-on img {object-fit:contain;filter:brightness(0) invert(1);opacity:.82}
 @media(max-width:540px){

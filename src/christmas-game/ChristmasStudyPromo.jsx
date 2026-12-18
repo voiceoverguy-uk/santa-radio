@@ -20,7 +20,7 @@ export default function ChristmasStudyPromo() {
       navigate('/santa-knows-christmas');
     }, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 650);
   }
-  return <section className="christmas-study-promo" aria-labelledby="christmas-study-promo-title">
+  return <section id="santa-knows-christmas" className="christmas-study-promo" aria-labelledby="christmas-study-promo-title">
     <h2 id="christmas-study-promo-title">Santa Knows Christmas</h2>
     <p>Can you beat Santa at Christmas films?</p>
     <form onSubmit={play}>

@@ -12,6 +12,7 @@ import Footer from './components/Footer.jsx';
 import Home from './pages/Home.jsx';
 import HeroNamePreview from './pages/HeroNamePreview.jsx';
 import Apps from './pages/Apps.jsx';
+import FunStuff from './pages/FunStuff.jsx';
 import Music from './pages/Music.jsx';
 import MugShots from './pages/MugShots.jsx';
 import MugshotDetail from './pages/MugshotDetail.jsx';
@@ -82,6 +83,7 @@ function WebsiteLayout() {
         <Route path="/preview/hero-name-checker" element={<HeroNamePreview />} />
         <Route path="/kammy-christmas-special" element={<KammyChristmasSpecial />} />
         <Route path="/apps" element={<Apps />} />
+        <Route path="/santa-radio-fun-stuff" element={<FunStuff />} />
         <Route path="/privacy-policy" element={<PrivacyPolicy />} />
         <Route path="/santa-tracker/privacy" element={<SantaTrackerPrivacy />} />
         <Route path={mugPhotoTermsPath} element={<PhotoLicensing />} />

@@ -1,7 +1,5 @@
-import ElfNamePromo from '../components/ElfNamePromo.jsx';
 import HomeKammy from '../components/HomeKammy.jsx';
 import HomeContenders from '../components/HomeContenders.jsx';
-import HomeTrees from '../components/HomeTrees.jsx';
 import { useEffect, useState } from 'react';
 import { Sparkles, Download, Headphones } from 'lucide-react';
 import PageSeo from '../seo/PageSeo.jsx';
@@ -14,10 +12,7 @@ import {offerFreeSantaMessageName} from '../lib/freeSantaMessageHandoff.js';
 import HomeHero from '../components/HomeHero.jsx';
 import SantaTrackerBanner from '../tracker/components/SantaTrackerBanner.tsx';
 import NameChart from '../components/NameChart.jsx';
-import Soundboard from '../components/Soundboard.jsx';
 import NaughtyNiceWidget from '../naughty-or-nice/NaughtyNiceWidget.jsx';
-import ChristmasPairs from '../components/ChristmasPairs.jsx';
-import ChristmasStudyPromo from "../christmas-game/ChristmasStudyPromo.jsx";
 import SantaDashPromo from '../components/SantaDashPromo.jsx';
 import HomepageSantaStudio from '../components/HomepageSantaStudio.jsx';
 import YouTubeSection from '../components/YouTubeSection.jsx';
@@ -82,15 +77,10 @@ export default function Home({ shareOffer }) {
       <YouTubeSection />
       <HomeKammy />
       {/* Personalised video promotion temporarily removed; SantaVideoSection and its styles are retained for restoration. */}
-      <ElfNamePromo />
       <SantaDashPromo />
-      <ChristmasStudyPromo />
       <NaughtyNiceWidget key={checkerEntry.id} initialName={checkerEntry.name} />
-      <ChristmasPairs />
       <HomeContenders />
-      <HomeTrees />
       <NameChart />
-      <Soundboard />
       <MugshotsPreview />
       <section className="partnership-strip" aria-labelledby="partnership-heading">
         <div className="partnership-strip__inner">

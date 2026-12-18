@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import './ElfNamePromo.css';
 
 export default function ElfNamePromo() {
-  return <section className="home-elf" aria-labelledby="home-elf-title">
+  return <section id="my-elf-name" className="home-elf" aria-labelledby="home-elf-title">
     <div className="home-elf__inner">
       <div className="home-elf__copy">
         <p className="home-elf__eyebrow">A LITTLE NORTH POLE NONSENSE</p>

@@ -30,7 +30,7 @@ export default function Soundboard() {
   const isPlaying = status === 'playing' && Boolean(selectedPhrase);
   const isLoading = status === 'loading' && Boolean(selectedPhrase);
 
-  return <section className="soundboard" aria-labelledby="soundboard-title">
+  return <section id="santas-soundboard" className="soundboard" aria-labelledby="soundboard-title">
     <div className="soundboard-container">
       <header className="soundboard-intro">
         <p className="soundboard-eyebrow">FROM SANTA’S WORKSHOP</p>
