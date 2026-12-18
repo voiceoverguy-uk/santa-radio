@@ -165,6 +165,9 @@
   padding:7px 10px;
 }
 .hero-heard-on img {width:100%;min-width:0;height:auto;object-fit:contain;mix-blend-mode:multiply}
+@media(max-width:767px){
+  .hero-heard-on > span:last-child {display:none}
+}
 @media(max-width:540px){
   .message-first .hero-heard-on {font-size:.78rem;margin-top:14px}
 }
