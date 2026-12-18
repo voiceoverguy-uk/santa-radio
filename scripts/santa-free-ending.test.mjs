@@ -7,13 +7,32 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import ffmpeg from 'ffmpeg-static';
-import { resolveFreeEnding } from '../server/santa-free-ending.js';
+import { resolveFreeEnding, resolveMobileFreeEnding } from '../server/santa-free-ending.js';
 import { createSantaMessageHandler } from '../server/santa-message.js';
 import { createSavedGreetingCache, validManifest } from '../server/santa-saved-cache.js';
 import { santaAudioRecipeVersion } from './santa-audio-recipe.mjs';
 import { renderArgs } from './santa-audio-filters.mjs';
 
-test('UK calendar boundaries recur annually and preserve both public choices outside November', () => {
+test('Both website choices use the supplied UK December clips, with mobile unchanged', async () => {
+  for (const year of [2026, 2027]) {
+    for (const requested of [1, 2]) {
+      for (const [date, expected] of [
+        ['17T23:59:59.999', requested], ['18T00:00:00', 'dec-late'],
+        ['23T23:59:59.999', 'dec-late'], ['24T00:00:00', 'christmas-eve'],
+        ['24T23:59:59.999', 'christmas-eve'], ['25T00:00:00', requested],
+      ]) {
+        const instant = new Date(`${year}-12-${date}Z`);
+        assert.equal(resolveFreeEnding(requested, instant), expected);
+        assert.equal(resolveMobileFreeEnding(requested, instant), requested);
+      }
+    }
+  }
+  const clip = await readFile('server/santa-audio/dec-18th-24th-outro.mp3');
+  assert.equal(createHash('sha256').update(clip).digest('hex'),
+    '8101bab6a2e4c0d8b4c7471f5d70e634cb1099af043ef98d23269cd22bc17138');
+});
+
+test('UK calendar boundaries recur annually and preserve both public choices outside seasonal dates', () => {
   for (const year of [2026, 2027, 2028]) {
     for (const [date, seasonal] of [
       [`${year}-10-31T23:59:59.999Z`, false],
@@ -108,6 +127,9 @@ test('one open client crosses November and December: parsed/streamed requests re
       ['2026-12-01T00:00:00.000Z', 2, 2],
       ['2026-12-01T00:00:01.000Z', 1, 1],
       ['2026-11-15T12:00:00.000Z', 2, 'nov'],
+      ['2026-12-18T00:00:00Z', 1, 'dec-late'],
+      ['2026-12-23T23:59:59Z', 2, 'dec-late'],
+      ['2026-12-24T00:00:00Z', 2, 'christmas-eve'],
     ].entries()) {
       date = instant;
       unavailableRevision = index >= 4;
@@ -134,14 +156,14 @@ test('one open client crosses November and December: parsed/streamed requests re
         { input: audio, timeout: 20000 });
       assert.equal(decoded.status, 0, decoded.stderr?.toString());
     }
-    assert.equal(reservations, 6);
-    assert.deepEqual(finished, Array(6).fill(true));
+    assert.equal(reservations, 9);
+    assert.deepEqual(finished, Array(9).fill(true));
     for (const route of ['/stream', '/parsed']) {
       for (const invalid of [3, 'nov', '1', null]) {
         assert.equal((await post(route, invalid)).status, 400);
       }
     }
-    assert.equal(reservations, 6, 'Invalid requests must not consume allowance');
+    assert.equal(reservations, 9, 'Invalid requests must not consume allowance');
   } finally {
     await new Promise(resolve => server.close(resolve));
     await rm(directory, { recursive: true, force: true });

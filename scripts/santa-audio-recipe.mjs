@@ -1,3 +1,4 @@
+import { seasonalFreeEndings } from '../server/santa-free-ending.js';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { savedSantaGreeting } from '../src/data/savedSantaGreeting.js';
@@ -9,6 +10,7 @@ export const recipeFiles = [
   'server/santa-audio/free-outro-1.mp3',
   'server/santa-audio/free-outro-2.mp3',
   'server/santa-audio/free-outro-nov.mp3',
+  ...Object.values(seasonalFreeEndings).map(file => `server/santa-audio/${file}`),
   'server/santa-audio/sleighbells.mp3',
   'scripts/santa-audio-filters.mjs',
   'scripts/prepare-santa-audio.mjs',
@@ -23,7 +25,7 @@ export function santaAudioRecipeVersion(
   nameSha256 = savedSantaGreeting.nameSha256,
   outro = 1,
 ) {
-  if (outro !== 1 && outro !== 2 && outro !== 'nov') throw new RangeError('Invalid Santa outro.');
+  if (outro !== 1 && outro !== 2 && outro !== 'nov' && !Object.hasOwn(seasonalFreeEndings, outro)) throw new RangeError('Invalid Santa outro.');
   const hash = createHash('sha256');
   hash.update(JSON.stringify({
     schema: 'arabella-saved-greeting-v1',

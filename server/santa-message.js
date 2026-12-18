@@ -23,7 +23,7 @@ let active = 0;
 export function createSantaMessageHandler(library = santaNameLibrary, cache = null, {
   limit = consumeNameAccess, verify = verifyNameToken,
   authorize = authorizeFreeMessage, reserve = reserveFreeMessage, finish = finishFreeMessage,
-  now = () => new Date(), trackCreation = safeRecordCreation,
+  now = () => new Date(), resolveEnding = resolveFreeEnding, trackCreation = safeRecordCreation,
   render = renderArgs, bells = join(sources, 'sleighbells.mp3'),
 } = {}) {
 return async function santaMessage(req, res) {
@@ -71,7 +71,7 @@ return async function santaMessage(req, res) {
     if (!recording) return fail(400, 'That name is not available yet. Choose a suggested name.');
     lease = await reserve(session);
     // Resolve once at generation time, not module load or browser-page load.
-    const outro = resolveFreeEnding(data.outro, now());
+    const outro = resolveEnding(data.outro, now());
     let prepared;
     if (cache && eligibleArabella(recording)) {
       try { prepared = await cache.prepare(recording, library, outro); }
@@ -113,7 +113,7 @@ return async function santaMessage(req, res) {
     });
     res.end(audio);
     console.info('[santa-message] complete', {
-      renderMs, totalMs: Math.round(performance.now() - started), bytes: audio.length,
+      outro, renderMs, totalMs: Math.round(performance.now() - started), bytes: audio.length,
     });
   } catch (error) {
     if (error.status === 429) {
