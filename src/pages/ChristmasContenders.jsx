@@ -8,6 +8,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useRadio } from '../components/RadioProvider.jsx';
 import ContenderWaveformPlayer from '../components/ContenderWaveformPlayer.jsx';
+import { WinnerBadge } from '../components/ContenderWinner.jsx';
 import { votingStatus } from '../lib/contenders.js';
 import { createContenderOrdering, sortContendersByVotes } from '../lib/contender-order.js';
 import './ChristmasContenders.css';
@@ -498,7 +499,7 @@ export default function ChristmasContenders() {
         <ol style={{listStyle:'none', padding:0}}>
           {results.map(entry => <li key={entry.id} id={entry.anchor || entry.id}
             style={{display:'flex',alignItems:'center',gap:'1rem',padding:'1rem 0',borderBottom:'1px solid #ead49344',scrollMarginTop:'7rem'}}>
-            <div style={{flex:1,overflowWrap:'anywhere'}}><strong>{entry.artist}</strong><br/>{entry.title}</div>
+            <div style={{flex:1,overflowWrap:'anywhere'}}><strong>{entry.artist}</strong>{entry.winner && <WinnerBadge/>}<br/>{entry.title}</div>
             <strong className="contender-vote-count">{Number.isFinite(entry.total) ? entry.total.toLocaleString('en-GB') : '—'}</strong>
           </li>)}
         </ol>
@@ -556,7 +557,7 @@ export default function ChristmasContenders() {
                 <div className="contender-card__body">
                   <div className="contender-card__identity">
                     <p className="contender-card__eyebrow">{demo ? 'Demo contender' : 'Christmas contender'}</p>
-                    <h3>{entry.artist}</h3>
+                    <h3>{entry.artist}{entry.winner && <WinnerBadge/>}</h3>
                     <p className="contender-card__title">{entry.title}</p>
                   </div>
                 </div>

@@ -1,0 +1,24 @@
+.contender-winner-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  margin: .2rem .4rem;
+  padding: .24rem .65rem;
+  border-radius: 999px;
+  background: linear-gradient(120deg,#ffeab2,#e9bf61);
+  color: #14382b;
+  font: bold .8rem/1.35 system-ui, sans-serif;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.contender-manager .winner-records { margin-bottom: 1rem; }
+.contender-manager .winner-records summary { color: #efcf79; cursor: pointer; font-weight: bold; }
+.contender-manager .winner-records p:empty { display: none; }
+.contender-manager input.contender-winner-choice {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  margin: .55rem;
+  accent-color: #efcf79;
+  cursor: pointer;
+}

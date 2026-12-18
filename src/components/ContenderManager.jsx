@@ -1,7 +1,8 @@
 import ContenderReminderControls from './ContenderReminderControls.jsx';
 import { COMPETITION } from '../lib/contenders.js';
 import { formatUkDate } from '../lib/ukDates.js';
-import { Fragment, useState } from 'react';
+import { WinnerBadge, useWinners } from './ContenderWinner.jsx';
+import { Fragment, useCallback, useState } from 'react';
 import { uploadPresigned } from '@vercel/blob/client';
 
 const formats = {mp3:'audio/mpeg',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp'};
@@ -108,13 +109,14 @@ export default function ContenderManager({votes,ownerToken,onPublish}) {
   const [entries,setEntries]=useState(null), [busy,setBusy]=useState(false), [notice,setNotice]=useState('');
   const [files,setFiles]=useState({}), [job,setJob]=useState(null);
   const [published,setPublished]=useState(null);
-  async function request(body) {
+  const request = useCallback(async body => {
     const response=await fetch('/api/message-statistics?view=contenders',{method:body?'PATCH':'GET',cache:'no-store',
       headers:{Authorization:`Bearer studio-owner.${ownerToken}`,'Content-Type':'application/json'},body:body && JSON.stringify(body)});
     const result=await response.json();
     if(!response.ok) throw new Error(result.error || 'Unable to update contenders.');
     return result;
-  }
+  }, [ownerToken]);
+  const winners = useWinners(request, votes);
   async function refresh(){setEntries((await request()).entries);}
   async function run(body,message) {
     setBusy(true);setNotice('');
@@ -184,8 +186,9 @@ export default function ContenderManager({votes,ownerToken,onPublish}) {
     if (panel !== 'add') run(null, '');
   }
   return <div className="contender-manager">
+    {winners.summary}
     <div className="santa-dashboard__table"><table aria-label="Christmas Contenders standings">
-      <thead><tr>{['Artist', 'Invited', 'Song', 'Confirmed votes'].map(label => <th scope="col" key={label}>{label}</th>)}</tr></thead>
+      <thead><tr>{['Artist', 'Invited', 'Song', 'Confirmed votes', 'Winner'].map(label => <th scope="col" key={label}>{label}</th>)}</tr></thead>
       <tbody>{votes.map(row => {
         const editable = row.competition === COMPETITION && Boolean(row.id);
         const panel = 'contender-edit-' + row.id;
@@ -197,11 +200,16 @@ export default function ContenderManager({votes,ownerToken,onPublish}) {
             <td>{editable ? <button type="button" className="contender-artist-toggle" aria-expanded={expanded}
               aria-controls={panel} aria-label={`Edit ${row.artist} — ${row.title}`} disabled={busy} onClick={() => togglePanel(panel)}>
               <span aria-hidden="true">{expanded ? '▾' : '▸'}</span> {row.artist}
-            </button> : row.artist}</td>
+            </button> : row.artist}
+              {editable && winners.ids.has(row.id) && <WinnerBadge/>}
+            </td>
             <td>{state === 'sent' ? <span role="img" aria-label="Invited" style={{color:'#94ebae'}}>✓</span> : state === 'sending' ? 'Pending' : '—'}</td>
             <td>{row.title}{editable && <Downloads row={row} request={request}/>}</td><td>{row.votes}</td>
+            <td>{editable && <input type="checkbox" className="contender-winner-choice"
+              aria-label={`Winner: ${row.artist} — ${row.title}`} checked={winners.ids.has(row.id)}
+              disabled={winners.disabled || busy} onChange={event=>winners.change(row,event.target.checked)} />}</td>
           </tr>
-          {editable && <tr id={panel} hidden={!expanded}><td colSpan={4}>
+          {editable && <tr id={panel} hidden={!expanded}><td colSpan={5}>
             {expanded && <p role="status">{notice || (!entries && busy ? 'Loading artist details…' : '')}</p>}
             {expanded && !entry && !busy && <>
               {!notice && <p>Artist details are unavailable.</p>}
@@ -211,7 +219,7 @@ export default function ContenderManager({votes,ownerToken,onPublish}) {
           </td></tr>}
         </Fragment>;
       })}
-      {!votes.length && <tr><td colSpan={4}>No activity recorded yet.</td></tr>}</tbody>
+      {!votes.length && <tr><td colSpan={5}>No activity recorded yet.</td></tr>}</tbody>
     </table></div>
     <button type="button" id="contender-tab-songs" aria-controls="contender-panel-songs" aria-expanded={openPanel === 'add'}
       disabled={busy} onClick={() => togglePanel('add')}>

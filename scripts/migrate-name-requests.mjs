@@ -6,6 +6,15 @@ import { readFile } from 'node:fs/promises';
 
 if (process.env.VERCEL_ENV === 'production') {
   if (!process.env.DATABASE_URL) throw new Error('Name-request migration requires DATABASE_URL');
+  // The competition has its own Neon binding, independent of Studio payments.
+  const contendersUrl = process.env.CONTENDERS_DATABASE_URL || process.env.CONTENDERS_URL;
+  if (contendersUrl) {
+    const competition = new pg.Client({connectionString:contendersUrl, connectionTimeoutMillis:10000, statement_timeout:30000});
+    await competition.connect();
+    try {
+      await competition.query(await readFile(new URL('../database/contender-winners.sql', import.meta.url), 'utf8'));
+    } finally { await competition.end(); }
+  }
   const client = new pg.Client({ connectionString: process.env.DATABASE_URL,
     connectionTimeoutMillis: 10000, statement_timeout: 30000 });
   try {

@@ -20,7 +20,10 @@ async function uploadedMedia(key,ext) {
   if(blob.contentType!==types[ext] || !blob.size || blob.size>limit(ext)) fail('The uploaded file could not be verified.');
   return new URL(blob.url).hostname.endsWith('.private.blob.vercel-storage.com') ? mediaRoute(key,ext) : blob.url;
 }
+import {setWinner, winnerRecords} from './contender-winners.js';
 export async function manageContenders(body, pool=databasePool()) {
+  if (body?.action === 'winner-records') return winnerRecords(pool);
+  if (body?.action === 'set-winner') return setWinner(pool,body);
   if (body?.action === 'download') {
     if (!['audio','artwork'].includes(body.kind)) fail('Choose a song or artwork.');
     const {rows} = await pool.query(`SELECT audio, artwork FROM christmas_contenders_entries WHERE ${live} AND id=$2`, [COMPETITION,body.id]);
