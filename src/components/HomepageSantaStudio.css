@@ -84,6 +84,7 @@
 
 @supports (background-clip: text) {
   @media (prefers-reduced-motion: no-preference) {
+    .hero-name-preview .hero-name-checker__headline strong,
     :is(.home-page, .bespoke-messages-page) .homepage-santa-studio__heading .bespoke-premium-glow,
     .hero-name-preview .hero-name-preview__checker.black-friday-paper .hero-name-preview__checker-kicker,
     .bespoke-black-friday-price .bespoke-black-friday-price__label {

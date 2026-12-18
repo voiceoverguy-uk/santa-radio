@@ -187,22 +187,6 @@
   text-shadow: none;
 }
 
-@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-  @supports (background-clip: text) or (-webkit-background-clip: text) {
-    .hero-name-checker__headline strong {
-      background: linear-gradient(110deg, #f4cf70 37%, #ffe9a8 45%, #fff 50%, #ffe9a8 55%, #f4cf70 63%) 100% 50% / 300% 100% no-repeat;
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      animation: hero-human-shine 3.6s linear infinite;
-    }
-  }
-}
-
-@keyframes hero-human-shine {
-  to { background-position: 0% 50%; }
-}
-
 .hero-name-checker__offer {
   display: inline-flex;
   max-width: 100%;
