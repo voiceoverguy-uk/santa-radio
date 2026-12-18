@@ -181,6 +181,13 @@
   text-wrap: balance;
 }
 
+.hero-name-checker__certificate {
+  display: block;
+  margin-top: 4px;
+  color: var(--hero-preview-gold);
+  font-weight: 600;
+}
+
 .hero-name-preview .hero-name-checker form {
   display: flex;
   flex-direction: column;

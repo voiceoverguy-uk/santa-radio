@@ -80,7 +80,9 @@ export default function HeroNameChecker({ blackFriday = false, promoteBespoke = 
     <h2 id={`${id}-title`}>{blackFriday ? 'START WITH 50% OFF A MESSAGE FROM SANTA' : promoteBespoke
       ? <><span className="hero-name-checker__free-glow">PERSONALISED MESSAGE</span><br />FROM SANTA <strong className="hero-name-checker__price">ONLY £5</strong></>
       : <>START WITH A <span className="hero-name-checker__free-glow">FREE MESSAGE</span> <br />FROM SANTA</>}</h2>
-    {promoteBespoke && !blackFriday && <p className="hero-name-checker__voice">Voiced by a real human Santa. No AI voice.</p>}
+    {promoteBespoke && !blackFriday && <p className="hero-name-checker__voice">Voiced by a real human Santa. No AI voice.
+      <span className="hero-name-checker__certificate">Includes a free Nice List certificate for kids.</span>
+    </p>}
     <form noValidate onSubmit={event => {
       event.preventDefault();
       if (blackFriday) return;
