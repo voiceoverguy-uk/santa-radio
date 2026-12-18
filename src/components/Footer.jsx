@@ -1,3 +1,4 @@
+import { scrollToSantaMessageDesk } from '../lib/scrollToSantaMessageDesk.js';
 import WorkshopPasswordDialog from './WorkshopPasswordForm.jsx';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { isStudioPath } from '../lib/studioRoute.js';
@@ -10,6 +11,15 @@ import { useMiniPlayerPreference } from './RadioDockVisibility.jsx';
 
 export default function Footer() {
   const { pathname } = useLocation();
+  const openMessageDesk = event => {
+    // Repeat visits to the current route don't remount its entry effect.
+    // Only an ordinary click should reposition this tab, not "open in new tab".
+    if (/^\/free-santa-message\/?$/.test(pathname) &&
+        !event.defaultPrevented && event.button === 0 &&
+        !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+      scrollToSantaMessageDesk(document.querySelector('#santa-messages .message-layout'));
+    }
+  };
   const [searchParams, setSearchParams] = useSearchParams();
   const friendsOpen = searchParams.get('friends') === '1';
   const closeFriends = () => {
@@ -41,6 +51,8 @@ export default function Footer() {
         <Link to="/christmas-tree-competition">Tree-mendous Effort!</Link>
         <span>&middot;</span>
         <Link to={{ pathname, search: `?${friendsParams}` }} preventScrollReset>Santa Radio Friends</Link>
+        <span>&middot;</span>
+        <Link to="/free-santa-message#santa-messages" onClick={openMessageDesk}>Free Santa Message</Link>
         <span>&middot;</span>
         <Link to="/my-santa-messages">My Santa Messages</Link>
         <span>&middot;</span>
