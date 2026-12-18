@@ -100,3 +100,21 @@
   .radio-below .message-first__layout {grid-template-areas:"intro" "listening"}
   .home-page .hero.message-first {padding-bottom:24px}
 }
+.message-first .hero-heard-on {
+  order:4;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:10px 18px;
+  margin-top:20px;
+  color:#dbc798;
+  font-size:.84rem;
+  letter-spacing:.04em;
+}
+.hero-heard-on > div {display:flex;align-items:center;gap:19px}
+.hero-heard-on img {object-fit:contain;filter:brightness(0) invert(1);opacity:.82}
+@media(max-width:540px){
+  .message-first .hero-heard-on {flex-direction:column;gap:6px;font-size:.78rem;margin-top:14px}
+  .hero-heard-on img {max-width:54px}
+}
