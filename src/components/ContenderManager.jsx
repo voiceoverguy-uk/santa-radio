@@ -201,7 +201,7 @@ export default function ContenderManager({votes,ownerToken,onPublish}) {
               aria-controls={panel} aria-label={`Edit ${row.artist} — ${row.title}`} disabled={busy} onClick={() => togglePanel(panel)}>
               <span aria-hidden="true">{expanded ? '▾' : '▸'}</span> {row.artist}
             </button> : row.artist}
-              {editable && winners.ids.has(row.id) && <WinnerBadge/>}
+              {editable && winners.ids.has(row.id) && <><WinnerBadge/>{winners.emailStatus(row.id)}</>}
             </td>
             <td>{state === 'sent' ? <span role="img" aria-label="Invited" style={{color:'#94ebae'}}>✓</span> : state === 'sending' ? 'Pending' : '—'}</td>
             <td>{row.title}{editable && <Downloads row={row} request={request}/>}</td><td>{row.votes}</td>

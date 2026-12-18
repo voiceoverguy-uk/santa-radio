@@ -1,3 +1,4 @@
+import { resultsPlayable } from '../src/lib/contenderPlayback.js';
 import { liveVotingConfigured } from './contenders-live.js';
 import { randomUUID } from 'node:crypto';
 import { databasePool } from './contenders-database.js';
@@ -17,8 +18,12 @@ export async function competitionState(client = databasePool(), staff = false) {
     (SELECT count(*)::integer FROM christmas_contenders_ballots b WHERE b.competition=e.competition
       AND b.mode=e.mode AND b.entry_id=e.id AND b.state='confirmed') AS total
     FROM christmas_contenders_entries e WHERE e.competition=$1 ${staff ? '' : 'AND e.approved=true'} ORDER BY e.id,e.mode`, [COMPETITION])).rows;
-  return { settings, entries: entries.map(entry => ({...entry, waveform: waveformCatalogue[entry.audio] || null})),
-    status: votingStatus(settings), demoStatus: settings.demoAvailability,
+  const status = votingStatus(settings);
+  return { settings, entries: entries.map(entry => {
+    const blocked = !staff && status==='closed' && entry.mode==='live' && !resultsPlayable(entry.total);
+    return {...entry, audio:blocked ? null : entry.audio, waveform:blocked ? null : waveformCatalogue[entry.audio] || null};
+  }),
+    status, demoStatus: settings.demoAvailability,
     ready: true, serverNow: new Date().toISOString(), realVotingEnabled: liveVotingConfigured(),
     emailPolicy: 'verified-email',
     launchDependency: liveVotingConfigured() ? null : 'Voting is awaiting activation.' };

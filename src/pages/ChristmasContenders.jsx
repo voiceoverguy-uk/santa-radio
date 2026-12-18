@@ -1,3 +1,4 @@
+import { resultsPlayable } from '../lib/contenderPlayback.js';
 import PageSeo from '../seo/PageSeo.jsx';
 import { contenderShareUrl, contenderShareMetadata } from '../lib/contenderShare.js';
 import ContenderSocialIcon from '../components/ContenderSocialIcon.jsx';
@@ -497,9 +498,19 @@ export default function ChristmasContenders() {
         <h2>Confirmed votes</h2>
         {loadError && <p role="alert">{loadError}</p>}
         <ol style={{listStyle:'none', padding:0}}>
-          {results.map(entry => <li key={entry.id} id={entry.anchor || entry.id}
-            style={{display:'flex',alignItems:'center',gap:'1rem',padding:'1rem 0',borderBottom:'1px solid #ead49344',scrollMarginTop:'7rem'}}>
-            <div style={{flex:1,overflowWrap:'anywhere'}}><strong>{entry.artist}</strong>{entry.winner && <WinnerBadge/>}<br/>{entry.title}</div>
+          {results.map(entry => <li key={entry.id} id={entry.anchor || entry.id} className="contender-result">
+            {entry.artwork ? <img className="result-art" src={contenderDisplay.artwork[entry.artwork] || entry.artwork}
+              alt="" width="68" height="68" loading="lazy" decoding="async"/> : <span className="result-art"/>}
+            <div className="result-info"><strong>{entry.artist}</strong>{entry.winner && <WinnerBadge/>}<br/>{entry.title}</div>
+            <div className="result-playback">
+              {resultsPlayable(entry.total) && entry.audio
+                ? <ContenderWaveformPlayer src={entry.audio} waveform={contenderDisplay.waveforms[entry.audio] || entry.waveform}
+                    title={entry.title} artist={entry.artist} audioRef={audioRefFor(entry.id)}
+                    onClaim={claimContenderAudio} onRelease={releaseContenderAudio}/>
+                : <div className="result-disabled"><button type="button" disabled className="contender-wave-player__toggle"
+                    aria-label={`Playback unavailable for ${entry.title}`}><span className="contender-wave-player__icon" aria-hidden="true"/></button>
+                    <span>Playback unavailable</span></div>}
+            </div>
             <strong className="contender-vote-count">{Number.isFinite(entry.total) ? entry.total.toLocaleString('en-GB') : '—'}</strong>
           </li>)}
         </ol>

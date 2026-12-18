@@ -9,3 +9,9 @@ CREATE TABLE IF NOT EXISTS christmas_contenders_winners (
   withdrawn_at timestamptz,
   PRIMARY KEY (competition, entry_id)
 );
+
+ALTER TABLE christmas_contenders_winners
+  ADD COLUMN IF NOT EXISTS email_state text NOT NULL DEFAULT 'unsent'
+    CHECK (email_state IN ('unsent','sending','sent','failed','unknown')),
+  ADD COLUMN IF NOT EXISTS email_sent_at timestamptz,
+  ADD COLUMN IF NOT EXISTS email_message_id text;

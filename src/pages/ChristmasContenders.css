@@ -728,3 +728,25 @@
   font-size: .875rem; font-weight: 700; line-height: 1.2;
   font-variant-numeric: tabular-nums; text-align: center;
 }
+
+.contender-result {
+  display:grid;
+  grid-template-columns:68px minmax(0,1fr) minmax(200px,34%) 60px;
+  grid-template-areas:"art info audio score";
+  align-items:center;
+  gap:1.25rem;
+  padding:1rem 0;
+  border-bottom:1px solid #ead49344;
+  scroll-margin-top:7rem;
+}
+.contender-result .result-art { grid-area:art; width:100%; height:auto; aspect-ratio:1; object-fit:cover; border-radius:9px; }
+.contender-result .result-info { grid-area:info; overflow-wrap:anywhere; }
+.contender-result .result-info strong { color:var(--cc-gold); }
+.contender-result .result-playback { grid-area:audio; min-width:0; }
+.contender-result .contender-vote-count { grid-area:score; }
+.result-disabled { display:flex; align-items:center; gap:12px; font-size:.85rem; opacity:.65; }
+.result-disabled button:disabled { opacity:.55; cursor:not-allowed; }
+@media (max-width:700px) {
+  .contender-result { grid-template-columns:54px minmax(0,1fr) auto; gap:.75rem;
+    grid-template-areas:"art info score" "audio audio audio"; }
+}

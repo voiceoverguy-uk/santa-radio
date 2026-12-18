@@ -22,3 +22,11 @@
   accent-color: #efcf79;
   cursor: pointer;
 }
+.contender-manager .winner-emails .winner-email-open {
+  display:inline-flex; align-items:center; gap:.5rem;
+  background:#efcf79; color:#103629; border:1px solid #ffeab2;
+}
+.winner-emails { margin-block:.7rem; overflow-wrap:anywhere; }
+.winner-emails p { white-space:pre-line; }
+.winner-emails details { padding:.8rem; margin:.5rem 0; background:#0b281f; border-radius:8px; }
+.winner-email-sent { display:block; color:#a4f3b9; font-weight:600; }

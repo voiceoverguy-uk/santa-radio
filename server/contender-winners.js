@@ -2,7 +2,7 @@ import { COMPETITION } from '../src/lib/contenders.js';
 
 export async function winnerRecords(pool) {
   const {rows} = await pool.query(`SELECT competition, entry_id AS id, artist, title,
-      confirmed_votes AS votes, selected_at AS "selectedAt"
+      email_state AS "emailState", email_sent_at AS "emailSentAt", confirmed_votes AS votes, selected_at AS "selectedAt"
     FROM christmas_contenders_winners WHERE withdrawn_at IS NULL
     ORDER BY competition DESC, confirmed_votes DESC, artist, title`);
   return {winners: rows};

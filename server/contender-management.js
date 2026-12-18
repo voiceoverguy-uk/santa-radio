@@ -1,9 +1,10 @@
+import { resultsPlayable } from '../src/lib/contenderPlayback.js';
 import { previewContenderReminder, sendContenderReminder, reminderAvailability } from './contender-reminders.js';
 import { contenderShareUrl } from '../src/lib/contenderShare.js';
 import { handleUploadPresigned } from '@vercel/blob/client';
 import { head, issueSignedToken, presignUrl } from '@vercel/blob';
 import { databasePool } from './contenders-database.js';
-import { COMPETITION } from '../src/lib/contenders.js';
+import { COMPETITION, votingStatus } from '../src/lib/contenders.js';
 import { normalizeVotingEmail } from './contender-consent.js';
 
 const fail = (message, status = 400) => { throw Object.assign(new Error(message), { status }); };
@@ -21,7 +22,10 @@ async function uploadedMedia(key,ext) {
   return new URL(blob.url).hostname.endsWith('.private.blob.vercel-storage.com') ? mediaRoute(key,ext) : blob.url;
 }
 import {setWinner, winnerRecords} from './contender-winners.js';
+import {previewWinners, sendWinner} from './contender-winner-email.js';
 export async function manageContenders(body, pool=databasePool()) {
+  if (body?.action==='preview-winners') return previewWinners(pool);
+  if (body?.action==='email-winner') return sendWinner(body,pool);
   if (body?.action === 'winner-records') return winnerRecords(pool);
   if (body?.action === 'set-winner') return setWinner(pool,body);
   if (body?.action === 'download') {
@@ -138,8 +142,13 @@ export async function contenderMedia(file) {
   const match=typeof file==='string' && /^(song-[a-f0-9-]{36})\.(mp3|jpg|png|webp)$/.exec(file);
   if(!match) fail('Unknown media.',404);
   const [,id,ext]=match;
-  const published=await databasePool().query(`SELECT 1 FROM christmas_contenders_entries WHERE ${live} AND $2 IN (audio,artwork)`,[COMPETITION,mediaRoute(id,ext)]);
-  if(!published.rowCount) fail('Unknown media.',404);
+  const published=await databasePool().query(`SELECT s.settings,
+      (SELECT count(*)::integer FROM christmas_contenders_ballots b WHERE b.competition=e.competition
+       AND b.mode='live' AND b.state='confirmed' AND b.entry_id=e.id) AS total
+    FROM christmas_contenders_entries e JOIN christmas_contenders_settings s USING (competition)
+    WHERE e.competition=$1 AND e.mode='live' AND e.approved
+      AND $2=CASE WHEN $3='mp3' THEN e.audio ELSE e.artwork END`,[COMPETITION,mediaRoute(id,ext),ext]);
+  if(!published.rows.some(row=>ext!=='mp3' || votingStatus(row.settings)!=='closed' || resultsPlayable(row.total))) fail('Unknown media.',404);
   const pathname=pathFor(id,ext);
   const signed=await issueSignedToken({pathname,operations:['get'],validUntil:Date.now()+3600000,token:process.env.BLOB_READ_WRITE_TOKEN});
   return (await presignUrl(signed,{pathname,operation:'get',access:'private'})).presignedUrl;

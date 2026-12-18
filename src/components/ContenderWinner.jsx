@@ -1,3 +1,4 @@
+import WinnerEmails, {EmailStatus} from './WinnerEmails.jsx';
 import { Trophy } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { COMPETITION } from '../lib/contenders.js';
@@ -8,6 +9,7 @@ export function WinnerBadge() {
 }
 
 export function useWinners(request, votes) {
+  const [emailBusy,setEmailBusy] = useState(false);
   const [records,setRecords] = useState(null);
   const [saving,setSaving] = useState(null);
   const [message,setMessage] = useState('');
@@ -41,11 +43,14 @@ export function useWinners(request, votes) {
   const summary = <section className="winner-records" aria-label="Winner records">
     <p>Tick a winner to publish their badge on Christmas Contenders. Untick to remove it.</p>
     <p role="status">{message}</p>
+    <WinnerEmails key={[...ids].join(',')} request={request} disabled={!!saving || !ids.size}
+      busy={emailBusy} setBusy={setEmailBusy} refresh={()=>setRetry(n=>n+1)}/>
     {records ? <details><summary>Winner records · {ids.size} selected for {COMPETITION.slice(-4)}</summary>
       {records.length ? <ul>{records.map(r=><li key={r.competition+':'+r.id}>
-        <strong>{r.competition.slice(-4)} · {r.artist}</strong> — {r.title} · {r.votes} votes when selected
+        <strong>{r.competition.slice(-4)} · {r.artist}</strong> — {r.title} · {r.votes} votes when selected <EmailStatus record={r}/>
       </li>)}</ul> : <p>No winners selected yet.</p>}
     </details> : message ? <button type="button" onClick={()=>setRetry(n=>n+1)}>Retry</button> : 'Loading winners…'}
   </section>;
-  return {summary, ids, change, disabled: !records || !!saving};
+  const emailStatus=id=><EmailStatus record={records?.find(r=>r.competition===COMPETITION && r.id===id)}/>;
+  return {summary, ids, change, emailStatus, disabled: emailBusy || !records || !!saving};
 }
