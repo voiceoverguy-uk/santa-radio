@@ -90,16 +90,16 @@ export default function Navbar() {
     return () => window.removeEventListener('keydown', close);
   }, [menuOpen]);
   const pathname = location.pathname.replace(/\/+$/, '') || '/';
-  const searchHome = pathname === '/' && layout === 'focus';
+  const searchFirst = layout === 'focus';
   const links = [
     { to: '/', label: 'Home' }, { to: '/apps', label: 'Apps' },
-    ...(!searchHome ? [{ radio: true }] : []),
+    ...(!searchFirst ? [{ radio: true }] : []),
     { to: '/christmas-music', label: 'Music' },
-    { to: '/mugshots/all', label: searchHome ? 'Celebrity Mugshots' : 'Mugshots' },
-    { to: '/santa-radio-fun-stuff', label: searchHome ? 'Fun Stuff' : 'Fun' },
+    { to: '/mugshots/all', label: searchFirst ? 'Celebrity Mugshots' : 'Mugshots' },
+    { to: '/santa-radio-fun-stuff', label: searchFirst ? 'Fun Stuff' : 'Fun' },
     { to: '/santa-tracker', label: 'Santa Tracker' },
     { to: '/naughty-or-nice-list-checker', label: 'Nice List?' },
-    ...(searchHome ? [{ to: BESPOKE_MESSAGES_PATH, label: 'Santa Message' }, { radio: true }] : []),
+    ...(searchFirst ? [{ to: BESPOKE_MESSAGES_PATH, label: 'Santa Message' }, { radio: true }] : []),
   ];
   const isStudio = isStudioPath(pathname);
   const isActive = to => {
@@ -126,7 +126,7 @@ export default function Navbar() {
             ? <a href={link.to} target="_blank" rel="noopener noreferrer" title={`${link.label} (opens in a new tab)`} onClick={() => setMenuOpen(false)}>{link.label}</a>
             : <Link to={link.to} aria-current={isActive(link.to) ? (link.to.includes('#') ? 'location' : 'page') : undefined} className={isActive(link.to) ? 'active' : ''} onClick={link.to === '/' ? goHome : () => setMenuOpen(false)}>{link.label}</Link>
           }</li>)}
-          {!searchHome && <li data-nav-key={messagePath} data-highlighted={highlight.target === messagePath ? 'true' : undefined}><Link to={free ? messagePath + '#santa-messages' : messagePath} className="btn-red nav-message" aria-current={isActive(messagePath) ? 'page' : undefined} onClick={event => {
+          {!searchFirst && <li data-nav-key={messagePath} data-highlighted={highlight.target === messagePath ? 'true' : undefined}><Link to={free ? messagePath + '#santa-messages' : messagePath} className="btn-red nav-message" aria-current={isActive(messagePath) ? 'page' : undefined} onClick={event => {
             setMenuOpen(false);
             if (free && location.pathname === messagePath && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey)
               scrollToSantaMessageDesk(document.querySelector('#santa-messages .message-layout'));

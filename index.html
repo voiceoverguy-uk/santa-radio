@@ -3,11 +3,11 @@
   <head>
     <meta charset="UTF-8" />
     <style>
-      html.layout-pending :is(.home-page .hero-unified,.home-page .message-first__layout,.home-page .radio-below,.nav-message,.radio-dock) { visibility:hidden!important }
+      html.layout-pending :is(.home-page .hero-unified,.home-page .message-first__layout,.home-page .radio-below,.navbar-links,body:has(.home-page) .radio-dock) { visibility:hidden!important }
     </style>
     <script>
-      // Start before the static homepage paints. Keep the scenery and radio controls available.
-      if (location.pathname === '/' && window.fetch) {
+      // Resolve the shared navigation and homepage offer together on direct page loads.
+      if (window.fetch) {
         document.documentElement.classList.add('layout-pending');
         window.homeLayoutFallback = setTimeout(function () {
           document.documentElement.classList.remove('layout-pending');

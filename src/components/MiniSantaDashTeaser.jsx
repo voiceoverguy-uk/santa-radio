@@ -8,6 +8,7 @@ export default function MiniSantaDashTeaser() {
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
     let width = element.clientWidth, visible = false, frame, previous, distance = 0;
     const paint = () => {
+      if (!runner.current || !facing.current) return;
       const travel = Math.max(1, width - 60);
       const phase = distance % (travel * 2);
       const right = phase <= travel;
@@ -24,6 +25,7 @@ export default function MiniSantaDashTeaser() {
       frame = requestAnimationFrame(tick);
     };
     const sync = () => {
+      if (!runner.current) return;
       cancelAnimationFrame(frame); previous = undefined;
       if (motion.matches) {
         runner.current.style.transform = 'translate3d(12px, 0, 0)';
