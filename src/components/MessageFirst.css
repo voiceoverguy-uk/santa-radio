@@ -12,7 +12,7 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   grid-template-areas: "search search" "intro listening";
-  background: linear-gradient(135deg,#071d19f5,#04100ef5);
+  background: transparent;
   border: 1px solid #ad8b4b;
   border-radius: 22px;
   box-shadow: 0 12px 60px #0005;
@@ -31,7 +31,9 @@
   border: 0;
   border-bottom: 1px solid #bc974e88;
   border-radius: 22px 22px 0 0;
-  background: radial-gradient(ellipse at 50% 0%,#49352066, transparent 75%),#100e0bde;
+  background: radial-gradient(ellipse at 50% 0%,rgb(39 30 19 / 90%),rgb(16 14 11 / 90%) 75%);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
   box-shadow: none;
   overflow: visible;
 }
@@ -198,3 +200,28 @@
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='11' fill='%23087446'/%3E%3Cpath d='m6.5 12 3.5 3.5 7.5-7.5' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   background-size:24px 24px;
 }
+
+/* Align the suggestions with the typed name, leaving room for the search icon. */
+.home-page .message-first .hero-name-checker__picker ul {
+  --suggestion-inset:40px;
+  left:var(--suggestion-inset);
+  right:auto;
+  width:min(320px,calc(100% - 2 * var(--suggestion-inset)));
+  overflow-wrap:anywhere;
+  text-align:left;
+}
+@media(max-width:760px){
+  .home-page .message-first .hero-name-checker__picker ul {--suggestion-inset:28px}
+}
+
+.message-first .hero-name-checker__price {font-size:clamp(1.08rem,4vw,1.6rem)}
+.message-first .hero-name-checker__certificate {font-size:clamp(1.05rem,3.5vw,1.4rem);text-wrap:balance}
+.message-first .hero-name-checker__certificate svg {width:clamp(28px,7vw,42px)}
+.message-first .hero-name-checker__certificate small {font-size:clamp(.6rem,1.8vw,.74rem)}
+@media(min-width:601px){
+  .message-first .hero-name-checker__certificate {padding:11px 22px 11px 16px;gap:12px}
+}
+@media(max-width:365px){
+  .message-first .hero-name-checker__price {flex-basis:62px}
+}
+.message-first .nice-list-name {white-space:nowrap}

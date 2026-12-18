@@ -182,19 +182,25 @@
 }
 
 .hero-name-checker__headline strong {
-  color: #fff9df;
+  color: #f4cf70;
   font-weight: 700;
-  text-shadow: 0 0 6px #ffdc77cc, 0 0 16px #ffb53599;
+  text-shadow: none;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .hero-name-checker__headline strong {
-    animation: hero-human-glow 1.8s ease-in-out infinite alternate;
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  @supports (background-clip: text) or (-webkit-background-clip: text) {
+    .hero-name-checker__headline strong {
+      background: linear-gradient(110deg, #f4cf70 37%, #ffe9a8 45%, #fff 50%, #ffe9a8 55%, #f4cf70 63%) 100% 50% / 300% 100% no-repeat;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: hero-human-shine 3.6s linear infinite;
+    }
   }
 }
 
-@keyframes hero-human-glow {
-  to { text-shadow: 0 0 5px #fff3ba, 0 0 13px #ffc44c, 0 0 25px #ffa629bd; }
+@keyframes hero-human-shine {
+  to { background-position: 0% 50%; }
 }
 
 .hero-name-checker__offer {

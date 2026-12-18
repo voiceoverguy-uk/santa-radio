@@ -90,7 +90,7 @@ export default function HeroNameChecker({ blackFriday = false, promoteBespoke = 
             <circle cx="20" cy="19" r="13" fill="#8e101c" stroke="#fff1b6" strokeWidth="2"/>
             <path d="m13 19 5 5 9-10" stroke="#ffe9a0" strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round"/>
           </svg>
-          <span>Free Nice List certificate<small>Included for kids</small></span>
+          <span>Free <span className="nice-list-name">Nice List</span> certificate<small>Included for kids</small></span>
         </span>
       </div>
       {searchFirst && <p className="hero-name-checker__voice">Hear the real Santa say their name in a personalised video.</p>}
