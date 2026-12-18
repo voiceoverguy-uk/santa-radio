@@ -4,9 +4,9 @@ import {useEffect,useRef,useState} from 'react';
 import './BespokeMessageOffers.css';
 // Dashboard uploads can supply their own poster. Match existing stills to the exact video.
 const examplePosters = {
-  '00eefdd5-bd15-41ad-a972-ee1d26b87fe9.RXhhbXBsZSBNZXNzYWdlIGZvciBKb3NpYWg.mp4': '/images/example-josiah.webp',
-  '828a348e-1440-47e5-b216-8934f92ddfad.RXhhbXBsZSBNZXNzYWdlIGZvciBDaGFybG90dGU.mp4': '/images/example-charlotte.webp',
-  '0140d23b-68f7-460e-8b49-f454b2ba051f.RXhhbXBsZSBNZXNzYWdlIHRvIERhZCBTaW1vbg.mp4': '/images/example-simon.webp',
+  '00eefdd5-bd15-41ad-a972-ee1d26b87fe9.RXhhbXBsZSBNZXNzYWdlIGZvciBKb3NpYWg.mp4': '/images/incoming-kids.webp',
+  '828a348e-1440-47e5-b216-8934f92ddfad.RXhhbXBsZSBNZXNzYWdlIGZvciBDaGFybG90dGU.mp4': '/images/incoming-kids.webp',
+  '0140d23b-68f7-460e-8b49-f454b2ba051f.RXhhbXBsZSBNZXNzYWdlIHRvIERhZCBTaW1vbg.mp4': '/images/incoming-dad.webp',
 };
 const time = value => `${Math.floor((value || 0)/60)}:${String(Math.floor((value || 0)%60)).padStart(2,'0')}`;
 export default function BespokeExamplePlayer({ kind }) {

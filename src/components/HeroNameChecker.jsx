@@ -221,7 +221,7 @@ export default function HeroNameChecker({ blackFriday = false, promoteBespoke = 
         search.refresh();
       }}>Retry name search</button>}
       {blackFriday ? <Link className="btn-red hero-name-checker__submit" to={BESPOKE_MESSAGES_PATH}>CREATE YOUR SANTA MESSAGE</Link>
-        : (!searchFirst || (selected && !search.blocked)) && <button className="btn-red hero-name-checker__submit" type="submit">{searchFirst ? `Let’s get Santa recording for ${santaNameDisplay(selected.name)}!` : promoteBespoke ? 'Explore Santa messages →' : 'Create my free Santa message →'}</button>}
+        : (!searchFirst || (selected && !search.blocked)) && <button className="btn-red hero-name-checker__submit" type="submit">{searchFirst ? `Get Santa recording for ${santaNameDisplay(selected.name)}!` : promoteBespoke ? 'Explore Santa messages →' : 'Create my free Santa message →'}</button>}
       {!blackFriday && onCheckNaughtyNice && !nameError(name) && !search.blocked && <button
         className="hero-name-checker__nice" type="button" onClick={() => {
           setOpen(false);
