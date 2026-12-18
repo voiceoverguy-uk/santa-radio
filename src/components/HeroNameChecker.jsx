@@ -102,6 +102,7 @@ export default function HeroNameChecker({ blackFriday = false, promoteBespoke = 
           <img src="/images/boomradio-logo.jpg" alt="Boom Radio" width="54" height="29" />
           <img src="/images/cbeebies-logo.png" alt="CBeebies" width="68" height="29" />
         </div>
+        <span>and a whole load more!</span>
       </div>
     </>}
     <form noValidate onSubmit={event => {
