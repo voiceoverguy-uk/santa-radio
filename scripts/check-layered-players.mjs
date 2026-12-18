@@ -7,7 +7,7 @@ try{
   const page=await context.newPage({viewport:{width,height:950}});await page.setViewportSize({width,height:950});page.setDefaultTimeout(15000);
   await page.goto(process.env.TEST_URL||'http://127.0.0.1:5007/message-test');
   if(await page.getByLabel('Password',{exact:true}).count()){await page.getByLabel('Password',{exact:true}).fill('headelf');await page.getByRole('button',{name:'Open the preview'}).click();}
-  await page.getByRole('heading',{name:'THE BESPOKE SANTA MESSAGES'}).waitFor();
+  await page.getByRole('heading',{name:'BESPOKE PERSONALISED SANTA MESSAGES'}).waitFor();
   assert.match(await page.locator('body').innerText(),/the whole family can smile at/);
   assert.match(await page.locator('body').innerText(),/A Christmas message to watch, download and share/);
   for(const name of ['Kids','Dad']){

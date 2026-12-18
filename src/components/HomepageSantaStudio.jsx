@@ -19,7 +19,7 @@ export default function HomepageSantaStudio({ directEntry = false, dedicatedPage
       <div className="container homepage-santa-studio__layout">
         <HomepageSectionHeading
           eyebrow="A unique Christmas treat."
-          title="THE BESPOKE SANTA MESSAGES"
+          title={<>BESPOKE PERSONALISED<br />SANTA MESSAGES</>}
           supportingLine={<>OUR <span className="bespoke-premium-glow">PREMIUM</span> EXPERIENCE</>}
           titleId="homepage-santa-studio-title"
           titleTag={directEntry || dedicatedPage ? 'h1' : 'h2'}

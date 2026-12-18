@@ -72,6 +72,7 @@ export default function Home({ shareOffer }) {
         </div>
       <HomepageSantaStudio />
       <SantaTrackerBanner />
+      <YouTubeSection />
       <HomeKammy />
       {/* Personalised video promotion temporarily removed; SantaVideoSection and its styles are retained for restoration. */}
       <ElfNamePromo />
@@ -84,7 +85,6 @@ export default function Home({ shareOffer }) {
       <NameChart />
       <Soundboard />
       <MugshotsPreview />
-      <YouTubeSection />
       <section className="partnership-strip" aria-labelledby="partnership-heading">
         <div className="partnership-strip__inner">
           <div className="partnership-strip__copy">

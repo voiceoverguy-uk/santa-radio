@@ -52,8 +52,16 @@
   background: url("../pages/apps-wrap-tile.svg") center top / 192px 192px repeat, #0d1410;
 }
 
+.homepage-santa-studio__heading .homepage-section-heading__title-wrap {
+  container-type: inline-size;
+}
+
+#homepage-santa-studio-title {
+  font-size: min(3.45rem, 6.6cqi);
+}
+
 .bespoke-messages-page .homepage-section-heading {
-  max-width: 37rem;
+  max-width: 820px;
   margin-bottom: 0;
 }
 
