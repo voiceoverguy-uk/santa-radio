@@ -78,8 +78,9 @@ export default function HeroNameChecker({ blackFriday = false, promoteBespoke = 
 
   return <section className="hero-name-checker" aria-labelledby={`${id}-title`}>
     <h2 id={`${id}-title`}>{blackFriday ? 'START WITH 50% OFF A MESSAGE FROM SANTA' : promoteBespoke
-      ? <><span className="hero-name-checker__free-glow">PERSONALISED MESSAGE</span><br />FROM SANTA</>
+      ? <><span className="hero-name-checker__free-glow">PERSONALISED MESSAGE</span><br />FROM SANTA <strong className="hero-name-checker__price">ONLY £5</strong></>
       : <>START WITH A <span className="hero-name-checker__free-glow">FREE MESSAGE</span> <br />FROM SANTA</>}</h2>
+    {promoteBespoke && !blackFriday && <p className="hero-name-checker__voice">Voiced by a real human Santa. No AI voice.</p>}
     <form noValidate onSubmit={event => {
       event.preventDefault();
       if (blackFriday) return;
@@ -161,7 +162,7 @@ export default function HeroNameChecker({ blackFriday = false, promoteBespoke = 
         search.refresh();
       }}>Retry name search</button>}
       {blackFriday ? <Link className="btn-red hero-name-checker__submit" to={BESPOKE_MESSAGES_PATH}>CREATE YOUR SANTA MESSAGE</Link>
-        : <button className="btn-red hero-name-checker__submit" type="submit">{promoteBespoke ? 'Explore £5 Santa messages →' : 'Create my free Santa message →'}</button>}
+        : <button className="btn-red hero-name-checker__submit" type="submit">{promoteBespoke ? 'Explore Santa messages →' : 'Create my free Santa message →'}</button>}
       {!blackFriday && onCheckNaughtyNice && !nameError(name) && !search.blocked && <button
         className="hero-name-checker__nice" type="button" onClick={() => {
           setOpen(false);
