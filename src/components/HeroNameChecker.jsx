@@ -100,6 +100,8 @@ export default function HeroNameChecker({ blackFriday = false, promoteBespoke = 
           <img src="/images/bbc-radio-2.svg" alt="BBC Radio 2" width="64" height="27" />
           <img src="/images/gb-news.webp" alt="GB News" width="60" height="21" />
           <img src="/images/heart-uk.webp" alt="Heart UK" width="61" height="22" />
+          <img src="/images/boomradio-logo.jpg" alt="Boom Radio" width="54" height="29" />
+          <img src="/images/cbeebies-logo.png" alt="CBeebies" width="68" height="29" />
         </div>
       </div>
     </>}
