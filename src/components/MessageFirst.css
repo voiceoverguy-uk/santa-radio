@@ -236,9 +236,11 @@
   .home-page .hero .santa-flyby {contain: paint}
   .home-page .hero-name-checker__picker input {font-size: max(16px, 1rem)}
   .home-page .hero-name-checker {touch-action: pan-y pinch-zoom}
+  /* Clip inside the document too. Safari can pan the root during keyboard changes. */
+  #root:has(.home-page) {overflow-x:clip}
   html:has(.home-page .hero-name-checker:focus-within),
   body:has(.home-page .hero-name-checker:focus-within) {
-    overflow-x: clip;
+    touch-action: pan-y pinch-zoom;
     overscroll-behavior-x: none;
     scroll-behavior: auto;
   }

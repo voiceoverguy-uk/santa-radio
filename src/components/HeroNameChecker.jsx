@@ -20,6 +20,55 @@ export default function HeroNameChecker({ blackFriday = false, promoteBespoke = 
   const inputRef = useRef(null);
   const interacted = useRef(false);
   useEffect(() => {
+    const input = inputRef.current;
+    if (!input?.closest('.home-page')) return;
+    const viewport = window.visualViewport;
+    // The iOS keyboard can pan the page even when its layout width is correct.
+    // Never fight deliberate zoom or Safari's vertical caret positioning.
+    const atNormalScale = () => !viewport || Math.abs(viewport.scale - 1) < 0.01;
+    const recenter = () => {
+      if (atNormalScale() && window.scrollX !== 0) {
+        window.scrollTo({left: 0, top: window.scrollY, behavior: 'instant'});
+      }
+    };
+    let start;
+    const remember = event => {
+      start = event.touches.length === 1 ? event.touches[0] : null;
+    };
+    const preventSidewaysPan = event => {
+      if (!start || !event.cancelable || event.touches.length !== 1 || !atNormalScale()) return;
+      const point = event.touches[0];
+      if (Math.abs(point.clientX - start.clientX) > Math.abs(point.clientY - start.clientY)) {
+        event.preventDefault();
+      }
+    };
+    const focus = () => {
+      if (!window.matchMedia("(max-width: 1024px), (pointer: coarse)").matches) return;
+      recenter();
+      window.addEventListener('scroll', recenter, {passive: true});
+      viewport?.addEventListener('resize', recenter);
+      viewport?.addEventListener('scroll', recenter);
+      document.addEventListener('touchstart', remember, {passive: true});
+      document.addEventListener('touchmove', preventSidewaysPan, {passive: false});
+    };
+    const blur = () => {
+      start = null;
+      window.removeEventListener('scroll', recenter);
+      viewport?.removeEventListener('resize', recenter);
+      viewport?.removeEventListener('scroll', recenter);
+      document.removeEventListener('touchstart', remember);
+      document.removeEventListener('touchmove', preventSidewaysPan);
+    };
+    input.addEventListener('focus', focus);
+    input.addEventListener('blur', blur);
+    if (document.activeElement === input) focus();
+    return () => {
+      blur();
+      input.removeEventListener('focus', focus);
+      input.removeEventListener('blur', blur);
+    };
+  }, []);
+  useEffect(() => {
     // Browsers can restore form DOM independently of controlled React state.
     // Reconcile on mount and after initial pageshow, never on bfcache return
     // or after deliberate entry (pageshow can wait for slow page resources).
