@@ -123,7 +123,7 @@ export default function HeroNameChecker({ blackFriday = false, promoteBespoke = 
 
   return <section className="hero-name-checker" aria-labelledby={`${id}-title`}>
     <h2 id={`${id}-title`}>{blackFriday ? 'START WITH 50% OFF A MESSAGE FROM SANTA' : promoteBespoke
-      ? <span className="hero-name-checker__headline">{searchFirst && 'A '}PERSONALISED <strong>HUMAN</strong><br />MESSAGE FROM SANTA</span>
+      ? <span className="hero-name-checker__headline">{searchFirst && 'A '}PERSONALISED <strong>HUMAN</strong><br />{searchFirst && 'VIDEO '}MESSAGE FROM SANTA</span>
       : <>START WITH A <span className="hero-name-checker__free-glow">FREE MESSAGE</span> <br />FROM SANTA</>}</h2>
     {promoteBespoke && !blackFriday && <>
       <div className="hero-name-checker__offer">
@@ -138,7 +138,6 @@ export default function HeroNameChecker({ blackFriday = false, promoteBespoke = 
           <span>Free <span className="nice-list-name">Nice List</span> certificate<small>Included for kids</small></span>
         </span>
       </div>
-      {searchFirst && <p className="hero-name-checker__voice">Hear the real Santa say their name in a personalised video.</p>}
       <div className="hero-heard-on">
         <span>The real Santa, as heard on</span>
         <div>

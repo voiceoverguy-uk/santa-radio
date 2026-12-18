@@ -1,5 +1,5 @@
 .home-page .hero.message-first {
-  padding: 110px 20px 120px;
+  padding: 110px 20px clamp(120px, 17svh, 190px);
   display: block;
   height: auto;
   overflow: visible;
@@ -38,9 +38,8 @@
   overflow: visible;
 }
 .message-first .hero-name-checker {display:flex; flex-direction:column; align-items:center;}
-.message-first .hero-name-checker h2 {width:100%;margin:16px 0 6px;font-size:clamp(1.25rem,5vw,3.35rem);line-height:1.12}
+.message-first .hero-name-checker h2 {width:100%;margin:16px 0 22px;font-size:clamp(1rem, 5.1vw, 3.35rem);line-height:1.12}
 .message-first .hero-name-checker__headline {font-size:min(1em,6.8cqi)}
-.message-first .hero-name-checker__voice {margin:4px auto 20px;font-size:clamp(.95rem,1.6vw,1.14rem);color:#ffefd0}
 .message-first .hero-name-checker__offer {order:3; margin:20px auto 0}
 .message-first .hero-name-checker form {width:min(100%,660px);position:relative}
 .message-first .hero-name-checker label {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
@@ -64,7 +63,7 @@
 .message-first .hero-countdown,.message-first .hero-actions {margin:0 auto;padding:0}
 .message-first .hero-name-preview__artwork-slot:empty {display:none}
 @media(max-width:760px){
-  .home-page .hero.message-first {padding:86px 12px 74px}
+  .home-page .hero.message-first {padding:86px 12px clamp(110px, 17svh, 155px)}
   .message-first__layout {grid-template-columns:100%;grid-template-areas:"search" "intro" "listening"}
   .message-first .hero-name-preview__broadcast {padding:0 12px 24px}
   .message-first .hero-name-preview__intro {padding:20px 10px 12px}
@@ -117,7 +116,9 @@
   .message-first .hero-name-preview__reminder {font-size:.77rem}
   .home-page .message-first .hero-name-checker__submit {font-size:.83rem}
 }
-.home-page .hero.message-first {padding-bottom:38px;overflow:visible}
+.home-page .hero.message-first::after {
+  background: linear-gradient(to top, #071f18, transparent 9%), rgb(6 28 23 / 12%);
+}
 .hero.message-first .message-first__layout {display:block}
 .hero.message-first .message-first__layout .hero-name-preview__checker {border:0;border-radius:22px}
 .home-page .radio-below {
@@ -136,7 +137,6 @@
 @media(max-width:760px){
   .home-page .radio-below {padding:6px 12px}
   .radio-below .message-first__layout {grid-template-areas:"intro" "listening"}
-  .home-page .hero.message-first {padding-bottom:24px}
 }
 .hero-name-checker .hero-heard-on {
   order:4;
@@ -246,5 +246,15 @@
     touch-action: pan-y pinch-zoom;
     overscroll-behavior-x: none;
     scroll-behavior: auto;
+  }
+}
+
+/* Clip only the scenery so name suggestions can still extend outside the panel. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-effects="off"]) .hero.message-first .hero-picture {
+    overflow: hidden;
+  }
+  html:not([data-effects="off"]) .hero.message-first .hero-picture img {
+    transform: translateY(var(--village-offset, 0px));
   }
 }

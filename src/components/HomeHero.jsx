@@ -35,6 +35,35 @@ export function useHeroNameSelection() {
 }
 
 export default function HomeHero({ preview = false, promoteBespoke = false, searchFirst = false, onContinue, onSelectedNameChange, onCheckNaughtyNice }) {
+  const sceneryRef = useRef(null);
+  useEffect(() => {
+    if (!searchFirst) return;
+    const picture = sceneryRef.current;
+    let frame = 0;
+    let previous = -1;
+    const update = () => {
+      frame = 0;
+      const { top, height } = picture.getBoundingClientRect();
+      // Keep the village moving at 75% of the panel's speed within the hero.
+      const offset = Math.min(height, Math.max(0, -top)) * 0.25;
+      if (offset === previous) return;
+      previous = offset;
+      picture.style.setProperty('--village-offset', offset + 'px');
+    };
+    const queue = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', queue, { passive: true });
+    window.addEventListener('resize', queue);
+    return () => {
+      window.removeEventListener('scroll', queue);
+      window.removeEventListener('resize', queue);
+      cancelAnimationFrame(frame);
+      picture.style.removeProperty('--village-offset');
+    };
+  }, [searchFirst]);
+
   const layoutRef = useRef(null);
   const titleRef = useRef(null);
   const blackFriday = useBlackFridayOfferWindow() && !preview;
@@ -136,7 +165,7 @@ export default function HomeHero({ preview = false, promoteBespoke = false, sear
   );
   return (<>
     <section className={`hero hero-name-preview__hero${searchFirst ? ' message-first' : ''}`} aria-label={searchFirst ? "Personalised Santa messages" : undefined} aria-labelledby={searchFirst ? undefined : "hero-name-preview-title"}>
-      <picture className="hero-picture">
+      <picture ref={sceneryRef} className="hero-picture">
         <source media="(max-width: 600px)" srcSet="/images/north-pole-hero-mobile.webp" />
         <img src="/images/north-pole-hero.webp"
           alt="A snowy North Pole village with warmly lit windows beneath the northern lights"
