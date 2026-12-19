@@ -50,8 +50,16 @@ test('queued rejection sends the rejection template rather than availability new
  }};
  await sendNameNotifications({pool,fetcher:async(_url,options)=>{
   const body=JSON.parse(options.body);
-  assert.equal(body.subject,'An update about your Santa name request');
-  assert.ok(body.textContent.includes('surname'));
+  assert.equal(body.subject,'A little help for Santa 🎅');
+  for (const version of [body.textContent, body.htmlContent]) {
+   assert.match(version, /Did you include a surname/);
+   assert.match(version, /pronunciation/);
+   assert.match(version, /ZAH-ruh/);
+   assert.match(version, /free-santa-message/);
+   assert.match(version, /submit-a-song/);
+  }
+  assert.match(body.htmlContent, /santa-radio-logo.png/);
+  assert.match(body.htmlContent, /<strong>Oliver Smith<\/strong>/);
   assert.ok(!body.textContent.includes('now available'));
   return {ok:true,status:201};
  }});
