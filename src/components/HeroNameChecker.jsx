@@ -1,3 +1,4 @@
+import HeardOn from './HeardOn.jsx';
 import { Link } from 'react-router-dom';
 import { BESPOKE_MESSAGES_PATH } from '../lib/messageMakerOffers.js';
 import { santaNameDisplay } from '../lib/santaNameSearch.js';
@@ -138,17 +139,7 @@ export default function HeroNameChecker({ blackFriday = false, promoteBespoke = 
           <span>Free <span className="nice-list-name">Nice List</span> certificate<small>Included for kids</small></span>
         </span>
       </div>
-      <div className="hero-heard-on">
-        <span>The real Santa, as heard on</span>
-        <div>
-          <img src="/images/bbc-radio-2.svg" alt="BBC Radio 2" width="64" height="27" />
-          <img src="/images/heart-uk.webp" alt="Heart UK" width="61" height="22" />
-          <img src="/images/capital-radio.webp" alt="Capital" width="67" height="32" />
-          <img src="/images/boomradio-logo.jpg" alt="Boom Radio" width="54" height="29" />
-          <img src="/images/cbeebies-logo.png" alt="CBeebies" width="68" height="29" />
-        </div>
-        <span>and a whole load more!</span>
-      </div>
+      <HeardOn />
     </>}
     <form noValidate onSubmit={event => {
       event.preventDefault();

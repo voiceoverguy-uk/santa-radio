@@ -1,3 +1,4 @@
+import HeardOn from './HeardOn.jsx';
 import useKidsMessageAmount from '../hooks/useKidsMessageAmount.js';
 import { priceLabel } from '../lib/kidsMessagePricing.js';
 import useSantaRecipient from './useSantaRecipient.js';
@@ -282,6 +283,7 @@ export default function WorkshopAccessGate({ children }) {
           <p>{priceLabel(amount)} includes two personalised message creations, your choice of six Christmas scenes and three digital gifts for each creation: a Nice List certificate, a personalised letter from Santa and a Santa picture with their name.</p>
           <p>Watch, download and share your personalised videos. Create both now or save one for later.</p>
           {accessFeedback}
+          <HeardOn studio />
           <StudioPurchaseButton label={`Create their Santa magic — ${priceLabel(amount)}`} hideReturnLink />
           <div className="kids-welcome-return"><StudioReturnAccess collapsible /></div>
           <details className="kids-welcome-voucher">
