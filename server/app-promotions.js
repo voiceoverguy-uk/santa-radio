@@ -54,13 +54,14 @@ const kammy = {
  thumbnail:'/kammy-on-air.jpg', linkURL:'https://www.santaradio.co.uk/kammy-christmas-special'
 };
 function schedulesFor(stored) {
- return stored?.schedules ?? Object.fromEntries(apps.map(app=>[app,{
+ const saved=stored?.schedules ?? Object.fromEntries(apps.map(app=>[app,{
   start:'2026-12-24T12:00', end:'2026-12-24T14:00', banner:kammy
  }]));
+ return Object.fromEntries(apps.map(app=>[app,[].concat(saved[app]||[])]));
 }
 function effectiveApps(stored, now=Date.now()) {
  const selections={...appSelections(stored)};
- for(const [app,slot] of Object.entries(schedulesFor(stored))) {
+ for(const [app,list] of Object.entries(schedulesFor(stored))) for(const slot of list) {
   if(Date.parse(slot.start+'Z')<=now && now<Date.parse(slot.end+'Z')) selections[app]=slot.banner;
  }
  return selections;
@@ -121,13 +122,22 @@ export async function publishPromotion(body,pool=databasePool()) {
    const row=item.rows[0];campaign={mode:'promotion',id:row.id,title:row.title,label:row.label,linkURL:row.linkURL,width:row.width,height:row.height};
    await client.query('UPDATE santa_app_promotions SET ever_published=true WHERE id=$1',[row.id]);
   }else if(!['off','default','cancel'].includes(body.action))throw promotionError('Unknown action.');
-  for (const app of targets) {
-   if(body.action==='schedule') schedules[app]={start:body.start,end:body.end,banner:campaign};
-   else if(body.action==='cancel') delete schedules[app];
-   else {
+  const now=Date.now();
+  for (const app of new Set(targets)) {
+   const list=schedules[app].filter(slot=>Date.parse(slot.end+'Z')>now);
+   if(body.action==='schedule'){
+    if(list.some(slot=>slot.start<body.end && body.start<slot.end))
+     throw promotionError('Time clash. Cancel the existing booking first or choose another time.',409);
+    list.push({start:body.start,end:body.end,banner:campaign});
+    schedules[app]=list.sort((a,b)=>a.start.localeCompare(b.start));
+   }else if(body.action==='cancel'){
+    const index=list.findIndex(slot=>slot.start===body.start && slot.end===body.end && slot.banner.id===body.id);
+    if(index<0)throw promotionError('Select the exact booking to cancel. Refresh the dashboard if needed.',409);
+    list.splice(index,1);
+    schedules[app]=list;
+   }else{
     selections[app]=campaign;
-    const slot=schedules[app];
-    if(slot && Date.parse(slot.start+'Z')<=Date.now()) delete schedules[app];
+    schedules[app]=list.filter(slot=>Date.parse(slot.start+'Z')>now);
    }
   }
   await client.query('UPDATE santa_app_promotion_live SET campaign=$1,revision=revision+1,updated_at=now() WHERE singleton',[JSON.stringify({apps:selections,schedules})]);

@@ -1,6 +1,6 @@
 export function slotWarning(slot,id,start,end) {
-  if (!slot || (slot.banner.id===id && slot.start===start && slot.end===end)) return '';
-  return start && end>start && start<slot.end && end>slot.start ? 'Time clash' : 'Replaces existing slot';
+  if(!slot || !start || !(end>start) || start>=slot.end || end<=slot.start)return '';
+  return slot.banner.id===id && slot.start===start && slot.end===end ? 'Already scheduled' : 'Time clash';
 }
 
 export function slotTime(slot) {

@@ -36,7 +36,9 @@ test('anonymous clients cannot read drafts or write, and errors stay uncached',a
  }finally{await new Promise(r=>server.close(r));}
 });
 // Optional real PostgreSQL-compatible engine for isolated release verification.
-if(process.env.PROMOTION_PGLITE_MODULE) test('library, publication snapshots, draft privacy, switching and stale-write protection',async()=>{
+if(process.env.PROMOTION_PGLITE_MODULE) test('library, publication snapshots, draft privacy, switching and stale-write protection',async t=>{
+ let now=Date.parse('2026-12-20T10:00Z');
+ t.mock.method(Date,'now',()=>now);
  const {PGlite}=await import(process.env.PROMOTION_PGLITE_MODULE);const db=new PGlite();
  const pool={query:async(sql,args)=>{const r=await db.query(sql,args);return {...r,rowCount:r.affectedRows??r.rows.length};},connect:async()=>({...pool,release(){}})};
  try{
@@ -82,14 +84,22 @@ if(process.env.PROMOTION_PGLITE_MODULE) test('library, publication snapshots, dr
   await publishPromotion({action:'default',targets:['fireplaceRadio'],liveRevision:7},pool);
   assert.equal((await publicPromotion('fireplaceRadio',pool)).mode,'default');
   assert.equal((await publicPromotion('christmasRadio',pool)).label,'Changed draft');
- const liveRevision=(await promotionLibrary(pool)).live.revision;
-  const slot={action:'schedule',targets:['santaRadio'],liveRevision,id:'bb202612-2400-4000-8000-000000000026',start:'2020-01-01T12:00',end:'2099-01-01T13:00'};
+  const targets=['santaRadio','christmasRadio','fireplaceRadio'];
+  const slot={action:'schedule',targets,liveRevision:8,id:b.id,revision:1,start:'2026-12-25T08:00',end:'2026-12-31T23:59'};
   await assert.rejects(()=>publishPromotion({...slot,end:slot.start},pool),/valid GMT/);
   await publishPromotion(slot,pool);
-  assert.match((await publicPromotion('santaRadio',pool)).label,/Kamara/);
-  assert.equal((await publicPromotion('christmasRadio',pool)).label,'Changed draft');
-  await publishPromotion({...slot,action:'cancel',liveRevision:liveRevision+1},pool);
+  slot.liveRevision++;
+  await assert.rejects(()=>publishPromotion({...slot,start:'2026-12-24T13:00'},pool),/clash/);
+  for(const app of targets)assert.equal((await promotionLibrary(pool)).live.schedules[app].length,2);
+  now=Date.parse('2026-12-24T12:00Z');
+  for(const app of targets)assert.match((await publicPromotion(app,pool)).label,/Kamara/);
+  now=Date.parse('2026-12-25T08:00Z');
+  for(const app of targets)assert.ok((await publicPromotion(app,pool)).imageURL.endsWith(b.id));
+  await publishPromotion({...slot,action:'cancel',targets:['santaRadio']},pool);
   assert.equal((await publicPromotion('santaRadio',pool)).mode,'default');
+  assert.ok((await publicPromotion('christmasRadio',pool)).imageURL.endsWith(b.id));
+  now=Date.parse('2026-12-31T23:59Z');
+  assert.equal((await publicPromotion('christmasRadio',pool)).label,'Changed draft');
  }finally{await db.close();}
 });
 

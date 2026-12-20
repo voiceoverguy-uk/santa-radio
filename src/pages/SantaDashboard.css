@@ -118,9 +118,9 @@
   --dashboard-header-position: 0% 34%, 33.33% 34%, 66.67% 34%, 100% 34%;
 }
 .santa-dashboard .app-promotions {
-  --dashboard-header-art: url('/images/dashboard-apps/586387813.png'), url('/images/dashboard-apps/6830570614.png'), url('/images/santa-radio-free-apps-share-v1.jpg');
-  --dashboard-header-size: auto 86%, auto 86%, cover;
-  --dashboard-header-position: 15% top, 82% top, center 40%;
+  --dashboard-header-art: url('/images/dashboard-apps/586387813.png'), url('/images/dashboard-apps/6830570614.png');
+  --dashboard-header-size: auto 86%, auto 86%;
+  --dashboard-header-position: 15% top, 82% top;
 }
 .santa-dashboard .dashboard-themed--elf {
   --dashboard-header-art: url('/images/santa-gang-nice-list.webp');

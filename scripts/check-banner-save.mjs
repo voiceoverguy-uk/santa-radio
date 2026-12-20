@@ -1,0 +1,45 @@
+import { chromium } from 'playwright';
+import { preview } from 'vite';
+import assert from 'node:assert/strict';
+const server=await preview({preview:{host:'127.0.0.1',port:49382,strictPort:true}});
+try {
+ const browser=await chromium.launch({channel:'chrome'});
+ try {
+  const page=await browser.newPage();
+  page.on("pageerror",e=>console.log(e.message));
+  page.setDefaultTimeout(6000);
+  await page.clock.setFixedTime(new Date('2026-12-20T15:00Z'));
+  const item={id:'test',title:'Test design',label:'Test',linkURL:'https://www.santaradio.co.uk/',revision:1};
+  const slot={start:'2026-12-24T12:00',end:'2026-12-24T14:00',banner:{id:'kammy',title:'Kammy'}};
+  let saved;
+  await page.route('**/*',r=>{
+   const u=new URL(r.request().url());
+   if(u.origin!=='http://127.0.0.1:49382')return r.abort();
+   if(u.pathname==='/api/message-statistics')return r.fulfill({json:{names:[],requests:[],daily:[],allTime:{creations:0,downloads:0,listens:0,shares:0},votes:[],nameNotifications:[]}});
+   if(u.pathname==='/api/app-promotions'){
+    if(r.request().method()==='PATCH')saved=r.request().postDataJSON();
+    return r.fulfill({json:{items:[item],live:{revision:1,apps:{},schedules:{santaRadio:[slot]}}}});
+   }
+   return u.pathname.startsWith('/api/')?r.abort():r.continue();
+  });
+  await page.goto('http://127.0.0.1:49382/santa-dashboard#app-welcome-banners',{waitUntil:'domcontentloaded'});
+  await page.fill('#dashboard-token','fixture-only');
+  await page.getByText('Open dashboard',{exact:true}).click();
+  await page.locator('a[href="#app-welcome-banners"]').first().click();
+  await page.locator('.app-promotions__library button').first().click();
+  const save=page.getByText('Save schedule',{exact:true});
+  assert.ok(await save.isDisabled());
+  await page.getByText('Select all three apps',{exact:true}).click();
+  const dates=page.locator('.app-promotions input[type=datetime-local]');
+  await dates.first().fill('2026-12-24T13:00');
+  await dates.last().fill('2026-12-31T23:59');
+  await page.getByText(/Time clash/).first().waitFor();
+  assert.ok(await save.isDisabled());
+  await dates.first().fill('2026-12-25T08:00');
+  await save.click();
+  await page.getByText(/Schedule saved for/).waitFor();
+  assert.equal(saved.targets.length,3);
+  assert.equal(saved.start,'2026-12-25T08:00');
+  console.log('Dashboard passed: overlap blocked, later booking submitted for all three apps');
+ } finally {await browser.close();}
+} finally {server.httpServer.close();}

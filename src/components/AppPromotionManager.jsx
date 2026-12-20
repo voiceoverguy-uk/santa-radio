@@ -31,9 +31,10 @@ export default function AppPromotionManager({ownerToken}) {
  },[file,selected,ownerToken]);
  async function run(action) {
   if(busy)return;
-  const affected=targets.filter(key=>slots[key] && (action==='cancel' ||
-    (action==='schedule' ? warnings[key] : ['off','default','publish'].includes(action) && active(key))));
-  if(affected.length && !window.confirm((action==='schedule'?'Replace':'End')+' these banner schedules?\n'+affected.map(key=>APPS[key]+' · '+slots[key].banner.title+' · '+slotTime(slots[key])).join('\n')))return;
+  if(action==='schedule' && reason){setError(reason);return;}
+  const affected=bookings.filter(slot=>targets.includes(slot.app) &&
+    (action==='cancel' ? matches(slot) : ['off','default','publish'].includes(action) && active(slot)));
+  if(affected.length && !window.confirm('End these banner schedules?\n'+affected.map(slot=>APPS[slot.app]+' · '+slot.banner.title+' · '+slotTime(slot)).join('\n')))return;
   const runID=++generation.current;setBusy(true);setError('');setNotice('');
   try {
    let response;
@@ -56,25 +57,33 @@ export default function AppPromotionManager({ownerToken}) {
   }catch(e){if(runID===generation.current)setError(e.name==='TimeoutError'?'The request timed out. Reload the library to check before retrying.':e.message);}
   finally{if(runID===generation.current)setBusy(false);}
  }
- function choose(row){
-  const keys=scheduled(row.id);
-  const first=slots[keys[0]];
-  const same=keys.every(k=>slots[k].start===first.start && slots[k].end===first.end);
-  setStart(same && first ? first.start : '');
-  setEnd(same && first ? first.end : '');
-  setTargets(same?keys:[]);
-  setSelected(row.id);setFile(null);setFields({title:row.title,label:row.label,linkURL:row.linkURL});setNotice('');setError('');}
+ function choose(row,booking){
+  const list=scheduled(row.id);
+  const first=booking||list[0];
+  const group=list.filter(slot=>slot.start===first.start && slot.end===first.end);
+  const load=booking || group.length===list.length;
+  setStart(load && first ? first.start : '');
+  setEnd(load && first ? first.end : '');
+  setTargets(load?group.map(slot=>slot.app):[]);
+  setSelected(row.id);setFile(null);setFields({title:row.title,label:row.label,linkURL:row.linkURL});setNotice('');setError('');
+ }
  const live=data?.live.apps;
  const keys=Object.keys(APPS);
- const slots=Object.fromEntries(Object.entries(data?.live.schedules||{}).filter(([,slot])=>Date.parse(slot.end+'Z')>Date.now()));
- const active=key=>slots[key] && Date.parse(slots[key].start+'Z')<=Date.now();
- const scheduled=id=>keys.filter(key=>slots[key]?.banner.id===id);
+ const bookings=keys.flatMap(app=>[].concat(data?.live.schedules?.[app]||[]).map(slot=>({...slot,app})))
+   .filter(slot=>Date.parse(slot.end+'Z')>Date.now());
+ const active=slot=>Date.parse(slot.start+'Z')<=Date.now();
+ const scheduled=id=>bookings.filter(slot=>slot.banner.id===id);
+ const future=id=>new Set(scheduled(id).filter(slot=>!active(slot)).map(slot=>slot.app)).size;
  const current=id=>keys.filter(key=>live?.[key]?.id===id);
- const warnings=Object.fromEntries(targets.map(key=>[key,slotWarning(slots[key],selected,start,end)]));
- const replacing=targets.filter(key=>warnings[key]);
+ const matches=slot=>slot.banner.id===selected && slot.start===start && slot.end===end;
+ const conflicts=bookings.filter(slot=>targets.includes(slot.app)&&slotWarning(slot,selected,start,end));
+ const reason=!item||file?'Choose a saved banner above.':dirty?'Save the banner details first.':
+   !targets.length?'Select at least one app above.':!start||!end?'Enter a start and end time.':
+   end<=start?'End must be after start.':Date.parse(end+'Z')<=Date.now()?'End must be in the future.':
+   conflicts.length?'Choose a free time or cancel the existing booking first.':'';
  useEffect(()=>{
    if(!data)return;
-   const next=Object.values(data.live.schedules||{}).flatMap(slot=>[slot.start,slot.end])
+   const next=Object.values(data.live.schedules||{}).flat().flatMap(slot=>[slot.start,slot.end])
      .map(value=>Date.parse(value+'Z')-Date.now()).filter(ms=>ms>0);
    if(!next.length)return;
    const timer=setTimeout(()=>setReload(n=>n+1),Math.min(...next,2147483000)+100);
@@ -94,9 +103,11 @@ export default function AppPromotionManager({ownerToken}) {
   {live && <div className="app-promotions__live">
     <strong>Banner schedules · GMT</strong>
     {Object.entries(APPS).map(([key,name])=>{
-      const slot=slots[key];
-      return <div key={key} className={selected && slot?.banner.id===selected?'banner-match':''}>
-        <strong>{name}</strong> · {slot ? (active(key)?'Live now':'Scheduled')+' · '+slot.banner.title+' · '+slotTime(slot) : 'No upcoming banner'}
+      const list=bookings.filter(slot=>slot.app===key);
+      return <div key={key}><strong>{name}</strong>
+        {list.length ? list.map(slot=><div key={slot.start} className={slot.banner.id===selected?'banner-match':''}>
+          {active(slot)?'Live now':'Scheduled'} · {slot.banner.title} · {slotTime(slot)}
+        </div>) : ' · No upcoming banner'}
       </div>;
     })}
   </div>}
@@ -105,7 +116,7 @@ export default function AppPromotionManager({ownerToken}) {
    <div className="app-promotions__library" aria-label="Saved banner library">
     {data.items.map(row=><button key={row.id} disabled={busy} aria-pressed={selected===row.id} onClick={()=>choose(row)}><img src={row.thumbnail} alt=""/><strong>{row.title}</strong>
      {current(row.id).length>0 && <span className="banner-state">Live now · {current(row.id).length} apps</span>}
-     {scheduled(row.id).some(k=>!active(k)) && <span className="banner-state upcoming">Scheduled · {scheduled(row.id).filter(k=>!active(k)).length} apps</span>}
+     {future(row.id)>0 && <span className="banner-state upcoming">Scheduled · {future(row.id)} apps</span>}
      {!current(row.id).length&&!scheduled(row.id).length&&<span>Not in use</span>}
     </button>)}
     <button disabled={busy} onClick={()=>{setTargets([]);setStart('');setEnd('');setSelected(null);setFile(null);setFields(EMPTY);setNotice('');}}>+ New banner</button>
@@ -113,7 +124,10 @@ export default function AppPromotionManager({ownerToken}) {
    {item && <div className="banner-selection" aria-live="polite">
      <strong>{item.title}</strong>
      <div>Live now · {current(selected).map(k=>APPS[k]).join(', ')||'None'}</div>
-     {scheduled(selected).length ? scheduled(selected).map(k=><div key={k}>{APPS[k]} · {active(k)?'Active':'Scheduled'} · {slotTime(slots[k])}</div>) : <div>No schedule for this design</div>}
+     {scheduled(selected).length ? scheduled(selected).map(slot=><div key={slot.app+slot.start}>
+       {APPS[slot.app]} · {active(slot)?'Active':'Scheduled'} · {slotTime(slot)}
+       <button type="button" disabled={busy} onClick={()=>choose(item,slot)}>Select booking</button>
+     </div>) : <div>No schedule for this design</div>}
    </div>}
    <form onSubmit={event=>{event.preventDefault();void run(file?'upload':'edit');}}>
     <fieldset disabled={busy||item?.builtIn}>
@@ -130,6 +144,11 @@ export default function AppPromotionManager({ownerToken}) {
    {preview&&<div className="app-promotions__preview"><h3>Welcome screen preview</h3><label>Preview app <select value={previewApp} onChange={e=>setPreviewApp(e.target.value)}>{Object.values(APPS).map(name=><option key={name}>{name}</option>)}</select></label><div className="app-promotions__phone"><span>{previewApp}</span><p>Your normal app splash artwork</p><img src={preview} alt={fields.label||'Banner preview'}/><div className="app-promotions__continue">Continue to {previewApp} ›</div></div><small>Layout preview. Each app retains its own splash artwork.</small></div>}
    <fieldset disabled={busy}>
     <legend>Apps to update</legend>
+    <label>Banner to schedule<select value={selected||''} disabled={dirty||!!file} onChange={e=>choose(data.items.find(row=>row.id===e.target.value))}>
+      <option value="" disabled>Choose a saved design</option>
+      {data.items.map(row=><option key={row.id} value={row.id}>{row.title}</option>)}
+    </select></label>
+    <button type="button" onClick={()=>setTargets(Object.keys(APPS))}>Select all three apps</button>
     {Object.entries(APPS).map(([key,name])=><label key={key}>
      <input type="checkbox" checked={targets.includes(key)} onChange={e=>toggleApp(key,e.target.checked)}/> {name}
     </label>)}
@@ -138,13 +157,13 @@ export default function AppPromotionManager({ownerToken}) {
      <legend>Schedule a temporary banner · GMT</legend>
      <label>Start<input type="datetime-local" value={start} onChange={e=>setStart(e.target.value)}/></label>
      <label>End<input type="datetime-local" value={end} onChange={e=>setEnd(e.target.value)}/></label>
-     <p>Each app has one slot. Saving replaces its schedule. The usual banner returns at the end.</p>
-     {replacing.length>0 && <div role="alert" className="banner-warning">
-      {replacing.map(key=><div key={key}><strong>{warnings[key]} · {APPS[key]}</strong> — {slots[key].banner.title} · {slotTime(slots[key])}</div>)}
-      Saving removes the listed slots, even if the times differ.
+     <p>Bookings can run back to back. The usual banner returns between bookings.</p>
+     {conflicts.length>0 && <div role="alert" className="banner-warning">
+       {conflicts.map(slot=><div key={slot.app+slot.start}><strong>{slotWarning(slot,selected,start,end)} · {APPS[slot.app]}</strong> — {slot.banner.title} · {slotTime(slot)}</div>)}
      </div>}
-     <button disabled={!item||dirty||!!file||!targets.length||!start||!end||end<=start} onClick={()=>void run('schedule')}>{replacing.length?'Review replacement':'Save schedule'}</button>
-     <button disabled={!targets.length||targets.some(key=>!selected||slots[key]?.banner.id!==selected)} onClick={()=>void run('cancel')}>Cancel schedule for selected apps</button>
+     <p role="status">{reason || 'Ready to schedule '+item.title+' for '+audience}</p>
+     <button type="button" disabled={!!reason} onClick={()=>void run('schedule')}>Save schedule</button>
+     <button type="button" disabled={!targets.length||targets.some(key=>!bookings.some(slot=>slot.app===key&&matches(slot)))} onClick={()=>void run('cancel')}>Cancel selected booking</button>
     </fieldset>
     <p>Immediate changes end an active schedule. Future schedules stay in place.</p>
     <button disabled={item?.builtIn||!item||dirty||!!file||!targets.length} onClick={()=>void run('publish')}>
