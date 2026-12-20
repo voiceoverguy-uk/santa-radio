@@ -144,7 +144,7 @@ export default function SantaRequestLedger({ email, onSignOut, ownerToken, embed
         {ownerToken ? <DashboardBackButton onClick={onSignOut} /> : <button className="staff-text-action" type="button" onClick={onSignOut}>Sign out</button>}</div>
       <p className="staff-kicker">A quiet little list from the message desk</p>
       <h1 id="ledger-title">Name requests</h1>
-      <p className="staff-lede">Outstanding names appear most requested first. After uploading a recording, use Send email when you are ready.
+      <p className="staff-lede">Paid and Both appear first. Unknown means no source was recorded. After uploading a recording, use Send email when you are ready.
         This keeps its counts and dates in completed history; it does not upload or change an audio file.</p>
       <div className="staff-list-switch" role="group" aria-label="Request list">
         {['outstanding', 'completed'].map(view => <button key={view} className={`staff-button${status === view ? ' primary' : ''}`}
@@ -184,7 +184,7 @@ export default function SantaRequestLedger({ email, onSignOut, ownerToken, embed
           <thead><tr><th scope="col">First name</th><th scope="col">Requests</th><th scope="col">First requested</th>
             <th scope="col">Most recent</th><th scope="col">{status === 'completed' ? 'Recorded on' : 'Action'}</th></tr></thead>
           <tbody>{result.requests.map(item => <tr key={item.id}><td>
-            <div><CopyRequestedName name={item.name} /></div>
+            <div><CopyRequestedName name={item.name} source={status === 'completed' ? undefined : item.requestSource || 'unknown'} /></div>
             {item.pronunciationNotes?.map(note => <p key={note}><strong>Pronunciation:</strong> {note}</p>)}
             {Array.isArray(item.recordingSuggestions) && item.recordingSuggestions.length > 0 && (
               <ul className="staff-recording-suggestions">

@@ -83,7 +83,16 @@ export async function listNameRequests(page, q, status = 'outstanding', all = fa
   const totalResult = await pool.query(`SELECT count(*) FROM ${table} WHERE ${where}`, params);
   const total = Number(totalResult.rows[0].count);
   page = Math.min(page, Math.max(1, Math.ceil(total / 100)));
+  // Group verified sources before pagination so a paid name cannot be buried on a later page.
+  const sources = completed ? '' : `LEFT JOIN (
+    SELECT request_key AS source_key, bool_or(source='paid') AS has_paid,
+      bool_or(source='free') AS has_free
+    FROM santa_name_request_notifications GROUP BY request_key
+  ) origins ON origins.source_key = santa_name_requests.request_key`;
   const result = await pool.query(`SELECT ${completed ? 'id::text' : 'request_key'} AS id,
+    ${completed ? '' : `CASE WHEN has_paid AND has_free THEN 'both'
+      WHEN has_paid THEN 'paid' WHEN has_free THEN 'free'
+      ELSE 'unknown' END AS "requestSource",`}
     name, request_count AS count, first_requested_at AS "firstRequestedAt",
     last_requested_at AS "lastRequestedAt", recorded_at AS "recordedAt",
     ${completed ? 'recording_suggestions' : `(SELECT COALESCE(jsonb_agg(jsonb_build_object(
@@ -92,8 +101,8 @@ export async function listNameRequests(page, q, status = 'outstanding', all = fa
       FROM santa_name_recording_suggestions s WHERE s.request_key=santa_name_requests.request_key)`} AS "recordingSuggestions",
     ${completed ? 'pronunciation_notes' : `(SELECT COALESCE(jsonb_agg(p.note ORDER BY p.note),'[]'::jsonb)
       FROM santa_name_pronunciations p WHERE p.request_key=santa_name_requests.request_key)`} AS "pronunciationNotes"
-    FROM ${table} WHERE ${where}
-    ORDER BY ${completed ? 'recorded_at DESC,id DESC' : 'request_count DESC,last_requested_at DESC,request_key'}
+    FROM ${table} ${sources} WHERE ${where}
+    ORDER BY ${completed ? 'recorded_at DESC,id DESC' : 'COALESCE(has_paid,false) DESC,request_count DESC,last_requested_at DESC,request_key'}
     ${all ? '' : 'LIMIT 100 OFFSET $2'}`, all ? [q] : [q, (page - 1) * 100]);
   return { requests: result.rows, total, page, pageSize: 100, status };
 }

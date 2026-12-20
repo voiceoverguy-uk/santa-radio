@@ -1,0 +1,15 @@
+.request-source {
+  display:inline-block;
+  margin-inline-end:.65rem;
+  padding:.24rem .55rem;
+  border-radius:999px;
+  font:700 .7rem/1.2 system-ui,sans-serif;
+  letter-spacing:.055em;
+  text-transform:uppercase;
+  vertical-align:middle;
+  color:#344054;
+  background:#e4e7ec;
+}
+.request-source[data-source="paid"] {color:#074b31;background:#a1f1c6}
+.request-source[data-source="free"] {color:#123f76;background:#bfdeff}
+.request-source[data-source="both"] {color:#512681;background:#e3ccff}
