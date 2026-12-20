@@ -11,6 +11,9 @@ try {
   await page.clock.setFixedTime(new Date('2026-12-20T15:00Z'));
   const item={id:'test',title:'Test design',label:'Test',linkURL:'https://www.santaradio.co.uk/',revision:1};
   const slot={start:'2026-12-24T12:00',end:'2026-12-24T14:00',banner:{id:'kammy',title:'Kammy'}};
+  const keys=['santaRadio','christmasRadio','fireplaceRadio'];
+  const apps=Object.fromEntries(keys.map(k=>[k,{...item,mode:'promotion'}]));
+  const schedules=Object.fromEntries(keys.map(k=>[k,[slot]]));
   let saved;
   await page.route('**/*',r=>{
    const u=new URL(r.request().url());
@@ -18,7 +21,7 @@ try {
    if(u.pathname==='/api/message-statistics')return r.fulfill({json:{names:[],requests:[],daily:[],allTime:{creations:0,downloads:0,listens:0,shares:0},votes:[],nameNotifications:[]}});
    if(u.pathname==='/api/app-promotions'){
     if(r.request().method()==='PATCH')saved=r.request().postDataJSON();
-    return r.fulfill({json:{items:[item],live:{revision:1,apps:{},schedules:{santaRadio:[slot]}}}});
+    return r.fulfill({json:{items:[item],live:{revision:1,apps,schedules}}});
    }
    return u.pathname.startsWith('/api/')?r.abort():r.continue();
   });
@@ -27,6 +30,16 @@ try {
   await page.getByText('Open dashboard',{exact:true}).click();
   await page.locator('a[href="#app-welcome-banners"]').first().click();
   await page.locator('.app-promotions__library button').first().click();
+  assert.equal(await page.locator('.banner-overview > div').count(),2);
+  assert.equal(await page.locator('.app-promotions__library .live-tick').count(),1);
+  for(const width of [390,1440]){
+   await page.setViewportSize({width,height:950});
+   const appsBox=await page.locator('.banner-editor > div').first().boundingBox();
+   const datesBox=await page.locator('.banner-dates').boundingBox();
+   console.log(width,appsBox,datesBox);
+   assert.ok(width>660 ? datesBox.x>=appsBox.x+appsBox.width : datesBox.y>=appsBox.y+appsBox.height);
+   assert.ok(await page.locator('.banner-editor').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+  }
   const save=page.getByText('Save schedule',{exact:true});
   assert.ok(await save.isDisabled());
   await page.getByText('Select all three apps',{exact:true}).click();

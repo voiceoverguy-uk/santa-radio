@@ -1,3 +1,4 @@
+import { CircleCheck, Clock } from 'lucide-react';
 import { slotWarning, slotTime } from '../lib/bannerSlots.js';
 import { useEffect, useRef, useState } from 'react';
 import './AppPromotionManager.css';
@@ -77,8 +78,8 @@ export default function AppPromotionManager({ownerToken}) {
  const current=id=>keys.filter(key=>live?.[key]?.id===id);
  const matches=slot=>slot.banner.id===selected && slot.start===start && slot.end===end;
  const conflicts=bookings.filter(slot=>targets.includes(slot.app)&&slotWarning(slot,selected,start,end));
- const reason=!item||file?'Choose a saved banner above.':dirty?'Save the banner details first.':
-   !targets.length?'Select at least one app above.':!start||!end?'Enter a start and end time.':
+ const reason=!item||file?'Choose a saved banner.':dirty?'Save the banner details first.':
+   !targets.length?'Select at least one app.':!start||!end?'Enter a start and end time.':
    end<=start?'End must be after start.':Date.parse(end+'Z')<=Date.now()?'End must be in the future.':
    conflicts.length?'Choose a free time or cancel the existing booking first.':'';
  useEffect(()=>{
@@ -89,46 +90,85 @@ export default function AppPromotionManager({ownerToken}) {
    const timer=setTimeout(()=>setReload(n=>n+1),Math.min(...next,2147483000)+100);
    return ()=>clearTimeout(timer);
  },[data]);
+ const appNames=apps=>apps.length===keys.length?'All three apps':apps.map(k=>APPS[k]).join(', ');
+ const liveGroups=[];
+ if(live)for(const key of keys){
+   const banner=live[key]||{mode:'default'};
+   const match=liveGroups.find(g=>g.banner.id===banner.id && g.banner.mode===banner.mode && g.banner.title===banner.title);
+   if(match)match.apps.push(key);
+   else liveGroups.push({banner,apps:[key]});
+ }
+ const groups=[];
+ for(const slot of [...bookings].sort((a,b)=>a.start.localeCompare(b.start))){
+   const match=groups.find(g=>g.slot.banner.id===slot.banner.id && g.slot.start===slot.start && g.slot.end===slot.end);
+   if(match)match.apps.push(slot.app);
+   else groups.push({slot,apps:[slot.app]});
+ }
  return <section className="app-promotions">
   <h2>App welcome banners</h2>
-  <p>Choose a saved design, then select the apps to update. Other apps keep their current banners.</p>
-  {live && <div className="app-promotions__live">
-   <strong>Live banners</strong>
-   {Object.entries(APPS).map(([app,name])=>{
-    const current=live[app];
-    return <div key={app} className={selected && current?.id===selected?"banner-match":""}><strong>{name}</strong> {current?.mode==='promotion'?current.title:current?.mode==='off'?'Off':'Default welcome screen'}</div>;
-   })}
-  </div>}
-  <p>Fireplace Radio on iPhone and iPad uses its own banner from 2.1 build 7. Earlier builds and Apple TV 2.0 still use Santa Radio’s selection.</p>
-  {live && <div className="app-promotions__live">
-    <strong>Banner schedules · GMT</strong>
-    {Object.entries(APPS).map(([key,name])=>{
-      const list=bookings.filter(slot=>slot.app===key);
-      return <div key={key}><strong>{name}</strong>
-        {list.length ? list.map(slot=><div key={slot.start} className={slot.banner.id===selected?'banner-match':''}>
-          {active(slot)?'Live now':'Scheduled'} · {slot.banner.title} · {slotTime(slot)}
-        </div>) : ' · No upcoming banner'}
-      </div>;
-    })}
+  {live && <div className="banner-overview">
+   {liveGroups.map(({banner,apps})=><div key={apps[0]} className={selected && selected===banner.id?'banner-match':''}>
+     {banner.mode==='off'?<strong>Off</strong>:<strong><CircleCheck className="live-tick" size={18}/> Live</strong>}
+     <span>{banner.mode==='promotion'?banner.title:banner.mode==='off'?'No banner':'Default welcome screen'}</span>
+     <span>{appNames(apps)}</span>
+   </div>)}
+   {groups.map(({slot,apps})=><div key={slot.start+apps[0]} className={selected===slot.banner.id?'banner-match':''}>
+     <strong><Clock size={16}/> {active(slot)?'Active':'Scheduled'}</strong>
+     <span>{slot.banner.builtIn?'Kammy':slot.banner.title} · {slotTime(slot)}</span>
+     <span>{appNames(apps)}</span>
+   </div>)}
   </div>}
   {error&&<p role="alert">{error} <button disabled={busy} onClick={()=>{setError('');setReload(n=>n+1);}}>Reload library</button></p>}{notice&&<p role="status">{notice}</p>}
   {!data?<p>{error?'Library unavailable. Use Reload library to retry.':'Loading your library…'}</p>:<>
    <div className="app-promotions__library" aria-label="Saved banner library">
     {data.items.map(row=><button key={row.id} disabled={busy} aria-pressed={selected===row.id} onClick={()=>choose(row)}><img src={row.thumbnail} alt=""/><strong>{row.title}</strong>
-     {current(row.id).length>0 && <span className="banner-state">Live now · {current(row.id).length} apps</span>}
-     {future(row.id)>0 && <span className="banner-state upcoming">Scheduled · {future(row.id)} apps</span>}
-     {!current(row.id).length&&!scheduled(row.id).length&&<span>Not in use</span>}
+     {current(row.id).length>0 && <span className="banner-state"><CircleCheck className="live-tick" size={17}/> Live</span>}
+     {future(row.id)>0 && <span className="banner-state upcoming"><Clock size={16}/> Scheduled</span>}
+
     </button>)}
     <button disabled={busy} onClick={()=>{setTargets([]);setStart('');setEnd('');setSelected(null);setFile(null);setFields(EMPTY);setNotice('');}}>+ New banner</button>
    </div>
-   {item && <div className="banner-selection" aria-live="polite">
-     <strong>{item.title}</strong>
-     <div>Live now · {current(selected).map(k=>APPS[k]).join(', ')||'None'}</div>
-     {scheduled(selected).length ? scheduled(selected).map(slot=><div key={slot.app+slot.start}>
-       {APPS[slot.app]} · {active(slot)?'Active':'Scheduled'} · {slotTime(slot)}
-       <button type="button" disabled={busy} onClick={()=>choose(item,slot)}>Select booking</button>
-     </div>) : <div>No schedule for this design</div>}
+   {item && groups.filter(g=>g.slot.banner.id===selected).length>1 && <div className="app-promotions__actions">
+     {groups.filter(g=>g.slot.banner.id===selected).map(({slot,apps})=>
+       <button type="button" key={slot.start+apps[0]} disabled={busy} onClick={()=>choose(item,slot)}>
+         Select {slotTime(slot)} · {appNames(apps)}
+       </button>)}
    </div>}
+   <fieldset disabled={busy}>
+    <legend>Apps and schedule · GMT</legend>
+    <div className="banner-editor">
+    <div>
+    <label>Banner<select value={selected||''} disabled={dirty||!!file} onChange={e=>choose(data.items.find(row=>row.id===e.target.value))}>
+      <option value="" disabled>Choose a saved design</option>
+      {data.items.map(row=><option key={row.id} value={row.id}>{row.title}</option>)}
+    </select></label>
+    <button type="button" onClick={()=>setTargets(Object.keys(APPS))}>Select all three apps</button>
+    {Object.entries(APPS).map(([key,name])=><label className="banner-target" key={key}>
+     <input type="checkbox" checked={targets.includes(key)} onChange={e=>toggleApp(key,e.target.checked)}/> {name}
+    </label>)}
+    {dirty&&<p>Save your changes before publishing.</p>}
+    </div>
+    <div className="banner-dates">
+     <div className="banner-times">
+     <label>Start<input type="datetime-local" value={start} onChange={e=>setStart(e.target.value)}/></label>
+     <label>End<input type="datetime-local" value={end} onChange={e=>setEnd(e.target.value)}/></label>
+     </div>
+     {conflicts.length>0 && <div role="alert" className="banner-warning">
+       {conflicts.map(slot=><div key={slot.app+slot.start}><strong>{slotWarning(slot,selected,start,end)} · {APPS[slot.app]}</strong> — {slot.banner.title} · {slotTime(slot)}</div>)}
+     </div>}
+     <p role="status">{reason || 'Ready to schedule '+item.title+' for '+audience}</p>
+     <button type="button" disabled={!!reason} onClick={()=>void run('schedule')}>Save schedule</button>
+     <button type="button" disabled={!targets.length||targets.some(key=>!bookings.some(slot=>slot.app===key&&matches(slot)))} onClick={()=>void run('cancel')}>Cancel selected booking</button>
+    </div></div>
+    <p>Immediate changes end an active schedule. Future schedules stay in place.</p>
+    <button disabled={item?.builtIn||!item||dirty||!!file||!targets.length} onClick={()=>void run('publish')}>
+     {audience ? `Publish to ${audience}` : 'Publish saved design'}
+    </button>
+    <div className="app-promotions__actions">
+     <button disabled={!targets.length} onClick={()=>void run('off')}>Turn off banners{audience && ` for ${audience}`}</button>
+     <button disabled={!targets.length} onClick={()=>void run('default')}>Restore default{audience && ` for ${audience}`}</button>
+    </div>
+   </fieldset>
    <form onSubmit={event=>{event.preventDefault();void run(file?'upload':'edit');}}>
     <fieldset disabled={busy||item?.builtIn}>
      <legend>{selected?'Saved banner details':'Add a banner to your library'}</legend>
@@ -142,38 +182,6 @@ export default function AppPromotionManager({ownerToken}) {
     </fieldset>
    </form>
    {preview&&<div className="app-promotions__preview"><h3>Welcome screen preview</h3><label>Preview app <select value={previewApp} onChange={e=>setPreviewApp(e.target.value)}>{Object.values(APPS).map(name=><option key={name}>{name}</option>)}</select></label><div className="app-promotions__phone"><span>{previewApp}</span><p>Your normal app splash artwork</p><img src={preview} alt={fields.label||'Banner preview'}/><div className="app-promotions__continue">Continue to {previewApp} ›</div></div><small>Layout preview. Each app retains its own splash artwork.</small></div>}
-   <fieldset disabled={busy}>
-    <legend>Apps to update</legend>
-    <label>Banner to schedule<select value={selected||''} disabled={dirty||!!file} onChange={e=>choose(data.items.find(row=>row.id===e.target.value))}>
-      <option value="" disabled>Choose a saved design</option>
-      {data.items.map(row=><option key={row.id} value={row.id}>{row.title}</option>)}
-    </select></label>
-    <button type="button" onClick={()=>setTargets(Object.keys(APPS))}>Select all three apps</button>
-    {Object.entries(APPS).map(([key,name])=><label key={key}>
-     <input type="checkbox" checked={targets.includes(key)} onChange={e=>toggleApp(key,e.target.checked)}/> {name}
-    </label>)}
-    {dirty&&<p>Save your changes before publishing.</p>}
-    <fieldset>
-     <legend>Schedule a temporary banner · GMT</legend>
-     <label>Start<input type="datetime-local" value={start} onChange={e=>setStart(e.target.value)}/></label>
-     <label>End<input type="datetime-local" value={end} onChange={e=>setEnd(e.target.value)}/></label>
-     <p>Bookings can run back to back. The usual banner returns between bookings.</p>
-     {conflicts.length>0 && <div role="alert" className="banner-warning">
-       {conflicts.map(slot=><div key={slot.app+slot.start}><strong>{slotWarning(slot,selected,start,end)} · {APPS[slot.app]}</strong> — {slot.banner.title} · {slotTime(slot)}</div>)}
-     </div>}
-     <p role="status">{reason || 'Ready to schedule '+item.title+' for '+audience}</p>
-     <button type="button" disabled={!!reason} onClick={()=>void run('schedule')}>Save schedule</button>
-     <button type="button" disabled={!targets.length||targets.some(key=>!bookings.some(slot=>slot.app===key&&matches(slot)))} onClick={()=>void run('cancel')}>Cancel selected booking</button>
-    </fieldset>
-    <p>Immediate changes end an active schedule. Future schedules stay in place.</p>
-    <button disabled={item?.builtIn||!item||dirty||!!file||!targets.length} onClick={()=>void run('publish')}>
-     {audience ? `Publish to ${audience}` : 'Publish saved design'}
-    </button>
-    <div className="app-promotions__actions">
-     <button disabled={!targets.length} onClick={()=>void run('off')}>Turn off banners{audience && ` for ${audience}`}</button>
-     <button disabled={!targets.length} onClick={()=>void run('default')}>Restore default{audience && ` for ${audience}`}</button>
-    </div>
-   </fieldset>
   </>}
   <details><summary>Suggested image prompt</summary><p>Replace [HEADLINE] and [OFFER] with your campaign wording.</p><textarea aria-label="Suggested image generation prompt" readOnly value={PROMPT} rows={9}/><button onClick={async()=>{try{await navigator.clipboard.writeText(PROMPT);setNotice('Image prompt copied.');}catch{setError('Select the prompt text and copy it manually.');}}}>Copy prompt</button></details>
  </section>;

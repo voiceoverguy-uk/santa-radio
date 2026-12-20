@@ -6,3 +6,25 @@
 .app-promotions .banner-state {border-radius:5px;background:#104632;color:white;padding:3px 8px;font-weight:700}
 .app-promotions .banner-state.upcoming {background:#ffedb9;color:#122d23}
 .app-promotions .banner-warning {background:#fff0dd;color:#80240e;border-left:5px solid #e89231;padding:12px;margin-bottom:12px}
+
+.app-promotions {container-type:inline-size}
+.banner-overview {margin-bottom:16px;background:#0b3026;border-radius:8px;padding:6px}
+.banner-overview > div {display:grid;grid-template-columns:125px 1fr auto;gap:10px;align-items:center;padding:8px 12px;font-size:.94rem}
+.banner-overview strong,.app-promotions .banner-state {display:inline-flex;align-items:center;gap:6px}
+.banner-overview svg {color:#eacb81}
+.app-promotions svg.live-tick {color:#09291d;fill:#76ed9b;stroke-width:2.5}
+.banner-editor {display:grid;grid-template-columns:minmax(210px, .85fr) minmax(0,1.5fr);gap:24px;margin:4px 0 14px}
+.banner-editor > div {min-width:0}
+.santa-dashboard .banner-editor label {margin:0 0 10px;min-width:0}
+.santa-dashboard .banner-editor label.banner-target {display:flex;align-items:center;gap:8px;margin:8px 0 0;cursor:pointer}
+.santa-dashboard .banner-editor label.banner-target input {width:17px;height:17px;margin:0;accent-color:#e7c24b}
+.banner-editor select {display:block;width:100%;max-width:100%;padding:9px;border-radius:5px;margin-top:6px;font:inherit}
+.banner-times {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:0 12px}
+.banner-times input {min-width:0;margin-top:6px}
+.banner-dates button {margin:6px 8px 0 0}
+.banner-dates p {font-size:.92rem}
+@container (max-width:660px) {
+  .banner-editor {grid-template-columns:minmax(0,1fr);gap:16px}
+  .banner-overview > div {grid-template-columns:1fr auto;gap:4px}
+  .banner-overview > div span:first-of-type {grid-column:1/-1;grid-row:2}
+}
