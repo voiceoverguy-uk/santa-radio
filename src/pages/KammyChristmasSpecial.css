@@ -25,3 +25,10 @@
   .kammy-tune-in { padding: 24px; }
   .kammy-awareness { padding-top: 32px; }
 }
+
+.kammy-tune-in .kammy-calendar {
+  display: flex; align-items: center; justify-content: center; gap: 9px;
+  padding: 12px; margin: -6px 0 18px; border: 1px solid #e5c784;
+  border-radius: 4px; font-weight: 700; text-decoration: none;
+}
+.kammy-calendar:hover, .kammy-calendar:focus-visible { background: #e5c78422; }

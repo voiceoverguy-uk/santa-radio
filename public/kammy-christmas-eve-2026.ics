@@ -1,0 +1,15 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Santa Radio//Christmas Eve 2026//EN
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:kammy-christmas-eve-2026@santaradio.co.uk
+DTSTAMP:20261220T180000Z
+DTSTART:20261224T120000Z
+DTEND:20261224T140000Z
+SUMMARY:Have Yourself A ‘Kammy’ Little Christmas with Chris Kamara
+LOCATION:Santa Radio
+DESCRIPTION:Listen: https://www.santaradio.co.uk/kammy-christmas-special
+URL:https://www.santaradio.co.uk/kammy-christmas-special
+END:VEVENT
+END:VCALENDAR
