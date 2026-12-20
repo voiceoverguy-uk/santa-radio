@@ -15,7 +15,7 @@ export default function KammyChristmasSpecial() {
       <p>Chris Kamara is back. Christmas Eve just got a little more Kammy.</p>
     </header>
     <figure className="kammy-artwork">
-      <img src="/images/kammy-christmas-special-2026-v2.jpg" width="1536" height="1024" fetchpriority="high" alt="Chris Kamara wearing headphones in the Santa Radio studio. Have Yourself A ‘Kammy’ Little Christmas — Christmas Eve 2026." />
+      <img src="/images/kammy-jumper-2026.jpg" width="1600" height="900" fetchpriority="high" alt="Chris Kamara in a Christmas jumper and headphones. Midday Christmas Eve on Santa Radio." />
     </figure>
     <div className="kammy-content">
       <section className="kammy-show" aria-labelledby="kammy-welcome">

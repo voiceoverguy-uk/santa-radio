@@ -1,3 +1,4 @@
+import { slotWarning, slotTime } from '../lib/bannerSlots.js';
 import { useEffect, useRef, useState } from 'react';
 import './AppPromotionManager.css';
 const PROMPT = `Create a premium festive promotional banner for the Santa Radio, Christmas Radio and Fireplace Radio app welcome screens. Size 1920 × 800 pixels, landscape, 2.4:1. Deep emerald background, polished gold border, warm Christmas lights and rich red details, matching SantaRadio.co.uk. Use large, highly legible gold lettering for: “[HEADLINE]” and “[OFFER]”. Include “SantaRadio.co.uk” in elegant gold serif lettering on a traditional red ribbon with gold edges and folded tails. A cheerful Santa with headphones and a gold microphone can sit on the right. Keep all text inside generous safe margins and readable on a phone. No phone mockup, App Store badge or extra wording. Return only the finished banner.`;
@@ -6,8 +7,8 @@ const EMPTY={title:'',label:'',linkURL:'https://www.santaradio.co.uk/'};
 export default function AppPromotionManager({ownerToken}) {
  const [data,setData]=useState(null),[selected,setSelected]=useState(null),[fields,setFields]=useState(EMPTY);
  const [file,setFile]=useState(null),[preview,setPreview]=useState(''),[busy,setBusy]=useState(false),[notice,setNotice]=useState(''),[error,setError]=useState('');
- const [start,setStart]=useState('2026-12-24T12:00');
- const [end,setEnd]=useState('2026-12-24T14:00');
+ const [start,setStart]=useState('');
+ const [end,setEnd]=useState('');
  const [targets,setTargets]=useState([]);
  const [previewApp,setPreviewApp]=useState('Santa Radio');
  const audience=targets.map(key=>APPS[key]).join(' + ');
@@ -29,7 +30,11 @@ export default function AppPromotionManager({ownerToken}) {
   return()=>{active=false;controller.abort();if(url)URL.revokeObjectURL(url);};
  },[file,selected,ownerToken]);
  async function run(action) {
-  if(busy)return;const runID=++generation.current;setBusy(true);setError('');setNotice('');
+  if(busy)return;
+  const affected=targets.filter(key=>slots[key] && (action==='cancel' ||
+    (action==='schedule' ? warnings[key] : ['off','default','publish'].includes(action) && active(key))));
+  if(affected.length && !window.confirm((action==='schedule'?'Replace':'End')+' these banner schedules?\n'+affected.map(key=>APPS[key]+' · '+slots[key].banner.title+' · '+slotTime(slots[key])).join('\n')))return;
+  const runID=++generation.current;setBusy(true);setError('');setNotice('');
   try {
    let response;
    if(action==='upload'){
@@ -51,8 +56,30 @@ export default function AppPromotionManager({ownerToken}) {
   }catch(e){if(runID===generation.current)setError(e.name==='TimeoutError'?'The request timed out. Reload the library to check before retrying.':e.message);}
   finally{if(runID===generation.current)setBusy(false);}
  }
- function choose(row){setSelected(row.id);setFile(null);setFields({title:row.title,label:row.label,linkURL:row.linkURL});setNotice('');setError('');}
+ function choose(row){
+  const keys=scheduled(row.id);
+  const first=slots[keys[0]];
+  const same=keys.every(k=>slots[k].start===first.start && slots[k].end===first.end);
+  setStart(same && first ? first.start : '');
+  setEnd(same && first ? first.end : '');
+  setTargets(same?keys:[]);
+  setSelected(row.id);setFile(null);setFields({title:row.title,label:row.label,linkURL:row.linkURL});setNotice('');setError('');}
  const live=data?.live.apps;
+ const keys=Object.keys(APPS);
+ const slots=Object.fromEntries(Object.entries(data?.live.schedules||{}).filter(([,slot])=>Date.parse(slot.end+'Z')>Date.now()));
+ const active=key=>slots[key] && Date.parse(slots[key].start+'Z')<=Date.now();
+ const scheduled=id=>keys.filter(key=>slots[key]?.banner.id===id);
+ const current=id=>keys.filter(key=>live?.[key]?.id===id);
+ const warnings=Object.fromEntries(targets.map(key=>[key,slotWarning(slots[key],selected,start,end)]));
+ const replacing=targets.filter(key=>warnings[key]);
+ useEffect(()=>{
+   if(!data)return;
+   const next=Object.values(data.live.schedules||{}).flatMap(slot=>[slot.start,slot.end])
+     .map(value=>Date.parse(value+'Z')-Date.now()).filter(ms=>ms>0);
+   if(!next.length)return;
+   const timer=setTimeout(()=>setReload(n=>n+1),Math.min(...next,2147483000)+100);
+   return ()=>clearTimeout(timer);
+ },[data]);
  return <section className="app-promotions">
   <h2>App welcome banners</h2>
   <p>Choose a saved design, then select the apps to update. Other apps keep their current banners.</p>
@@ -60,28 +87,38 @@ export default function AppPromotionManager({ownerToken}) {
    <strong>Live banners</strong>
    {Object.entries(APPS).map(([app,name])=>{
     const current=live[app];
-    return <div key={app}><strong>{name}</strong> {current?.mode==='promotion'?current.title:current?.mode==='off'?'Off':'Default welcome screen'}</div>;
+    return <div key={app} className={selected && current?.id===selected?"banner-match":""}><strong>{name}</strong> {current?.mode==='promotion'?current.title:current?.mode==='off'?'Off':'Default welcome screen'}</div>;
    })}
   </div>}
   <p>Fireplace Radio on iPhone and iPad uses its own banner from 2.1 build 7. Earlier builds and Apple TV 2.0 still use Santa Radio’s selection.</p>
   {live && <div className="app-promotions__live">
     <strong>Banner schedules · GMT</strong>
     {Object.entries(APPS).map(([key,name])=>{
-      const slot=data.live.schedules[key];
-      return <div key={key}>{name} · {slot && Date.parse(slot.end+'Z')>Date.now()
-        ? slot.banner.title+' · '+slot.start.replace('T',' ')+' – '+slot.end.replace('T',' ') : 'No upcoming banner'}</div>;
+      const slot=slots[key];
+      return <div key={key} className={selected && slot?.banner.id===selected?'banner-match':''}>
+        <strong>{name}</strong> · {slot ? (active(key)?'Live now':'Scheduled')+' · '+slot.banner.title+' · '+slotTime(slot) : 'No upcoming banner'}
+      </div>;
     })}
   </div>}
   {error&&<p role="alert">{error} <button disabled={busy} onClick={()=>{setError('');setReload(n=>n+1);}}>Reload library</button></p>}{notice&&<p role="status">{notice}</p>}
   {!data?<p>{error?'Library unavailable. Use Reload library to retry.':'Loading your library…'}</p>:<>
    <div className="app-promotions__library" aria-label="Saved banner library">
-    {data.items.map(row=><button key={row.id} disabled={busy} aria-pressed={selected===row.id} onClick={()=>choose(row)}><img src={row.thumbnail} alt=""/><strong>{row.title}</strong>{Object.keys(APPS).filter(key=>live?.[key]?.id===row.id).map(key=><span key={key}>Live on {APPS[key]}</span>)}</button>)}
-    <button disabled={busy} onClick={()=>{setSelected(null);setFile(null);setFields(EMPTY);setNotice('');}}>+ New banner</button>
+    {data.items.map(row=><button key={row.id} disabled={busy} aria-pressed={selected===row.id} onClick={()=>choose(row)}><img src={row.thumbnail} alt=""/><strong>{row.title}</strong>
+     {current(row.id).length>0 && <span className="banner-state">Live now · {current(row.id).length} apps</span>}
+     {scheduled(row.id).some(k=>!active(k)) && <span className="banner-state upcoming">Scheduled · {scheduled(row.id).filter(k=>!active(k)).length} apps</span>}
+     {!current(row.id).length&&!scheduled(row.id).length&&<span>Not in use</span>}
+    </button>)}
+    <button disabled={busy} onClick={()=>{setTargets([]);setStart('');setEnd('');setSelected(null);setFile(null);setFields(EMPTY);setNotice('');}}>+ New banner</button>
    </div>
+   {item && <div className="banner-selection" aria-live="polite">
+     <strong>{item.title}</strong>
+     <div>Live now · {current(selected).map(k=>APPS[k]).join(', ')||'None'}</div>
+     {scheduled(selected).length ? scheduled(selected).map(k=><div key={k}>{APPS[k]} · {active(k)?'Active':'Scheduled'} · {slotTime(slots[k])}</div>) : <div>No schedule for this design</div>}
+   </div>}
    <form onSubmit={event=>{event.preventDefault();void run(file?'upload':'edit');}}>
     <fieldset disabled={busy||item?.builtIn}>
      <legend>{selected?'Saved banner details':'Add a banner to your library'}</legend>
-     <label>Banner image (PNG, JPEG or WebP, up to 4 MB)<input type="file" accept="image/png,image/jpeg,image/webp" onChange={event=>{const next=event.target.files?.[0];if(!next)return;if(next.size>4*1024*1024){setError('Choose an image under 4 MB.');return;}setSelected(null);setFile(next);setError('');}}/></label>
+     <label>Banner image (PNG, JPEG or WebP, up to 4 MB)<input type="file" accept="image/png,image/jpeg,image/webp" onChange={event=>{const next=event.target.files?.[0];if(!next)return;if(next.size>4*1024*1024){setError('Choose an image under 4 MB.');return;}setTargets([]);setStart('');setEnd('');setSelected(null);setFile(next);setError('');}}/></label>
      <p><strong>Recommended size: 1920 × 800 pixels (2.4:1).</strong> Minimum 960 × 400. Keep text large and away from the edges.</p>
      <label>Library title<input value={fields.title} maxLength={100} required onChange={e=>setFields({...fields,title:e.target.value})} placeholder="Black Friday 50% off"/></label>
      <label>Link when tapped<input type="url" value={fields.linkURL} required onChange={e=>setFields({...fields,linkURL:e.target.value})}/></label>
@@ -102,8 +139,12 @@ export default function AppPromotionManager({ownerToken}) {
      <label>Start<input type="datetime-local" value={start} onChange={e=>setStart(e.target.value)}/></label>
      <label>End<input type="datetime-local" value={end} onChange={e=>setEnd(e.target.value)}/></label>
      <p>Each app has one slot. Saving replaces its schedule. The usual banner returns at the end.</p>
-     <button disabled={!item||dirty||!!file||!targets.length||!start||!end||end<=start} onClick={()=>void run('schedule')}>Save schedule</button>
-     <button disabled={!targets.length} onClick={()=>void run('cancel')}>Cancel schedule for selected apps</button>
+     {replacing.length>0 && <div role="alert" className="banner-warning">
+      {replacing.map(key=><div key={key}><strong>{warnings[key]} · {APPS[key]}</strong> — {slots[key].banner.title} · {slotTime(slots[key])}</div>)}
+      Saving removes the listed slots, even if the times differ.
+     </div>}
+     <button disabled={!item||dirty||!!file||!targets.length||!start||!end||end<=start} onClick={()=>void run('schedule')}>{replacing.length?'Review replacement':'Save schedule'}</button>
+     <button disabled={!targets.length||targets.some(key=>!selected||slots[key]?.banner.id!==selected)} onClick={()=>void run('cancel')}>Cancel schedule for selected apps</button>
     </fieldset>
     <p>Immediate changes end an active schedule. Future schedules stay in place.</p>
     <button disabled={item?.builtIn||!item||dirty||!!file||!targets.length} onClick={()=>void run('publish')}>
