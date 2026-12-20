@@ -5,5 +5,5 @@ export function slotWarning(slot,id,start,end) {
 
 export function slotTime(slot) {
   const date = value => new Date(value+'Z').toLocaleDateString('en-GB',{timeZone:'UTC',day:'numeric',month:'short',year:'numeric'});
-  return date(slot.start)+' · '+slot.start.slice(11)+'–'+(date(slot.start)===date(slot.end)?'':date(slot.end)+' ')+slot.end.slice(11)+' GMT';
+  return date(slot.start)+' · '+slot.start.slice(11)+' – '+(date(slot.start)===date(slot.end)?'':date(slot.end)+' ')+slot.end.slice(11)+' GMT';
 }
