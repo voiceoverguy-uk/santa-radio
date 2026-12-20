@@ -73,6 +73,7 @@ export default function Home({ shareOffer }) {
           <p><Headphones aria-hidden="true" /><strong>5M+</strong><span>listeners over 11 years</span></p>
         </div>
       </HomeHero>
+      <HomeKammy liveSlot />
       <HomepageSantaStudio />
       <SantaTrackerBanner />
       <YouTubeSection />

@@ -30,7 +30,7 @@ test('anonymous clients cannot read drafts or write, and errors stay uncached',a
   assert.equal((await fetch(base,{method:'PATCH',headers:{Authorization:'Bearer test',Origin:'https://evil.test','Content-Type':'application/json'},body:'{}'})).status,403);
   const draft=await fetch(base+'?image=x');assert.equal(draft.status,404);assert.match(draft.headers.get('cache-control'),/no-store/);
   assert.equal((await fetch(base+'?view=manage',{headers:{Authorization:'Bearer test'}})).status,200);
-  const pub=await fetch(base+'?app=santaRadio');assert.equal((await pub.json()).mode,'default');assert.match(pub.headers.get('cache-control'),/s-maxage=30/);
+  const pub=await fetch(base+'?app=santaRadio');assert.equal((await pub.json()).mode,'default');assert.match(pub.headers.get('cache-control'),/no-store/);
   assert.equal((await fetch(base,{method:'PATCH',headers:{Authorization:'Bearer test','Content-Type':'application/json'},body:'{"action":"off"}'})).status,200);
   assert(calls.includes('off'));
  }finally{await new Promise(r=>server.close(r));}
@@ -45,7 +45,7 @@ if(process.env.PROMOTION_PGLITE_MODULE) test('library, publication snapshots, dr
   const image=await sharp({create:{width:960,height:400,channels:3,background:'green'}}).png().toBuffer();
   const fields={title:'First',label:'First offer',linkURL:'https://www.santaradio.co.uk/'};
   const a=await addPromotion(image,fields,pool);const b=await addPromotion(image,{...fields,title:'Second'},pool);
-  assert.equal((await promotionLibrary(pool)).items.length,2);
+  assert.equal((await promotionLibrary(pool)).items.length,3);
   await assert.rejects(()=>promotionImage(a.id,false,pool),/not found/);
   assert((await promotionImage(a.id,true,pool)).length>0);
   const legacy={mode:'promotion',id:a.id,...fields,santaRadio:true,christmasRadio:false,width:960,height:400};
@@ -67,7 +67,7 @@ if(process.env.PROMOTION_PGLITE_MODULE) test('library, publication snapshots, dr
   assert.equal((await publicPromotion('santaRadio',pool)).label,'Changed draft');
   await publishPromotion({action:'off',targets:['santaRadio'],liveRevision:3},pool);assert.equal((await publicPromotion('santaRadio',pool)).mode,'off');
   await publishPromotion({action:'default',targets:['santaRadio'],liveRevision:4},pool);assert.equal((await publicPromotion('santaRadio',pool)).mode,'default');
-  assert.equal((await promotionLibrary(pool)).items.length,2);
+  assert.equal((await promotionLibrary(pool)).items.length,3);
   for(const targets of [[],undefined,['unknown'],['santaRadio','bad']])
    await assert.rejects(()=>publishPromotion({action:'off',targets,liveRevision:5},pool),/Select at least/);
   await publishPromotion({action:'publish',targets:['fireplaceRadio'],id:b.id,revision:1,liveRevision:5},pool);
@@ -82,5 +82,31 @@ if(process.env.PROMOTION_PGLITE_MODULE) test('library, publication snapshots, dr
   await publishPromotion({action:'default',targets:['fireplaceRadio'],liveRevision:7},pool);
   assert.equal((await publicPromotion('fireplaceRadio',pool)).mode,'default');
   assert.equal((await publicPromotion('christmasRadio',pool)).label,'Changed draft');
+ const liveRevision=(await promotionLibrary(pool)).live.revision;
+  const slot={action:'schedule',targets:['santaRadio'],liveRevision,id:'bb202612-2400-4000-8000-000000000026',start:'2020-01-01T12:00',end:'2099-01-01T13:00'};
+  await assert.rejects(()=>publishPromotion({...slot,end:slot.start},pool),/valid GMT/);
+  await publishPromotion(slot,pool);
+  assert.match((await publicPromotion('santaRadio',pool)).label,/Kamara/);
+  assert.equal((await publicPromotion('christmasRadio',pool)).label,'Changed draft');
+  await publishPromotion({...slot,action:'cancel',liveRevision:liveRevision+1},pool);
+  assert.equal((await publicPromotion('santaRadio',pool)).mode,'default');
  }finally{await db.close();}
+});
+
+test('Kammy takes over all three apps only during the GMT show',async t=>{
+ const pool={query:async()=>({rows:[{campaign:{mode:'default'}}]})};
+ for(const [time,active] of [['11:59:59',false],['12:00:00',true],['13:59:59',true],['14:00:00',false]]) {
+  t.mock.method(Date,'now',()=>Date.parse('2026-12-24T'+time+'Z'));
+  for(const app of ['santaRadio','christmasRadio','fireplaceRadio']) {
+   const result=await publicPromotion(app,pool);
+   assert.equal(result.mode,active?'promotion':'default');
+   if(active){
+    const id=new URL(result.imageURL).searchParams.get('image');
+    assert.equal(id,'bb202612-2400-4000-8000-000000000026');
+    const meta=await sharp(await promotionImage(id,false,pool)).metadata();
+    assert.deepEqual([meta.width,meta.height,meta.format],[1920,800,'jpeg']);
+   }
+  }
+  t.mock.restoreAll();
+ }
 });

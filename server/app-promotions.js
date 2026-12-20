@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import sharp from 'sharp';
 import { databasePool } from './name-request-store.js';
@@ -47,12 +48,35 @@ function appSelections(campaign) {
  };
 }
 
+const kammy = {
+ id:'bb202612-2400-4000-8000-000000000026',builtIn:true, mode:'promotion', title:'Kammy · On air now', revision:1,
+ label:'Chris Kamara is on air now on Santa Radio.', width:1920, height:800,
+ thumbnail:'/kammy-on-air.jpg', linkURL:'https://www.santaradio.co.uk/kammy-christmas-special'
+};
+function schedulesFor(stored) {
+ return stored?.schedules ?? Object.fromEntries(apps.map(app=>[app,{
+  start:'2026-12-24T12:00', end:'2026-12-24T14:00', banner:kammy
+ }]));
+}
+function effectiveApps(stored, now=Date.now()) {
+ const selections={...appSelections(stored)};
+ for(const [app,slot] of Object.entries(schedulesFor(stored))) {
+  if(Date.parse(slot.start+'Z')<=now && now<Date.parse(slot.end+'Z')) selections[app]=slot.banner;
+ }
+ return selections;
+}
+function validMinute(value) {
+ if(typeof value!=='string'||!/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(value))return false;
+ const time=Date.parse(value+'Z');
+ return Number.isFinite(time)&&new Date(time).toISOString().slice(0,16)===value;
+}
+
 export async function promotionLibrary(pool=databasePool()) {
  const [library,live]=await Promise.all([
   pool.query(`SELECT ${fieldsSQL},thumbnail FROM santa_app_promotions ORDER BY created_at DESC LIMIT 100`),
   pool.query('SELECT campaign,revision,updated_at AS "updatedAt" FROM santa_app_promotion_live WHERE singleton')]);
  const state = live.rows[0] || {revision:0};
- return {items:library.rows.map(({thumbnail,...row})=>({...row,thumbnail:`data:image/jpeg;base64,${Buffer.from(thumbnail).toString('base64')}`})),live:{revision:state.revision,updatedAt:state.updatedAt,apps:appSelections(state.campaign)}};
+ return {items:library.rows.map(({thumbnail,...row})=>({...row,thumbnail:`data:image/jpeg;base64,${Buffer.from(thumbnail).toString('base64')}`})).concat(kammy),live:{schedules:schedulesFor(state.campaign),revision:state.revision,updatedAt:state.updatedAt,apps:effectiveApps(state.campaign)}};
 }
 export async function addPromotion(buffer,body,pool=databasePool()) {
  const fields=promotionFields(body),image=await preparePromotionImage(buffer);
@@ -86,15 +110,27 @@ export async function publishPromotion(body,pool=databasePool()) {
   }
   const selections = appSelections(live.rows[0].campaign);
   let campaign={mode:body.action==='default'?'default':'off'};
-  if(body.action==='publish') {
+  const schedules=schedulesFor(live.rows[0].campaign);
+  if(body.action==='schedule' && (!validMinute(body.start)||!validMinute(body.end)||body.end<=body.start||Date.parse(body.end+'Z')<=Date.now()))
+   throw promotionError('Choose a valid GMT range ending in the future.');
+  if(body.action==='schedule' && body.id===kammy.id) campaign=kammy;
+  else if(['publish','schedule'].includes(body.action)) {
    if(!validID(body.id)||!Number.isInteger(body.revision))throw promotionError('Select a saved banner and at least one app.');
    const item=await client.query(`SELECT ${fieldsSQL} FROM santa_app_promotions WHERE id=$1 AND revision=$2 FOR UPDATE`,[body.id,body.revision]);
    if(!item.rows[0])throw promotionError('The saved banner changed. Reload it before publishing.',409);
    const row=item.rows[0];campaign={mode:'promotion',id:row.id,title:row.title,label:row.label,linkURL:row.linkURL,width:row.width,height:row.height};
    await client.query('UPDATE santa_app_promotions SET ever_published=true WHERE id=$1',[row.id]);
-  }else if(!['off','default'].includes(body.action))throw promotionError('Unknown action.');
-  for (const app of targets) selections[app] = campaign;
-  await client.query('UPDATE santa_app_promotion_live SET campaign=$1,revision=revision+1,updated_at=now() WHERE singleton',[JSON.stringify({apps:selections})]);
+  }else if(!['off','default','cancel'].includes(body.action))throw promotionError('Unknown action.');
+  for (const app of targets) {
+   if(body.action==='schedule') schedules[app]={start:body.start,end:body.end,banner:campaign};
+   else if(body.action==='cancel') delete schedules[app];
+   else {
+    selections[app]=campaign;
+    const slot=schedules[app];
+    if(slot && Date.parse(slot.start+'Z')<=Date.now()) delete schedules[app];
+   }
+  }
+  await client.query('UPDATE santa_app_promotion_live SET campaign=$1,revision=revision+1,updated_at=now() WHERE singleton',[JSON.stringify({apps:selections,schedules})]);
   await client.query('COMMIT');
  }catch(e){await client.query('ROLLBACK');throw e;}finally{client.release();}
 }
@@ -102,12 +138,13 @@ export async function publicPromotion(app,pool=databasePool()) {
  if(!apps.includes(app))throw promotionError('Unknown app.');
  const result=await pool.query('SELECT campaign,revision FROM santa_app_promotion_live WHERE singleton');
  const {campaign:stored,revision=0}=result.rows[0]||{};
- const campaign=appSelections(stored)[app];
+ const campaign=effectiveApps(stored)[app];
  if(!campaign||campaign.mode==='default')return {version:1,revision,mode:'default'};
  if(campaign.mode==='off')return {version:1,revision,mode:'off'};
  return {version:1,revision,mode:'promotion',label:campaign.label,linkURL:campaign.linkURL,width:campaign.width,height:campaign.height,imageURL:`https://www.santaradio.co.uk/api/app-promotions?image=${campaign.id}`};
 }
 export async function promotionImage(id,owner,pool=databasePool()) {
+ if(id===kammy.id)return readFile(new URL('../public/kammy-on-air.jpg',import.meta.url));
  if(!validID(id))throw promotionError('Image not found.',404);
  const result=await pool.query('SELECT image_data FROM santa_app_promotions WHERE id=$1 AND (ever_published OR $2)',[id,owner]);
  if(!result.rows[0])throw promotionError('Image not found.',404);

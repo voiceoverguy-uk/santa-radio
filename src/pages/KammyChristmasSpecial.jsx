@@ -1,13 +1,16 @@
+import { useKammyTime } from '../components/HomeKammy.jsx';
+import { showTime, start, end } from '../lib/kammyTime.js';
 import { Link } from 'react-router-dom';
 import { useRadio } from '../components/RadioProvider.jsx';
 import './KammyChristmasSpecial.css';
 
 export default function KammyChristmasSpecial() {
+  const now = useKammyTime();
   const { status, togglePlay, error } = useRadio();
   const active = status === 'playing' || status === 'loading';
   return <main className="kammy-page">
     <header className="kammy-intro">
-      <p className="kammy-eyebrow">Santa Radio · Christmas Eve 2026</p>
+      <p className="kammy-eyebrow">Santa Radio · {showTime(now)}</p>
       <h1>Have Yourself A <em>‘Kammy’</em> Little Christmas</h1>
       <p>Chris Kamara is back. Christmas Eve just got a little more Kammy.</p>
     </header>
@@ -19,14 +22,14 @@ export default function KammyChristmasSpecial() {
         <div>
           <p className="kammy-eyebrow">A familiar voice. A festive welcome.</p>
           <h2 id="kammy-welcome">Christmas Eve with Kammy</h2>
-          <p>We’re delighted to welcome Chris Kamara back to Santa Radio for another Christmas Eve show. Join us on 24 December for <strong>Have Yourself A ‘Kammy’ Little Christmas</strong>.</p>
+          <p>We’re delighted to welcome Chris Kamara back to Santa Radio for another Christmas Eve show. {now < start ? 'Join us on 24 December for' : now < end ? 'Listen now to' : 'Thanks for joining us for'} <strong>Have Yourself A ‘Kammy’ Little Christmas</strong>.</p>
           <p>Known and loved as Kammy, the former footballer and broadcaster is part of our Santa Radio Christmas once again. Whether you’re wrapping the last presents or settling in for the evening, we’d love you to join us.</p>
         </div>
         <aside className="kammy-tune-in" aria-label="Show details">
-          <p className="kammy-eyebrow">Save the date</p>
+          <p className="kammy-eyebrow">{now < start ? 'Save the date' : now < end ? 'On air now' : 'Show finished'}</p>
           <h2><time dateTime="2026-12-24">24 December 2026</time></h2>
           <p>Christmas Eve · Santa Radio</p>
-          <p className="kammy-time-note">Show time to be announced here.</p>
+          <p className="kammy-time-note">12pm – 2pm GMT</p>
           <button type="button" onClick={togglePlay}>{status === 'loading' ? 'Cancel loading' : active ? 'Pause Santa Radio' : 'Listen to Santa Radio'}</button>
           {error && <p role="alert">{error}</p>}
           <Link to="/apps">Get the free Santa Radio app</Link>

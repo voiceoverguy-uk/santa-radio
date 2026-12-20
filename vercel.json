@@ -131,6 +131,7 @@
       "maxDuration": 30
     },
     "api/app-promotions.js": {
+      "includeFiles": "public/kammy-on-air.jpg",
       "installCommand": "",
       "maxDuration": 30
     },

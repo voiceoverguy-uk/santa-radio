@@ -25,7 +25,7 @@ export function createAppPromotionsHandler({authorize=validOwnerToken,library=pr
    }
    if(req.method==='GET'&&req.query.view!=='manage') {
     const result=await publicConfig(req.query.app);
-    return res.set('Cache-Control','public, max-age=0, s-maxage=30').json(result);
+    return res.json(result);
    }
    if(req.method==='POST')await add(req.body,{title:req.query.title,label:req.query.label,linkURL:req.query.linkURL});
    if(req.method==='PATCH') {

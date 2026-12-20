@@ -6,6 +6,8 @@ const EMPTY={title:'',label:'',linkURL:'https://www.santaradio.co.uk/'};
 export default function AppPromotionManager({ownerToken}) {
  const [data,setData]=useState(null),[selected,setSelected]=useState(null),[fields,setFields]=useState(EMPTY);
  const [file,setFile]=useState(null),[preview,setPreview]=useState(''),[busy,setBusy]=useState(false),[notice,setNotice]=useState(''),[error,setError]=useState('');
+ const [start,setStart]=useState('2026-12-24T12:00');
+ const [end,setEnd]=useState('2026-12-24T14:00');
  const [targets,setTargets]=useState([]);
  const [previewApp,setPreviewApp]=useState('Santa Radio');
  const audience=targets.map(key=>APPS[key]).join(' + ');
@@ -33,12 +35,15 @@ export default function AppPromotionManager({ownerToken}) {
    if(action==='upload'){
     if(!file)throw Error('Choose a banner image first.');
     response=await fetch(`/api/app-promotions?${new URLSearchParams(fields)}`,{method:'POST',headers:{...headers,'Content-Type':file.type},body:file,signal:AbortSignal.timeout(30000)});
-   }else response=await fetch('/api/app-promotions',{method:'PATCH',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify({action,id:selected,revision:item?.revision,liveRevision:data?.live.revision,...fields,targets}),signal:AbortSignal.timeout(15000)});
+   }else response=await fetch('/api/app-promotions',{method:'PATCH',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify({action,id:selected,revision:item?.revision,liveRevision:data?.live.revision,...fields,targets,start,end}),signal:AbortSignal.timeout(15000)});
    const result=await response.json();if(!response.ok)throw Error(result.error||'Could not save the banner.');
    if(runID!==generation.current)return;
    setData(result);
    if(action==='upload'){const saved=result.items[0];setSelected(saved.id);setFields({title:saved.title,label:saved.label,linkURL:saved.linkURL});setFile(null);}
-   if (['publish','off','default'].includes(action)) {
+   if(action==='schedule'||action==='cancel'){
+    setNotice((action==='schedule'?'Schedule saved for ':'Schedule cancelled for ')+audience);
+    setTargets([]);
+   } else if (['publish','off','default'].includes(action)) {
     const message={publish:'Banner published',off:'Promotions turned off',default:'Welcome design restored'};
     setNotice(`${message[action]} for ${audience}. Allow 30 seconds, then relaunch the app.`);
     setTargets([]);
@@ -59,6 +64,14 @@ export default function AppPromotionManager({ownerToken}) {
    })}
   </div>}
   <p>Fireplace Radio on iPhone and iPad uses its own banner from 2.1 build 7. Earlier builds and Apple TV 2.0 still use Santa Radio’s selection.</p>
+  {live && <div className="app-promotions__live">
+    <strong>Banner schedules · GMT</strong>
+    {Object.entries(APPS).map(([key,name])=>{
+      const slot=data.live.schedules[key];
+      return <div key={key}>{name} · {slot && Date.parse(slot.end+'Z')>Date.now()
+        ? slot.banner.title+' · '+slot.start.replace('T',' ')+' – '+slot.end.replace('T',' ') : 'No upcoming banner'}</div>;
+    })}
+  </div>}
   {error&&<p role="alert">{error} <button disabled={busy} onClick={()=>{setError('');setReload(n=>n+1);}}>Reload library</button></p>}{notice&&<p role="status">{notice}</p>}
   {!data?<p>{error?'Library unavailable. Use Reload library to retry.':'Loading your library…'}</p>:<>
    <div className="app-promotions__library" aria-label="Saved banner library">
@@ -66,7 +79,7 @@ export default function AppPromotionManager({ownerToken}) {
     <button disabled={busy} onClick={()=>{setSelected(null);setFile(null);setFields(EMPTY);setNotice('');}}>+ New banner</button>
    </div>
    <form onSubmit={event=>{event.preventDefault();void run(file?'upload':'edit');}}>
-    <fieldset disabled={busy}>
+    <fieldset disabled={busy||item?.builtIn}>
      <legend>{selected?'Saved banner details':'Add a banner to your library'}</legend>
      <label>Banner image (PNG, JPEG or WebP, up to 4 MB)<input type="file" accept="image/png,image/jpeg,image/webp" onChange={event=>{const next=event.target.files?.[0];if(!next)return;if(next.size>4*1024*1024){setError('Choose an image under 4 MB.');return;}setSelected(null);setFile(next);setError('');}}/></label>
      <p><strong>Recommended size: 1920 × 800 pixels (2.4:1).</strong> Minimum 960 × 400. Keep text large and away from the edges.</p>
@@ -84,7 +97,16 @@ export default function AppPromotionManager({ownerToken}) {
      <input type="checkbox" checked={targets.includes(key)} onChange={e=>toggleApp(key,e.target.checked)}/> {name}
     </label>)}
     {dirty&&<p>Save your changes before publishing.</p>}
-    <button disabled={!item||dirty||!!file||!targets.length} onClick={()=>void run('publish')}>
+    <fieldset>
+     <legend>Schedule a temporary banner · GMT</legend>
+     <label>Start<input type="datetime-local" value={start} onChange={e=>setStart(e.target.value)}/></label>
+     <label>End<input type="datetime-local" value={end} onChange={e=>setEnd(e.target.value)}/></label>
+     <p>Each app has one slot. Saving replaces its schedule. The usual banner returns at the end.</p>
+     <button disabled={!item||dirty||!!file||!targets.length||!start||!end||end<=start} onClick={()=>void run('schedule')}>Save schedule</button>
+     <button disabled={!targets.length} onClick={()=>void run('cancel')}>Cancel schedule for selected apps</button>
+    </fieldset>
+    <p>Immediate changes end an active schedule. Future schedules stay in place.</p>
+    <button disabled={item?.builtIn||!item||dirty||!!file||!targets.length} onClick={()=>void run('publish')}>
      {audience ? `Publish to ${audience}` : 'Publish saved design'}
     </button>
     <div className="app-promotions__actions">
