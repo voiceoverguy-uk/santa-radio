@@ -37,9 +37,9 @@ export default function HomeKammy({ liveSlot = false }) {
   </section>;
   return <section className="home-kammy" aria-labelledby="home-kammy-title">
     <Link className="home-kammy__feature" to="/kammy-christmas-special">
-      <img className="home-kammy__artwork" src="/images/kammy-christmas-special-2026-v2.jpg"
+      <img className="home-kammy__artwork" src="/images/kammy-home-jumper-2026.jpg"
         width="1536" height="1024" loading="lazy"
-        alt="Chris Kamara in the studio: Have Yourself A ‘Kammy’ Little Christmas on Santa Radio, Christmas Eve 2026." />
+        alt="Chris Kamara in a red Christmas jumper in the studio: Have Yourself A ‘Kammy’ Little Christmas on Santa Radio, Christmas Eve 2026." />
       <div className="home-kammy__copy">
         <p className="home-kammy__eyebrow">{showTime(now)}</p>
         <h2 id="home-kammy-title">Christmas Eve just got a little more <em>Kammy.</em></h2>
