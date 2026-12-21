@@ -1,3 +1,4 @@
+import { useMusicCatalogue } from '../hooks/useCatalogueArtwork.js';
 import { useEffect, useId, useRef, useState } from 'react';
 import { matchLiveSong } from '../data/matchLiveSong.js';
 import './LiveLyrics.css';
@@ -25,7 +26,8 @@ export default function LiveLyrics({ metadata, suppressed = false }) {
   const reader = useRef(null);
   const titleId = useId();
   const track = metadata.currentStatus === 'ready' ? metadata.current : null;
-  const result = matchLiveSong(track);
+  const catalogue = useMusicCatalogue();
+  const result = matchLiveSong(track, catalogue);
   const title = result.song?.song || track?.title;
   const artist = result.song?.artist || track?.artist;
   const waiting = !track;

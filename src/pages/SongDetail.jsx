@@ -2,7 +2,8 @@ import { useArtistBackground } from '../hooks/useArtistBackground.js';
 import { useParams, Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import findSong from '../data/findSong';
-import { songNeighbours } from '../seo/catalogue.js';
+import { useMusicCatalogue, useCatalogueArtwork } from '../hooks/useCatalogueArtwork.js';
+import { songNeighbours, compareSongs } from '../seo/catalogue.js';
 import relatedSongs from '../data/relatedSongs.js';
 import './SongDetail.css';
 import PageSeo from '../seo/PageSeo.jsx';
@@ -48,9 +49,13 @@ function SongNavigation({ previous, next, bottom = false }) {
 
 export default function SongDetail() {
   const { slug } = useParams();
-  const song = findSong(slug);
+  const catalogue = useMusicCatalogue();
+  const artwork = useCatalogueArtwork();
+  const managedPage = /^\d{5,}-/.test(slug);
+  const song = managedPage ? catalogue.find(s => s.id + '-' + s.link === slug) : findSong(slug);
   const background = useArtistBackground(song);
-  const moreSongs = relatedSongs(song);
+  const moreSongs = relatedSongs(song, catalogue);
+  if (!song && managedPage && !artwork.gallery && !artwork.failed) return <main role="status">Loading song…</main>;
 
   if (!song) {
     return (
@@ -71,7 +76,7 @@ export default function SongDetail() {
   }
 
   const songSlug = `${song.id}-${song.link}`;
-  const { previous, next } = songNeighbours(song);
+  const { previous, next } = songNeighbours(song, [...catalogue].sort(compareSongs));
 
   return (
     <main>
@@ -88,7 +93,7 @@ export default function SongDetail() {
 
               <div className="song-detail-info">
                 <h2>Artist background</h2>
-                <p>{background || 'Artist information for this song is not yet available.'}</p>
+                <p>{(song.id >= 10000 && song.info) || background || 'Artist information for this song is not yet available.'}</p>
               </div>
 
               <SongVideo song={song} className="song-youtube-embed" />

@@ -23,6 +23,7 @@ const sections = [
   { id: 'little-helpers', label: 'Santa’s Little Helpers', icon: Music2, anchors: ['little-helpers-inbox'] },
   { id: 'christmas-contenders', label: 'Christmas Contenders', icon: Music2, anchors: ['contender-votes'] },
   { id: 'tree-mendous-effort', label: 'Tree-mendous Effort!', icon: Images, anchors: [] },
+  { id: 'music-library', label: 'Add & edit songs', icon: Music2, anchors: [] },
   { id: 'artwork', label: 'Artist & song artwork', icon: Images, anchors: ['catalogue-artwork', 'catalogue-art-title'] },
   { id: 'artist-backgrounds', label: 'Artist backgrounds', icon: BookOpen, anchors: ['artist-background-title'] },
   { id: 'apps', label: 'Apps & downloads', icon: Smartphone, anchors: ['app-store-reports'] },

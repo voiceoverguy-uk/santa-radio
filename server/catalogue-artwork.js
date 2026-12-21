@@ -1,3 +1,4 @@
+import { libraryList, saveSong } from './music-library.js';
 import express from 'express';
 import { execFile } from 'node:child_process';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
@@ -36,7 +37,7 @@ export async function encodeArtwork(jpeg) {
 
 const readBase = async () => JSON.parse(await readFile(join(process.cwd(), 'dist/artist-artwork/catalogue.json'), 'utf8'));
 export function createCatalogueArtwork({ owner = validOwnerToken, list = readArtworkOverrides,
-  image = readArtworkImage, save = saveArtwork, saveGallery = saveGallerySelection, encode = encodeArtwork, base = readBase } = {}) {
+  image = readArtworkImage, save = saveArtwork, saveGallery = saveGallerySelection, encode = encodeArtwork, base = readBase, library = libraryList, storeSong = saveSong } = {}) {
   const app = express();
   app.use((req, res, next) => {
     res.set('Cache-Control', 'no-store').set('X-Content-Type-Options', 'nosniff');
@@ -54,6 +55,13 @@ export function createCatalogueArtwork({ owner = validOwnerToken, list = readArt
   });
   app.use(express.json({ limit:'2200kb', inflate:false }));
   app.use(async (req, res) => {
+    if (req.query.library === '1') {
+      if (!owner(req)) return res.status(401).json({ error: 'Unlock the dashboard to manage songs.' });
+      if (req.method === 'GET') return res.json({ songs: await library() });
+      if (req.method !== 'POST') return res.status(405).end();
+      const image = req.body?.jpeg ? await encode(req.body.jpeg) : null;
+      return res.json({ song: await storeSong(req.body || {}, image) });
+    }
     if (req.method === 'POST') {
       if (req.query.feed || req.query.image || req.query.mobile) return res.status(405).end();
       const target = (req.body?.jpeg === undefined ? galleryTarget : artworkTarget)(req.body?.id, req.body?.scope);
@@ -87,6 +95,10 @@ export function createCatalogueArtwork({ owner = validOwnerToken, list = readArt
     return res.json(overrides);
   });
   app.use((error, _req, res, _next) => {
+    if (error.libraryMessage) return res.status(error.status).json({error:error.libraryMessage});
+    if (_req.query.library === '1' && ![400,413].includes(error.status)) {
+      return res.status(503).json({error:'Song library unavailable. Please retry.'});
+    }
     const status = error.status === 413 ? 413 : error.status === 400 ? 400 : 503;
     const message = status === 413 ? 'This image is too large.' : status === 400 ? 'Choose a readable JPG, PNG or WebP image.' : 'The artwork library is temporarily unavailable. Please try again.';
     res.status(status).json({ error: message });

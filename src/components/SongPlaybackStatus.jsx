@@ -7,7 +7,7 @@ import './SongPlaybackStatus.css';
 export default function SongPlaybackStatus({ song }) {
   const { metadata, upcoming = [] } = useRadio();
   const [now, setNow] = useState(Date.now);
-  const image = { songId: song?.id, artist: song?.artist, title: song?.song };
+  const image = { songId: song?.id >= 10000 ? null : song?.id, artist: song?.artist, title: song?.song };
   const current = metadata?.currentStatus === 'ready' && galleryMatchesTrack(image, metadata.current);
   const playingAt = galleryPlayTime(image, upcoming, now);
   useEffect(() => {

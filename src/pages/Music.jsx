@@ -3,9 +3,9 @@ import { Link } from 'react-router-dom';
 import SongArtwork from '../components/SongArtwork.jsx';
 import ArtistGallery from '../components/ArtistGallery.jsx';
 import { managedArtistGallery } from '../data/managedArtistGallery.js';
-import { useCatalogueArtwork } from '../hooks/useCatalogueArtwork.js';
+import { useCatalogueArtwork, useMusicCatalogue } from '../hooks/useCatalogueArtwork.js';
 import './Music.css';
-import { songs as songsData, songsByArtistAZ, collectionMetadata } from '../seo/catalogue.js';
+import { collectionMetadata, compareSongs } from '../seo/catalogue.js';
 import PageSeo from '../seo/PageSeo.jsx';
 import { randomSongOrder } from '../data/randomSongOrder.js';
 
@@ -14,7 +14,7 @@ import { matchLiveSong } from '../data/matchLiveSong.js';
 import { formatPlayTime } from '../lib/radio-schedule.js';
 import { upcomingCountdownSeconds } from '../lib/upcomingTrackGlow.js';
 
-const shuffleSongs = () => randomSongOrder(songsData);
+
 
 function ArtistAvatar({ song }) {
   return (
@@ -53,7 +53,10 @@ export default function Music() {
   const { upcoming: scheduled = [] } = useRadio();
   const [search, setSearch] = useState('');
   const [order, setOrder] = useState('random');
-  const [randomSongs, setRandomSongs] = useState(shuffleSongs);
+  const songsData = useMusicCatalogue();
+  const songsByArtistAZ = useMemo(() => [...songsData].sort(compareSongs), [songsData]);
+  const [shuffle, setShuffle] = useState(0);
+  const randomSongs = useMemo(() => randomSongOrder(songsData), [songsData, shuffle]);
 
   const filtered = (order === 'random' ? randomSongs : songsByArtistAZ).filter(s =>
     s.artist.toLowerCase().includes(search.toLowerCase()) ||
@@ -87,7 +90,7 @@ export default function Music() {
           />
           </div>
           <div className="music-order-controls" role="group" aria-label="Music browsing">
-            <button type="button" aria-label="Random" aria-pressed={order === 'random'} onClick={() => { setRandomSongs(shuffleSongs()); setOrder('random'); }} title="Random order — shuffle again">
+            <button type="button" aria-label="Random" aria-pressed={order === 'random'} onClick={() => { setShuffle(n => n + 1); setOrder('random'); }} title="Random order — shuffle again">
               <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 6h3c5 0 7 12 12 12h3m-4-4 4 4-4 4M3 18h3c2 0 4-3 5-5m2-2c2-3 3-5 5-5h3m-4-4 4 4-4 4" /></svg>
             </button>
             <button type="button" aria-label="Artist A–Z" aria-pressed={order === 'az'} onClick={() => setOrder('az')} title="Artist A–Z">

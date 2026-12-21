@@ -1,3 +1,4 @@
+import { splitCredit } from '../src/lib/musicEntry.js';
 import { trackIdentity } from '../src/lib/radio-track-identity.js';
 import { parseTrackDetails } from './radio-feed-timing.js';
 
@@ -9,11 +10,12 @@ export function parseEntries(text) {
     throw new Error('Invalid metadata');
   }
   return text.replace(/^\uFEFF/, '').split(/\r?\n/).filter(line => line.trim()).map(line => {
-    const separator = line.indexOf(' - ');
-    const artist = line.slice(0, separator).trim();
-    const details = parseTrackDetails(line.slice(separator + 3).trim());
+    const credit = splitCredit(line);
+    if (!credit) throw new Error('Invalid track');
+    const {artist} = credit;
+    const details = parseTrackDetails(credit.song);
     // Automation announcements can have a title but no artist.
-    if (separator < 0 || !details.title || line.length > 1000) throw new Error('Invalid track');
+    if (!details.title || line.length > 1000) throw new Error('Invalid track');
     return { artist, ...details };
   });
 }

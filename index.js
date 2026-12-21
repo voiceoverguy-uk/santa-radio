@@ -145,6 +145,17 @@ const server = createServer(async (req, res) => {
         res.writeHead(200,{'Content-Type':types['.html'],'Cache-Control':'public, max-age=0, must-revalidate'}).end(req.method==='HEAD'?undefined:html);return;
       }catch{res.writeHead(503,{'Cache-Control':'no-store'}).end('This contender is temporarily unavailable. Please try again shortly.');return;}
     }
+    if (/^\/christmas-artist\/\d{5,}-/.test(pathname)) {
+      const { getMusicPage } = await import('./server/music-library.js');
+      const entries = await getMusicPage(pathname);
+      if (entries) {
+        const { render } = await import('./dist/server/entry-server.js');
+        const html = publicPageHtml(await readFile(resolve(root, 'server/shell.html'), 'utf8'), render(req.url, entries));
+        res.writeHead(200, {'Content-Type': types['.html'], 'Cache-Control':'no-store'});
+        res.end(req.method === 'HEAD' ? undefined : html);
+        return;
+      }
+    }
     const route = resolvePublicRequest(req.url);
     const studio = isStudioPath(pathname);
     if (studio) {

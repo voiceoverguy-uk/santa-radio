@@ -10,6 +10,18 @@ export default async function handler(req, res) {
   const path = source.searchParams.get('__sr_route') || source.pathname;
   source.searchParams.delete('__sr_route');
   const raw = path + (source.searchParams.size ? `?${source.searchParams}` : '');
+  if (/^\/christmas-artist\/\d{5,}-/.test(path)) {
+    const { getMusicPage } = await import('../server/music-library.js');
+    const entries = await getMusicPage(path);
+    if (entries) {
+      res.setHeader('Cache-Control','no-store');
+      res.setHeader('Content-Type','text/html; charset=utf-8');
+      if (req.method === 'HEAD') return res.status(200).end();
+      const { render } = await import('../dist/server/entry-server.js');
+      const template = await readFile(new URL('../dist/server/shell.html', import.meta.url), 'utf8');
+      return res.status(200).end(publicPageHtml(template, render(raw, entries)));
+    }
+  }
   const route = resolvePublicRequest(raw);
   const preview = isPreviewPath(path);
   if (preview) {

@@ -128,6 +128,7 @@ export function artistArtworkCandidates(artist, managed) {
 export function songArtworkCandidates(song, overrides = songPortraits, managed) {
   return [...new Set([
     recordingPath(song, managed?.recordings),
+    song?.id >= 10000 && song.image,
     recordingPath(song, overrides),
     ...artistArtworkCandidates(typeof song?.artist === 'string' ? song.artist : '', managed),
   ].filter(Boolean))];

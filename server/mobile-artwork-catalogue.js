@@ -8,11 +8,11 @@ import { artistPortraits } from '../src/data/artistArtwork.js';
 import { songPortraits } from '../src/data/songArtwork.js';
 
 const literal = (name, value) => 'const ' + name + '=' + JSON.stringify(value) + ';\n';
-const catalogue = literal('songs', songs.map(({ id, artist, song, info, image }) => ({ id, artist, song, info, image })))
+const catalogue = entries => literal('songs', entries.map(({ id, artist, song, info, image }) => ({ id, artist, song, info, image })))
   + literal('mugshots', mugshots) + literal('aliases', identityAliases) + literal('biographies', biographies);
 export function mobileArtworkCatalogue(overrides) {
   const portraits = Object.fromEntries(Object.entries(artistPortraits).map(([key, name]) => [key, name.replace(/\.webp$/, '')]));
   for (const [key, path] of Object.entries(overrides.artists)) portraits[key] = path.split('/').pop().replace(/\.webp$/, '');
-  return catalogue + literal('portraits', portraits) + literal('recordings', { ...songPortraits, ...overrides.recordings })
+  return catalogue(songs.concat(overrides.songs || [])) + literal('portraits', portraits) + literal('recordings', { ...songPortraits, ...overrides.recordings })
     + 'function portrait(key){return `/artist-artwork/${portraits[key]}.webp`}';
 }

@@ -1,3 +1,4 @@
+import { useMusicCatalogue } from '../hooks/useCatalogueArtwork.js';
 import { Link } from 'react-router-dom';
 import { useRadio } from './RadioProvider.jsx';
 import { websiteNowPlayingTrack } from '../lib/websiteNowPlayingTrack.js';
@@ -12,7 +13,8 @@ export default function NowPlayingArtwork() {
   const current = isMetadataReady ? websiteNowPlayingTrack(metadata?.current) : null;
   const artist = typeof current?.artist === 'string' ? current.artist.trim() : '';
   const title = typeof current?.title === 'string' ? current.title.trim() : '';
-  const matchedSong = isMetadataReady && current ? matchLiveSong(current).song : null;
+  const catalogue = useMusicCatalogue();
+  const matchedSong = isMetadataReady && current ? matchLiveSong(current, catalogue).song : null;
   const hasArtistArtwork = isMetadataReady && artist.length > 0;
   const artworkSong = matchedSong
     ? matchedSong

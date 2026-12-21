@@ -5,6 +5,7 @@ import YouTubeDashboard from '../components/YouTubeDashboard.jsx';
 import DashboardVideoStitcher from '../components/DashboardVideoStitcher.jsx';
 import ArtistBackgroundEditor from '../components/ArtistBackgroundEditor.jsx';
 import AppPromotionManager from '../components/AppPromotionManager.jsx';
+import MusicLibrary from '../components/MusicLibrary.jsx';
 import CatalogueArtworkManager from '../components/CatalogueArtworkManager.jsx';
 import MessageDemoManager from '../components/MessageDemoManager.jsx';
 import { formatUkDate, formatUkDateTime } from '../lib/ukDates.js';
@@ -142,6 +143,7 @@ export default function SantaDashboard() {
           <section id="contender-votes" className="dashboard-themed dashboard-themed--music"><header className="dashboard-themed__header"><div className="dashboard-themed__gifts" aria-hidden="true">♫ 🏆 ♫</div><p>THE CHRISTMAS CHART RACE</p><h2>Christmas Contenders votes</h2></header><ContenderManager votes={data.votes} ownerToken={token.current} onPublish={()=>load()}/></section>
         </DashboardPanel>
         <DashboardPanel id="tree-mendous-effort"><TreeManager ownerToken={token.current}/></DashboardPanel>
+        <DashboardPanel id="music-library"><MusicLibrary ownerToken={token.current} /></DashboardPanel>
         <DashboardPanel id="artwork">
           <CatalogueArtworkManager ownerToken={token.current} />
         </DashboardPanel>

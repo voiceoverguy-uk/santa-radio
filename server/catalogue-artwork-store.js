@@ -1,3 +1,4 @@
+import { publishedSongs } from './music-library.js';
 import { artistGalleryImages } from '../src/data/artistGalleryImages.js';
 import { createHash } from 'node:crypto';
 import { databasePool } from './name-request-store.js';
@@ -77,7 +78,7 @@ export async function saveGallerySelection(target, enabled, pool = databasePool(
     ON CONFLICT (song_id) DO UPDATE SET enabled=EXCLUDED.enabled,scope=EXCLUDED.scope`, [target.songId, enabled, target.scope]);
 }
 
-export async function readArtworkOverrides(pool) {
+export async function readArtworkOverrides(pool, loadSongs = process.env.DATABASE_URL && !pool ? publishedSongs : null) {
   const artists = {}, recordings = {}, gallery = {};
   if (pool || process.env.DATABASE_URL) {
     const { rows } = await (pool || databasePool()).query(
@@ -106,7 +107,23 @@ export async function readArtworkOverrides(pool) {
       }
     }
   }
-  return { artists, recordings, gallery };
+  const overrides = { artists, recordings, gallery };
+  if (loadSongs) {
+    // Keep existing artwork available even during a library migration.
+    const additions = await loadSongs().catch(error => {
+      if (error.code !== '42P01') throw error;
+      console.error('Song library migration is missing.');
+      return [];
+    });
+    if (additions.length) overrides.songs = additions;
+    for (const entry of additions) {
+      if (!entry.image) continue;
+      recordings[entry.id] = { artist: entry.artist, title: entry.song, path: entry.image };
+      const key = normalizeArtistName(entry.artist);
+      if (entry.artistArtwork && !Object.hasOwn(artists,key)) artists[key] = entry.image;
+    }
+  }
+  return overrides;
 }
 
 export async function readArtworkImage(hash, pool = databasePool()) {
