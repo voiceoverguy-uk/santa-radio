@@ -17,7 +17,20 @@ export function parseEntries(text) {
     return { artist, ...details };
   });
 }
-export const isRadioSong = ({ artist, title }) => Boolean(artist) && !/^santa radio\b/i.test(artist) && !/^santa radio\b/i.test(title);
+// Radiologik can leave the duration blank during a station break. In that
+// case the timestamp is still attached to the title after parseTrackDetails.
+const isStationBreak = ({ artist, title }) => /^santa$/i.test(artist) &&
+  /^radio(?:\s+-\s*-\s*\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})?$/i.test(title);
+
+function parseCurrent(text) {
+  const entries = parseEntries(text);
+  if (entries.length && isStationBreak(entries[0])) {
+    return [{ title: 'Santa Radio', artist: 'Christmas music, all day' }];
+  }
+  return entries.filter(isRadioSong).slice(0, 1);
+}
+
+export const isRadioSong = ({ artist, title }) => Boolean(artist) && !isStationBreak({ artist, title }) && !/^santa radio\b/i.test(artist) && !/^santa radio\b/i.test(title);
 export const parseTracks = (text, limit = 3) => parseEntries(text).filter(isRadioSong).slice(0, limit);
 
 async function readFeed(filename, limit, fetcher, parser = parseTracks) {
@@ -77,7 +90,7 @@ export function createMetadataService(fetcher = fetch, ttl = 1000, { clock = Dat
     if (current.pending) return current.pending;
     current.pending = (async () => {
       try {
-        const tracks = await readFeed('Nowplaying-timed.txt', 1, fetcher);
+        const tracks = await readFeed('Nowplaying-timed.txt', 1, fetcher, parseCurrent);
         current.cached = { current: tracks[0] ?? null, currentStatus: tracks.length ? 'ready' : 'unavailable' };
       } catch (error) {
         console.warn('[radio-metadata]', 'Nowplaying-timed.txt', error.message);

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseEntries, createMetadataService } from '../server/radio-metadata.js';
+import { parseEntries, createMetadataService, readCurrentSnapshot } from '../server/radio-metadata.js';
 import { parseDuration, parseStationTime } from '../server/radio-feed-timing.js';
 import { upcomingSchedule } from '../src/lib/radio-schedule.js';
 
@@ -46,4 +46,24 @@ test('Next3 now carries all nine upcoming songs with individual published times'
   assert.equal(result.upcoming.length, 9);
   assert.equal(result.upcoming[8].title, 'Song 8');
   assert.equal(result.upcoming[8].startedAt, Date.parse('2026-11-26T21:32:00Z'));
+});
+
+test('station breaks display branding only in Now Playing and never enter the queue or history', async () => {
+  const line = 'Santa - Radio -  - 2026-12-21 15:07:03';
+  const branding = { title: 'Santa Radio', artist: 'Christmas music, all day' };
+  const next = { artist: 'Santa', title: 'Radio Edit' };
+  let current = line;
+  const service = createMetadataService(async url => new Response(
+    url.pathname.endsWith('Next9-timed.txt') ? line + '\nSanta - Radio Edit' : current
+  ), 0);
+  for (current of [line, 'Santa - Radio', 'Santa - Radio - 0:05 - 2026-12-21 15:07:03']) {
+    assert.deepEqual(await service('current'), { current: branding, currentStatus: 'ready' });
+    assert.deepEqual((await service()).current, branding);
+    assert.deepEqual((await service('upcoming')).upcoming, [next]);
+    assert.equal(await readCurrentSnapshot(async () => new Response(current)), null);
+  }
+  current = 'Santa - Radio Edit';
+  assert.deepEqual((await service()).current, next);
+  current = 'Other Artist - Radio';
+  assert.equal((await service()).current.title, 'Radio');
 });
