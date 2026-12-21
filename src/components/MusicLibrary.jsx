@@ -13,7 +13,7 @@ import CatalogueArtworkManager from './CatalogueArtworkManager.jsx';
 import './MusicLibrary.css';
 
 const endpoint = '/api/catalogue-artwork?library=1';
-const blank = () => ({artist:'',song:'',info:'',youtube:'',artistArtwork:true,
+const blank = () => ({artist:'',song:'',expiresOn:'',info:'',youtube:'',artistArtwork:true,
   dirty:false});
 const slug = row => row.link ?? songSlug(row.artist + ' ' + row.song);
 const readable = item => ({...item, youtube:item.youtube ? 'https://www.youtube.com/watch?v=' + youtubeId(item.youtube) : ''});
@@ -120,9 +120,9 @@ export default function MusicLibrary({ownerToken, anchor, confirmChange = messag
         {rows.length > 0 && <select aria-label="Choose a song to edit" value={row.id ?? ''}
           onChange={e=>select(rows.find(item => String(item.id) === e.target.value))}>
           <option value="">Add a song</option>
-          {[false,true].map(live => {
-            const group = rows.filter(item => item.published === live);
-            return group.length > 0 && <optgroup key={String(live)} label={live ? 'Published' : 'Drafts'}>
+          {['Drafts','Published','Expired'].map(label => {
+            const group = rows.filter(item => (item.expired ? 'Expired' : item.published ? 'Published' : 'Drafts') === label);
+            return group.length > 0 && <optgroup key={label} label={label}>
               {group.map(item => <option key={item.id} value={item.id}>{item.artist} — {item.song}</option>)}
             </optgroup>;
           })}
@@ -152,6 +152,13 @@ export default function MusicLibrary({ownerToken, anchor, confirmChange = messag
         <small className="ml-url">www.santaradio.co.uk{link} {!row.id && '· ID assigned when saved'}</small>
         <div className="ml-body">
           <div>
+            {row.expired && <p role="status">This page has expired. Change or clear the date to publish it again.</p>}
+            <label>Expiry date (optional)
+              <input type="date" value={row.expiresOn || ''} aria-describedby="expiry-help"
+                onChange={e=>update({expiresOn:e.target.value})}/>
+            </label>
+            <small id="expiry-help">The song page stays visible through this date (UK time). Leave blank to keep it live indefinitely.</small>
+            {row.expiresOn && <button type="button" onClick={()=>update({expiresOn:''})}>Clear expiry date</button>}
             <label>Artist background<textarea rows="6" maxLength="8000" value={row.info} onChange={e=>update({info:e.target.value})}/></label>
             <label>YouTube URL<input placeholder="https://www.youtube.com/watch?v=…" value={row.youtube} onChange={e=>update({youtube:e.target.value})}/></label>
             {row.youtube && !video && <small>Enter a YouTube video link or ID.</small>}

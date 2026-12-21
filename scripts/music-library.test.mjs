@@ -60,3 +60,24 @@ test('dashboard library requires the owner and same-origin writes',async t=>{
   assert.equal((await fetch(url,{method:'POST',headers:{...headers,origin:'https://example.org'},body})).status,403);
   assert.equal((await fetch(url,{method:'POST',headers,body})).status,200);
 });
+
+test('seasonal song pages expire after the final UK day and remain editable',async()=>{
+  const { publishedSongs, libraryList } = await import('../server/music-library.js');
+  const song = { artist:'Test artist', song:'Winter', expiresOn:'2027-01-31' };
+  for (const expiresOn of ['2027-02-29','2027-13-01','31/01/2027']) {
+    assert.throws(()=>validateSong({...song,expiresOn}), /expiry/);
+  }
+  const rows = [{id:10000,published:true,details:validateSong(song)},
+    {id:10001,published:true,details:{artist:'Older',song:'Permanent'}}];
+  const pool = {query:async()=>({rows})};
+  const after = new Date('2027-02-01T00:00:00Z');
+  assert.equal((await publishedSongs(pool,new Date(+after-1))).length,2);
+  assert.deepEqual((await publishedSongs(pool,after)).map(r=>r.id),[10001]);
+  const [hidden] = await libraryList(pool,after);
+  assert.equal(hidden.expired,true);
+  assert.equal(hidden.published,false);
+  rows[0].details.expiresOn='2027-07-31';
+  assert.equal((await publishedSongs(pool,new Date('2027-07-31T23:00:00Z'))).length,1);
+  rows[0].details.expiresOn='';
+  assert.equal((await publishedSongs(pool,after)).length,2);
+});

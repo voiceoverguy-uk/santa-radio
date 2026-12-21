@@ -13,7 +13,17 @@ function field(body, key, max) {
   }
   return value.trim();
 }
+const ukDay = new Intl.DateTimeFormat('sv-SE', { timeZone:'Europe/London' });
+function expired(details, today) {
+  return !!details.expiresOn && details.expiresOn < today;
+}
+
 export function validateSong(body) {
+  const expiresOn = field(body,'expiresOn',10);
+  if (expiresOn && (!/^\d{4}-\d{2}-\d{2}$/.test(expiresOn) || expiresOn.startsWith('0000') ||
+      !Number.isFinite(Date.parse(expiresOn)) || new Date(expiresOn).toISOString().slice(0,10) !== expiresOn)) {
+    invalid('Choose a valid expiry date.');
+  }
   const artist = field(body,'artist',160), song = field(body,'song',200);
   const link = field(body,'link',120) || songSlug(artist + ' ' + song);
   const video = field(body,'youtube',2048);
@@ -22,23 +32,26 @@ export function validateSong(body) {
   if (!link || link !== songSlug(link)) invalid('Use lowercase letters, numbers and hyphens in the URL.');
   if (video && !youtubeId(video)) invalid('Enter a valid YouTube link or video ID.');
   if (matchLiveSong({artist,title:song}).status !== 'unmatched') invalid('This recording is already in the Music catalogue.',409);
-  return { artist, song, link, artistArtwork: body.artistArtwork !== false, youtube: youtubeId(video), info: field(body,'info',8000) };
+  return { artist, song, link, expiresOn, artistArtwork: body.artistArtwork !== false, youtube: youtubeId(video), info: field(body,'info',8000) };
 }
 const fields = 'id,details,artwork_hash';
 function publicSong(row) {
   const { lyrics, ...details } = row.details;
   return { id: row.id, ...details, image: row.artwork_hash ? '/artist-artwork/upload-' + row.artwork_hash + '.webp' : '' };
 }
-function editorSong(row) {
-  return { ...publicSong(row), published:row.published, revision:row.revision };
+function editorSong(row, today = ukDay.format(new Date())) {
+  const hidden = row.published && expired(row.details, today);
+  return { ...publicSong(row), published:row.published && !hidden, expired:hidden, revision:row.revision };
 }
-export async function publishedSongs(pool = databasePool()) {
+export async function publishedSongs(pool = databasePool(), now = new Date()) {
   const result = await pool.query('SELECT '+fields+' FROM santa_music_songs WHERE published ORDER BY id DESC');
-  return result.rows.map(publicSong);
+  const today = ukDay.format(now);
+  return result.rows.filter(row => !expired(row.details, today)).map(publicSong);
 }
-export async function libraryList(pool = databasePool()) {
+export async function libraryList(pool = databasePool(), now = new Date()) {
   const result = await pool.query('SELECT * FROM santa_music_songs ORDER BY updated_at DESC');
-  return result.rows.map(editorSong);
+  const today = ukDay.format(now);
+  return result.rows.map(row => editorSong(row, today));
 }
 export async function saveSong(body, image, pool = databasePool()) {
   const details = validateSong(body);
@@ -52,9 +65,14 @@ export async function saveSong(body, image, pool = databasePool()) {
       if (!Number.isSafeInteger(body.id)) invalid('Invalid song ID.');
       old = (await client.query('SELECT * FROM santa_music_songs WHERE id=$1 FOR UPDATE',[body.id])).rows[0];
       if (!old || old.revision !== body.revision) invalid('This song changed elsewhere. Reload before editing.',409);
-      if (old.published && old.details.link !== details.link) invalid('Unpublish before changing the URL.');
+      // An older, cached editor may omit the new field. Only an explicit blank clears it.
+      if (!Object.hasOwn(body,'expiresOn')) details.expiresOn = old.details.expiresOn || '';
+      if (old.published && !expired(old.details, ukDay.format(new Date())) && old.details.link !== details.link) invalid('Unpublish before changing the URL.');
       // Preserve legacy lyrics when editing other fields.
       if ('lyrics' in old.details) details.lyrics = old.details.lyrics;
+    }
+    if (body.published && expired(details, ukDay.format(new Date()))) {
+      invalid('Choose today or a later expiry date, or clear it to publish without an end date.');
     }
     let hash = body.removeImage ? null : old?.artwork_hash;
     if (image) {
