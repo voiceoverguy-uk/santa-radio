@@ -169,3 +169,31 @@ export function mergeArtworkFeed(base, overrides) {
   }
   return { ...merged, version: digest(JSON.stringify(merged)) };
 }
+
+// Installed players predate countdown support. Santa Radio reads fallback,
+// Christmas Radio looks up artist entries even for station breaks.
+export function seasonalArtworkFeed(feed, now, zone) {
+  if (!feed.countdown || !feed.fallback) return feed;
+  const localDate = timeZone => new Intl.DateTimeFormat('en-GB', {
+    timeZone, month: '2-digit', day: '2-digit',
+  }).format(now);
+  let date;
+  try { date = localDate(zone || 'Europe/London'); }
+  catch { date = localDate('Europe/London'); }
+  const daily = date.endsWith('/12') && feed.countdown[Number(date.slice(0,2))];
+  if (!daily) return feed;
+
+  const { version, fallback, ...content } = feed;
+  const artists = { ...feed.artists }, recordings = { ...feed.recordings };
+  for (const [key, image] of Object.entries(artists)) {
+    if (image.path === fallback.path) artists[key] = daily;
+  }
+  for (const [id, entry] of Object.entries(recordings)) {
+    if (entry.image.path === fallback.path) recordings[id] = { ...entry, image: daily };
+  }
+  for (const name of ['Christmas music, all day', 'Santa Radio', 'Santa', 'Santa’s Little Helpers', 'Santas Little Helpers']) {
+    artists[name] ??= daily;
+  }
+  const result = { ...content, artists, recordings, standardFallback: fallback, fallback: daily };
+  return { ...result, version: digest(JSON.stringify(result)) };
+}

@@ -10,7 +10,7 @@ import ffmpeg from 'ffmpeg-static';
 import { validOwnerToken } from './studio-owner-handler.js';
 import { getClerkProxyHost } from './middlewares/clerkProxyMiddleware.js';
 import { mobileArtworkCatalogue } from './mobile-artwork-catalogue.js';
-import { galleryTarget, artworkTarget, mergeArtworkFeed, readArtworkImage, readArtworkOverrides, saveArtwork, saveGallerySelection, saveCountdown } from './catalogue-artwork-store.js';
+import { seasonalArtworkFeed, galleryTarget, artworkTarget, mergeArtworkFeed, readArtworkImage, readArtworkOverrides, saveArtwork, saveGallerySelection, saveCountdown } from './catalogue-artwork-store.js';
 
 const run = promisify(execFile);
 const badImage = () => Object.assign(new Error('Choose a readable JPG, PNG or WebP image.'), { status: 400 });
@@ -38,7 +38,7 @@ export async function encodeArtwork(jpeg) {
 
 const readBase = async () => JSON.parse(await readFile(join(process.cwd(), 'dist/artist-artwork/catalogue.json'), 'utf8'));
 export function createCatalogueArtwork({ owner = validOwnerToken, list = readArtworkOverrides,
-  image = readArtworkImage, save = saveArtwork, saveGallery = saveGallerySelection, encode = encodeArtwork, base = readBase, library = libraryList, storeSong = saveSong, removeSong = deleteSong, setCountdown = saveCountdown } = {}) {
+  image = readArtworkImage, save = saveArtwork, saveGallery = saveGallerySelection, encode = encodeArtwork, base = readBase, now = () => new Date(), library = libraryList, storeSong = saveSong, removeSong = deleteSong, setCountdown = saveCountdown } = {}) {
   const app = express();
   app.use((req, res, next) => {
     res.set('Cache-Control', 'no-store').set('X-Content-Type-Options', 'nosniff');
@@ -98,6 +98,13 @@ export function createCatalogueArtwork({ owner = validOwnerToken, list = readArt
     }
     if (req.query.feed === '1') {
       const feed = mergeArtworkFeed(await base(), overrides);
+      const instant = now();
+      // Include both UTC boundary days so a non-seasonal response cannot
+      // be shared with a listener already (or still) in the countdown.
+      if (instant.getUTCMonth() === 11 && instant.getUTCDate() >= 17 && instant.getUTCDate() <= 26) {
+        return res.set("Cache-Control","private, no-store").set("Vercel-CDN-Cache-Control","no-store")
+          .json(seasonalArtworkFeed(feed, instant, req.get("x-vercel-ip-timezone")));
+      }
       return res.set('Cache-Control','no-cache').set('Vercel-CDN-Cache-Control','public, s-maxage=30').json(feed);
     }
     if (req.query.edit !== '1') res.set('Vercel-CDN-Cache-Control','public, s-maxage=30');

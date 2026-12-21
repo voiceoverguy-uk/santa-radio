@@ -52,3 +52,32 @@ test('only the owner may replace and restore valid countdown dates',async t=>{
  assert.equal((await post({day:18,reset:true})).status,200);
  assert.deepEqual(saved,[[18,'example'],[18,null]]);
 });
+
+test('installed players get local station covers without sharing cached dates or changing real artwork',async t=>{
+  const base = await buildArtworkFeed(mapping);
+  let clock = new Date('2026-12-17T13:00:00Z');
+  const overrides = { artists:{}, recordings:{}, countdown:{18:'/artist-artwork/upload-'+'a'.repeat(64)+'.webp'} };
+  const server = createServer(createCatalogueArtwork({base:async()=>base,list:async()=>overrides,now:()=>clock}));
+  await new Promise(done=>server.listen(0,'127.0.0.1',done));
+  t.after(()=>server.close());
+  async function read(zone) {
+    const res = await fetch('http://127.0.0.1:'+server.address().port+'/?feed=1',{headers:{'x-vercel-ip-timezone':zone}});
+    assert.match(res.headers.get('cache-control'),/no-store/);
+    return res.json();
+  }
+  const east = await read('Pacific/Auckland');
+  assert.equal(east.fallback.path,overrides.countdown[18]);
+  assert.deepEqual(east.standardFallback,base.fallback);
+  assert.deepEqual(east.artists['Christmas music, all day'],east.fallback);
+  assert.deepEqual(east.artists['Santa’s Little Helpers'],east.fallback);
+  for(const [key,image] of Object.entries(base.artists)) {
+    assert.deepEqual(east.artists[key],image.path===base.fallback.path?east.fallback:image);
+  }
+  assert.deepEqual(east.recordings,base.recordings);
+  const west = await read('America/New_York');
+  assert.deepEqual(west.fallback,base.fallback);
+  assert.notEqual(west.version,east.version);
+  clock = new Date('2027-12-25T16:00:00Z');
+  assert.deepEqual((await read('invalid')).fallback,base.countdown[25]);
+  assert.deepEqual((await read('Pacific/Auckland')).fallback,base.fallback);
+});
