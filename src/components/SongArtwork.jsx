@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { fallbackArtwork } from '../data/artistArtwork.js';
 import { songArtworkCandidates } from '../data/songArtwork.js';
 import { useCatalogueArtwork } from '../hooks/useCatalogueArtwork.js';
+import { countdownCandidates, countdownLabel } from '../lib/countdownArtwork.js';
+import { useCountdownDay } from '../hooks/useCountdownDay.js';
 import { artworkAlt } from '../seo/catalogue.js';
 
 const fallbackAlt = 'Santa Radio branded artwork: Santa with music notes';
@@ -9,7 +11,9 @@ const fallbackAlt = 'Santa Radio branded artwork: Santa with music notes';
 export default function SongArtwork({ song, alt, onError, ...imageProps }) {
   const artworkSong = song || { artist: '' };
   const managed = useCatalogueArtwork();
-  const candidates = songArtworkCandidates(artworkSong, undefined, managed);
+  const day = useCountdownDay();
+  const paths = songArtworkCandidates(artworkSong, undefined, managed);
+  const candidates = countdownCandidates(paths, fallbackArtwork, day, managed.countdown);
   const signature = [
     artworkSong.id ?? '',
     artworkSong.song ?? '',
@@ -31,7 +35,7 @@ export default function SongArtwork({ song, alt, onError, ...imageProps }) {
     <img
       {...imageProps}
       src={src}
-      alt={src === fallbackArtwork ? fallbackAlt : index === 0 || src.startsWith('/artist-artwork/upload-')
+      alt={day && !paths.includes(src) ? countdownLabel(day) : src === fallbackArtwork ? fallbackAlt : index === 0 || src.startsWith('/artist-artwork/upload-')
         ? (alt || defaultAlt) : artworkAlt({ artist: artworkSong.artist })}
       onError={event => {
         onError?.(event);

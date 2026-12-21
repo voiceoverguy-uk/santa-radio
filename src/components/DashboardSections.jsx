@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { BookOpen, ClipboardList, Film, Gamepad2, Images, LayoutDashboard, Link2, Mail, Megaphone, MessageSquare, Music2, Smartphone, Tags, Ticket } from 'lucide-react';
+import { CalendarDays, BookOpen, ClipboardList, Film, Gamepad2, Images, LayoutDashboard, Link2, Mail, Megaphone, MessageSquare, Music2, Smartphone, Tags, Ticket } from 'lucide-react';
 import './DashboardSections.css';
 
 const messageTools = [
@@ -12,6 +12,7 @@ export const musicTools = [
   {id:'edit-songs', label:'Add & edit songs', icon:Music2, aliases:[]},
   {id:'artwork', label:'Artwork', icon:Images, aliases:['catalogue-artwork','catalogue-art-title']},
   {id:'artist-backgrounds', label:'Artist backgrounds', icon:BookOpen, aliases:['artist-background-title']},
+  {id:'countdown-artwork', label:'Countdown artwork', icon:CalendarDays, aliases:[]},
 ];
 
 const sections = [

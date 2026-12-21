@@ -1,3 +1,4 @@
+import { countdownDays } from '../src/lib/countdownArtwork.js';
 import { libraryList, saveSong, deleteSong } from './music-library.js';
 import express from 'express';
 import { execFile } from 'node:child_process';
@@ -9,7 +10,7 @@ import ffmpeg from 'ffmpeg-static';
 import { validOwnerToken } from './studio-owner-handler.js';
 import { getClerkProxyHost } from './middlewares/clerkProxyMiddleware.js';
 import { mobileArtworkCatalogue } from './mobile-artwork-catalogue.js';
-import { galleryTarget, artworkTarget, mergeArtworkFeed, readArtworkImage, readArtworkOverrides, saveArtwork, saveGallerySelection } from './catalogue-artwork-store.js';
+import { galleryTarget, artworkTarget, mergeArtworkFeed, readArtworkImage, readArtworkOverrides, saveArtwork, saveGallerySelection, saveCountdown } from './catalogue-artwork-store.js';
 
 const run = promisify(execFile);
 const badImage = () => Object.assign(new Error('Choose a readable JPG, PNG or WebP image.'), { status: 400 });
@@ -37,7 +38,7 @@ export async function encodeArtwork(jpeg) {
 
 const readBase = async () => JSON.parse(await readFile(join(process.cwd(), 'dist/artist-artwork/catalogue.json'), 'utf8'));
 export function createCatalogueArtwork({ owner = validOwnerToken, list = readArtworkOverrides,
-  image = readArtworkImage, save = saveArtwork, saveGallery = saveGallerySelection, encode = encodeArtwork, base = readBase, library = libraryList, storeSong = saveSong, removeSong = deleteSong } = {}) {
+  image = readArtworkImage, save = saveArtwork, saveGallery = saveGallerySelection, encode = encodeArtwork, base = readBase, library = libraryList, storeSong = saveSong, removeSong = deleteSong, setCountdown = saveCountdown } = {}) {
   const app = express();
   app.use((req, res, next) => {
     res.set('Cache-Control', 'no-store').set('X-Content-Type-Options', 'nosniff');
@@ -65,6 +66,13 @@ export function createCatalogueArtwork({ owner = validOwnerToken, list = readArt
     }
     if (req.method === 'POST') {
       if (req.query.feed || req.query.image || req.query.mobile) return res.status(405).end();
+      if (req.body?.scope === 'countdown') {
+        const { day, reset, jpeg } = req.body;
+        if (!countdownDays.includes(day) || (reset === true ? jpeg !== undefined : !jpeg)) {
+          return res.status(400).json({error:'Choose a date from 18 to 25 December and an image or restore the original.'});
+        }
+        return res.json({path:await setCountdown(day, reset === true ? null : await encode(jpeg))});
+      }
       const target = (req.body?.jpeg === undefined ? galleryTarget : artworkTarget)(req.body?.id, req.body?.scope);
       if (!target) return res.status(400).json({ error: 'Choose a catalogue recording and artwork scope.' });
       const include = req.body.includeInGallery;

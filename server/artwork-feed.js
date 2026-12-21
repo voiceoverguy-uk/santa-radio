@@ -1,3 +1,4 @@
+import { countdownDays, originalCountdown } from '../src/lib/countdownArtwork.js';
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
@@ -28,7 +29,7 @@ export async function buildArtworkFeed(mapping, {
       }
       return [id, { artist: song.artist, title: song.song, path: assignment.path }];
     });
-  const paths = [...new Set([mapping.fallbackArtwork,
+  const paths = [...new Set([mapping.fallbackArtwork, ...countdownDays.map(originalCountdown),
     ...Object.keys(mapping.artistPortraits).map(mapping.artistArtwork),
     ...verifiedRecordings.map(([, recording]) => recording.path)])].sort();
   const images = new Map(await Promise.all(paths.map(async path => {
@@ -54,6 +55,7 @@ export async function buildArtworkFeed(mapping, {
     schemaVersion: 1,
     refreshAfterSeconds: 300,
     fallback: images.get(mapping.fallbackArtwork),
+    countdown: Object.fromEntries(countdownDays.map(day => [day,images.get(originalCountdown(day))])),
     artists,
     recordings: Object.fromEntries(verifiedRecordings.map(([id, { artist, title, path }]) =>
       [id, { artist, title, image: images.get(path) }])),

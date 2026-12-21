@@ -1,3 +1,4 @@
+import CountdownArtwork from './CountdownArtwork.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { ImagePlus, Music2, ExternalLink, Trash2, CircleCheck } from 'lucide-react';
 import { fileDetails, songSlug, youtubeId } from '../lib/musicEntry.js';
@@ -135,6 +136,9 @@ export default function MusicLibrary({ownerToken, anchor, confirmChange = messag
     </DashboardPane>
     <DashboardPane id="artist-backgrounds" active={active.id === 'artist-backgrounds'}>
       <ArtistBackgroundEditor ownerToken={ownerToken} library={library}/>
+    </DashboardPane>
+    <DashboardPane id="countdown-artwork" active={active.id === 'countdown-artwork'}>
+      <CountdownArtwork ownerToken={ownerToken} confirmChange={confirmChange}/>
     </DashboardPane>
     <DashboardPane id="edit-songs" active={active.id === 'edit-songs'}>
     <section className="music-editor">

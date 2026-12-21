@@ -78,6 +78,19 @@ export async function saveGallerySelection(target, enabled, pool = databasePool(
     ON CONFLICT (song_id) DO UPDATE SET enabled=EXCLUDED.enabled,scope=EXCLUDED.scope`, [target.songId, enabled, target.scope]);
 }
 
+export async function saveCountdown(day, bytes, pool = databasePool()) {
+  if (!bytes) {
+    await pool.query('DELETE FROM santa_countdown_artwork WHERE day=$1',[day]);
+    return null;
+  }
+  const hash = digest(bytes);
+  await pool.query(`WITH stored AS (
+    INSERT INTO santa_catalogue_artwork_images(hash,webp) VALUES ($1,$2) ON CONFLICT DO NOTHING
+  ) INSERT INTO santa_countdown_artwork(day,hash) VALUES ($3,$1)
+    ON CONFLICT (day) DO UPDATE SET hash=EXCLUDED.hash`,[hash,bytes,day]);
+  return imagePath(hash);
+}
+
 export async function readArtworkOverrides(pool, loadSongs = process.env.DATABASE_URL && !pool ? publishedSongs : null) {
   const artists = {}, recordings = {}, gallery = {};
   if (pool || process.env.DATABASE_URL) {
@@ -108,6 +121,12 @@ export async function readArtworkOverrides(pool, loadSongs = process.env.DATABAS
     }
   }
   const overrides = { artists, recordings, gallery };
+  if (pool || process.env.DATABASE_URL) {
+    const {rows} = await (pool || databasePool()).query('SELECT day,hash FROM santa_countdown_artwork');
+    for (const {day,hash} of rows) {
+      if (day >= 18 && day <= 25) (overrides.countdown ??= {})[day] = imagePath(hash);
+    }
+  }
   if (loadSongs) {
     // Keep existing artwork available even during a library migration.
     const additions = await loadSongs().catch(error => {
@@ -132,7 +151,7 @@ export async function readArtworkImage(hash, pool = databasePool()) {
 }
 
 export function mergeArtworkFeed(base, overrides) {
-  if (!Object.keys(overrides.artists).length && !Object.keys(overrides.recordings).length) return base;
+  if (!overrides.countdown && !Object.keys(overrides.artists).length && !Object.keys(overrides.recordings).length) return base;
   function image(path) {
     const version = path.slice('/artist-artwork/upload-'.length, -'.webp'.length);
     return { path, version, url: path + '?v=' + version };
@@ -144,5 +163,9 @@ export function mergeArtworkFeed(base, overrides) {
     recordings[id] = { artist, title, image: image(path) };
   }
   const merged = { ...content, artists, recordings };
+  if (overrides.countdown) {
+    merged.countdown = {...base.countdown};
+    for (const [day,path] of Object.entries(overrides.countdown)) merged.countdown[day] = image(path);
+  }
   return { ...merged, version: digest(JSON.stringify(merged)) };
 }
