@@ -3,10 +3,8 @@ import PlayoutDashboardLauncher from '../components/PlayoutDashboardLauncher.jsx
 import LittleHelpersInbox from '../components/LittleHelpersInbox.jsx';
 import YouTubeDashboard from '../components/YouTubeDashboard.jsx';
 import DashboardVideoStitcher from '../components/DashboardVideoStitcher.jsx';
-import ArtistBackgroundEditor from '../components/ArtistBackgroundEditor.jsx';
 import AppPromotionManager from '../components/AppPromotionManager.jsx';
 import MusicLibrary from '../components/MusicLibrary.jsx';
-import CatalogueArtworkManager from '../components/CatalogueArtworkManager.jsx';
 import MessageDemoManager from '../components/MessageDemoManager.jsx';
 import { formatUkDate, formatUkDateTime } from '../lib/ukDates.js';
 import { DashboardPane, DashboardPanel, DashboardSections, MessageMakerShortcuts, useDashboardAnchor } from '../components/DashboardSections.jsx';
@@ -143,12 +141,8 @@ export default function SantaDashboard() {
           <section id="contender-votes" className="dashboard-themed dashboard-themed--music"><header className="dashboard-themed__header"><div className="dashboard-themed__gifts" aria-hidden="true">♫ 🏆 ♫</div><p>THE CHRISTMAS CHART RACE</p><h2>Christmas Contenders votes</h2></header><ContenderManager votes={data.votes} ownerToken={token.current} onPublish={()=>load()}/></section>
         </DashboardPanel>
         <DashboardPanel id="tree-mendous-effort"><TreeManager ownerToken={token.current}/></DashboardPanel>
-        <DashboardPanel id="music-library"><MusicLibrary ownerToken={token.current} /></DashboardPanel>
-        <DashboardPanel id="artwork">
-          <CatalogueArtworkManager ownerToken={token.current} />
-        </DashboardPanel>
-        <DashboardPanel id="artist-backgrounds">
-          <ArtistBackgroundEditor ownerToken={token.current} />
+        <DashboardPanel id="music-library">
+          <MusicLibrary ownerToken={token.current} anchor={anchor} />
         </DashboardPanel>
         <DashboardPanel id="apps">
           <AppStoreReports appleReport={data.appleDownloads} androidSource={android} />

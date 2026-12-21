@@ -7,6 +7,9 @@ import { artistArtwork } from '../data/artistArtwork.js';
 import { songPath } from '../seo/catalogue.js';
 import { useCatalogueArtwork, refreshArtwork } from '../hooks/useCatalogueArtwork.js';
 import SongVideo from './SongVideo.jsx';
+import { DashboardPane, musicTools } from './DashboardSections.jsx';
+import ArtistBackgroundEditor from './ArtistBackgroundEditor.jsx';
+import CatalogueArtworkManager from './CatalogueArtworkManager.jsx';
 import './MusicLibrary.css';
 
 const endpoint = '/api/catalogue-artwork?library=1';
@@ -16,7 +19,8 @@ const key = row => row.localKey || row.id;
 const slug = row => row.link ?? songSlug(row.artist + ' ' + row.song);
 const readable = item => ({...item, youtube:item.youtube ? 'https://www.youtube.com/watch?v=' + youtubeId(item.youtube) : ''});
 
-export default function MusicLibrary({ownerToken}) {
+export default function MusicLibrary({ownerToken, anchor}) {
+  const active = musicTools.find(tool => tool.id === anchor || tool.aliases.includes(anchor)) || musicTools[0];
   const [rows,setRows] = useState([]);
   const [selected,setSelected] = useState(null);
   const [busy,setBusy] = useState('Loading songs…');
@@ -100,7 +104,24 @@ export default function MusicLibrary({ownerToken}) {
   const video = row && youtubeId(row.youtube.trim());
   const link = row && '/christmas-artist/' + (row.id || 'ID') + '-' + slug(row);
 
-  return <section className="music-editor">
+  function editEntry(entry) {
+    select(key(entry));
+    window.location.hash = 'edit-songs';
+  }
+  const library = { entries:rows, editEntry, pending:!!busy };
+  return <>
+    <nav className="ml-tools dashboard-sections__shortcuts" aria-label="Music and artist tools">
+      {musicTools.map(({id, label, icon:Icon}) => <a key={id} href={'#'+id}
+        aria-current={active.id === id ? 'page' : undefined}><Icon size={17} aria-hidden="true"/>{label}</a>)}
+    </nav>
+    <DashboardPane id="artwork" active={active.id === 'artwork'}>
+      <CatalogueArtworkManager ownerToken={ownerToken} library={library}/>
+    </DashboardPane>
+    <DashboardPane id="artist-backgrounds" active={active.id === 'artist-backgrounds'}>
+      <ArtistBackgroundEditor ownerToken={ownerToken} library={library}/>
+    </DashboardPane>
+    <DashboardPane id="edit-songs" active={active.id === 'edit-songs'}>
+    <section className="music-editor">
     <header><Music2 aria-hidden="true" /><h2>Add &amp; edit songs</h2></header>
     <p>Build a song page and match its artwork to the live radio feed.</p>
     <fieldset disabled={!!busy}>
@@ -175,5 +196,7 @@ export default function MusicLibrary({ownerToken}) {
     </fieldset>
     <div aria-live="polite">{busy || notice}</div>
     {error && <p role="alert">{error}</p>}
-  </section>;
+    </section>
+    </DashboardPane>
+  </>;
 }

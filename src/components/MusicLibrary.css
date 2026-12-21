@@ -33,3 +33,7 @@
 .santa-dashboard .music-editor .ml-publish:hover {background:#ffdf95}
 .music-editor [role=alert] {color:#ffb7ae}
 @media(max-width:680px){.music-editor .ml-body,.music-editor .ml-fields{grid-template-columns:minmax(0,1fr);gap:0}.music-editor .ml-art{max-width:310px}}
+.santa-dashboard .ml-tools a {display:inline-flex;align-items:center;justify-content:center;gap:.45rem;min-height:44px;flex:1 1 auto;font-weight:600}
+.santa-dashboard .ml-tools a[aria-current=page] {background:#ecd18f;color:#132f23}
+.santa-dashboard #music-library {scroll-margin-top:100px}
+@media (max-width:760px){.santa-dashboard #music-library {scroll-margin-top:145px}.santa-dashboard .ml-tools a {font-size:.84rem;padding:6px 8px}}

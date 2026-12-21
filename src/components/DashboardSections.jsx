@@ -8,6 +8,12 @@ const messageTools = [
   ['dad-recording-support', 'Dad recording support'],
 ];
 
+export const musicTools = [
+  {id:'edit-songs', label:'Add & edit songs', icon:Music2, aliases:[]},
+  {id:'artwork', label:'Artwork', icon:Images, aliases:['catalogue-artwork','catalogue-art-title']},
+  {id:'artist-backgrounds', label:'Artist backgrounds', icon:BookOpen, aliases:['artist-background-title']},
+];
+
 const sections = [
   {id:'playout',label:'PLAYOUT Centre',icon:Film,anchors:[]},
   { id: 'youtube', label: 'YouTube live', icon: Film, anchors: ['youtube-live'] },
@@ -23,9 +29,8 @@ const sections = [
   { id: 'little-helpers', label: 'Santa’s Little Helpers', icon: Music2, anchors: ['little-helpers-inbox'] },
   { id: 'christmas-contenders', label: 'Christmas Contenders', icon: Music2, anchors: ['contender-votes'] },
   { id: 'tree-mendous-effort', label: 'Tree-mendous Effort!', icon: Images, anchors: [] },
-  { id: 'music-library', label: 'Add & edit songs', icon: Music2, anchors: [] },
-  { id: 'artwork', label: 'Artist & song artwork', icon: Images, anchors: ['catalogue-artwork', 'catalogue-art-title'] },
-  { id: 'artist-backgrounds', label: 'Artist backgrounds', icon: BookOpen, anchors: ['artist-background-title'] },
+  { id: 'music-library', label: 'Music & artists', icon: Music2,
+    anchors: musicTools.flatMap(tool => [tool.id, ...tool.aliases]) },
   { id: 'apps', label: 'Apps & downloads', icon: Smartphone, anchors: ['app-store-reports'] },
   { id: 'app-welcome-banners', label: 'App welcome banners', icon: Megaphone, anchors: ['banner-library'] },
   { id: 'games', label: 'Games & certificates', icon: Gamepad2, anchors: ['checker-downloads', 'game-figures'] },
@@ -49,7 +54,7 @@ export function DashboardSections({ anchor, children }) {
   useEffect(() => {
     // A bookmark can point into a panel that did not exist until the dashboard unlocked.
     if (!anchor) return;
-    const target = document.getElementById(anchor);
+    const target = document.getElementById(current.id === 'music-library' ? current.id : anchor);
     if (!target || !content.current?.contains(target)) return;
     if (target.tagName === 'DETAILS') target.open = true;
     if (document.activeElement === document.body || document.activeElement?.closest('[hidden]')) {
@@ -57,7 +62,7 @@ export function DashboardSections({ anchor, children }) {
       target.focus({ preventScroll: true });
     }
     target.scrollIntoView({ block: 'start', behavior: 'instant' });
-  }, [anchor]);
+  }, [anchor, current.id]);
   return <div className="dashboard-sections">
     <nav className="dashboard-sections__nav" aria-label="Dashboard sections">
       <div className="dashboard-sections__links">

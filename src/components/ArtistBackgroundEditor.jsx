@@ -3,7 +3,7 @@ import { publishArtistBackground } from '../hooks/useArtistBackground.js';
 import './ArtistBackgroundEditor.css';
 const searchable = value => value.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase();
 
-export default function ArtistBackgroundEditor({ ownerToken }) {
+export default function ArtistBackgroundEditor({ ownerToken, library }) {
   const [artists, setArtists] = useState([]);
   const [selected, setSelected] = useState('');
   const [draft, setDraft] = useState('');
@@ -73,7 +73,7 @@ export default function ArtistBackgroundEditor({ ownerToken }) {
     } catch (error) { if (mounted.current) setError(error.message); }
     finally { if (mounted.current) setBusy(false); }
   }
-  const matches = query.trim() ? artists.filter(row => searchable(row.artist).includes(searchable(query.trim()))) : [];
+  const matches = query.trim() ? [...(library?.entries || []), ...artists].filter(row => searchable(row.artist).includes(searchable(query.trim()))) : [];
   return <section className="artist-background-editor" aria-labelledby="artist-background-title">
     <h2 id="artist-background-title">Artist backgrounds</h2>
     <p>Edit the background shown on an artist’s song pages.</p>
@@ -86,8 +86,10 @@ export default function ArtistBackgroundEditor({ ownerToken }) {
         placeholder="Start typing an artist name" onChange={event => setQuery(event.target.value)} />
       {query.trim() && <div className="artist-background-editor__results">
         <p role="status">{matches.length} {matches.length === 1 ? 'artist' : 'artists'} found{matches.length > 30 ? ' — showing the first 30; keep typing to narrow the list' : ''}.</p>
-        <ul aria-label="Matching artists">{matches.slice(0, 30).map(row => <li key={row.key}>
-          <button type="button" onClick={() => choose(row)} disabled={busy}>{row.artist}</button>
+        <ul aria-label="Matching artists">{matches.slice(0, 30).map(row => <li key={row.key || row.localKey || row.id}>
+          <button type="button" onClick={() => row.key ? choose(row) : library.editEntry(row)} disabled={busy || library?.pending}>
+            {row.artist}{!row.key && ' · ' + row.song + (row.published ? '' : ' · Draft')}
+          </button>
         </li>)}</ul>
       </div>}
       {artist && <form onSubmit={save}>

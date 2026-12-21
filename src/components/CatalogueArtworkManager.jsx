@@ -134,12 +134,15 @@ function ArtworkEditor({ song, ownerToken, busy, setBusy }) {
   </>;
 }
 
-export default function CatalogueArtworkManager({ ownerToken }) {
+export default function CatalogueArtworkManager({ ownerToken, library }) {
   const [mode, setMode] = useState('artwork');
   const [query, setQuery] = useState(''), [selected, setSelected] = useState(null);
   const [limit, setLimit] = useState(8), [busy, setBusy] = useState(false);
   const terms = searchText(query).split(/\s+/).filter(Boolean);
-  const matches = terms.length && !selected ? catalogue.filter(row => terms.every(term => row.search.includes(term))) : [];
+  const matches = terms.length && !selected ? [
+    ...(library?.entries || []).filter(row => terms.every(term => searchText(row.artist + ' ' + row.song).includes(term))),
+    ...catalogue.filter(row => terms.every(term => row.search.includes(term))),
+  ] : [];
   return <section id="catalogue-artwork" className="catalogue-art" aria-labelledby="catalogue-art-title">
     <h2 id="catalogue-art-title">Artist &amp; song artwork</h2>
     <div className="catalogue-art__modes" role="group" aria-label="Artwork tools">
@@ -153,7 +156,10 @@ export default function CatalogueArtworkManager({ ownerToken }) {
     {!selected && terms.length > 0 && <>
       <p role="status">{matches.length ? matches.length + (matches.length === 1 ? ' recording' : ' recordings') : 'No matching recordings.'}</p>
       <ul className="catalogue-art__results">{matches.slice(0,limit).map(row =>
-        <li key={row.id}><button type="button" onClick={() => setSelected(row)}><strong>{row.artist}</strong><span>{title(row)}</span></button></li>
+        <li key={row.localKey || row.id}><button type="button" disabled={library?.pending}
+          onClick={() => row.search ? setSelected(row) : library.editEntry(row)}>
+          <strong>{row.artist}</strong><span>{title(row)}{!row.search && !row.published ? ' · Draft' : ''}</span>
+        </button></li>
       )}</ul>
       {matches.length > limit && <button type="button" onClick={() => setLimit(n => n+8)}>Show more songs</button>}
     </>}
