@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ImagePlus, Music2, Plus, ExternalLink } from 'lucide-react';
+import { ImagePlus, Music2, ExternalLink } from 'lucide-react';
 import { fileDetails, songSlug, youtubeId } from '../lib/musicEntry.js';
 import { prepareCatalogueArtwork } from '../lib/prepareCatalogueArtwork.js';
 import { matchLiveSong } from '../data/matchLiveSong.js';
@@ -14,22 +14,20 @@ import './MusicLibrary.css';
 
 const endpoint = '/api/catalogue-artwork?library=1';
 const blank = () => ({artist:'',song:'',info:'',youtube:'',artistArtwork:true,
-  localKey:crypto.randomUUID(),dirty:true});
-const key = row => row.localKey || row.id;
+  dirty:false});
 const slug = row => row.link ?? songSlug(row.artist + ' ' + row.song);
 const readable = item => ({...item, youtube:item.youtube ? 'https://www.youtube.com/watch?v=' + youtubeId(item.youtube) : ''});
 
 export default function MusicLibrary({ownerToken, anchor}) {
   const active = musicTools.find(tool => tool.id === anchor || tool.aliases.includes(anchor)) || musicTools[0];
   const [rows,setRows] = useState([]);
-  const [selected,setSelected] = useState(null);
+  const [row,setRow] = useState(blank);
   const [busy,setBusy] = useState('Loading songs…');
   const [notice,setNotice] = useState('');
   const [error,setError] = useState('');
-  const [batch,setBatch] = useState('');
   const [test,setTest] = useState('');
   const managed = useCatalogueArtwork();
-  const row = rows.find(entry => key(entry) === selected);
+  const recent = rows.filter(item => item.published).sort((a,b) => b.id - a.id).slice(0,3);
   const auth = {Authorization:'Bearer studio-owner.' + ownerToken};
 
   useEffect(() => {
@@ -40,12 +38,12 @@ export default function MusicLibrary({ownerToken, anchor}) {
         const data = await res.json();
         if (controller.signal.aborted) return;
         setRows(data.songs.map(readable));
-        setSelected(data.songs[0]?.id);
+        setRow(blank());
       }).catch(err => { if (!controller.signal.aborted) setError(err.message); })
       .finally(() => { if (!controller.signal.aborted) setBusy(''); });
     return () => controller.abort();
   },[ownerToken]);
-  const unsaved = rows.some(entry => entry.dirty);
+  const unsaved = row.dirty;
   useEffect(() => {
     if (!unsaved) return;
     const warn = e => { e.preventDefault(); e.returnValue = ''; };
@@ -53,17 +51,17 @@ export default function MusicLibrary({ownerToken, anchor}) {
     return () => window.removeEventListener('beforeunload',warn);
   },[unsaved]);
 
-  function select(id) {
-    setSelected(id); setNotice(''); setError(''); setTest('');
+  function select(entry) {
+    if (busy) return false;
+    if (entry && entry.id === row.id) return true;
+    if (unsaved && !window.confirm('Discard unsaved changes to this song?')) return false;
+    setRow(entry || blank());
+    setNotice(''); setError(''); setTest('');
+    return true;
   }
   function update(fields) {
-    setRows(old => old.map(entry => key(entry) === selected ? {...entry,...fields,dirty:true} : entry));
+    setRow(old => ({...old,...fields,dirty:true}));
     setError(''); setNotice('');
-  }
-  function add(names) {
-    const entries = names.map(name => ({...blank(),...fileDetails(name)}));
-    if (!entries.length) return;
-    setRows(old => [...entries,...old]); select(key(entries[0])); setBatch('');
   }
   async function picture(file) {
     if (!file || busy) return;
@@ -82,24 +80,24 @@ export default function MusicLibrary({ownerToken, anchor}) {
       const data = await res.json();
       if (!res.ok) throw Error(data.error || 'Could not save song.');
       const saved = readable(data.song);
-      setRows(old => old.map(item => key(item) === selected ? saved : item));
-      setSelected(saved.id);
+      setRows(old => [saved,...old.filter(item => item.id !== saved.id)]);
+      setRow(published ? blank() : saved);
+      setTest('');
       setNotice(published ? 'Published to Music. App artwork updates on the next catalogue refresh.' : 'Private draft saved.');
       refreshArtwork();
     } catch(err) { setError(err.message); }
     finally { setBusy(''); }
   }
-  const expected = row && row.artist.trim() + ' - ' + row.song.trim();
-  const incoming = fileDetails(test || expected || '');
-  const matches = row && matchLiveSong({artist:incoming.artist,title:incoming.song},[row],[]).song;
-  const art = row && (row.jpeg || (!row.removeImage && row.image) ||
+  const expected = row.artist.trim() + ' - ' + row.song.trim();
+  const incoming = fileDetails(test || expected);
+  const matches = matchLiveSong({artist:incoming.artist,title:incoming.song},[row],[]).song;
+  const art = (row.jpeg || (!row.removeImage && row.image) ||
     managed.artists?.[row.artist.trim().toLowerCase()] || artistArtwork(row.artist));
-  const video = row && youtubeId(row.youtube.trim());
-  const link = row && '/christmas-artist/' + (row.id || 'ID') + '-' + slug(row);
+  const video = youtubeId(row.youtube.trim());
+  const link = '/christmas-artist/' + (row.id || 'ID') + '-' + slug(row);
 
   function editEntry(entry) {
-    select(key(entry));
-    window.location.hash = 'edit-songs';
+    if (select(entry)) window.location.hash = 'edit-songs';
   }
   const library = { entries:rows, editEntry, pending:!!busy };
   return <>
@@ -118,19 +116,25 @@ export default function MusicLibrary({ownerToken, anchor}) {
     <header><Music2 aria-hidden="true" /><h2>Add &amp; edit songs</h2></header>
     <p>Build a song page and match its artwork to the live radio feed.</p>
     <fieldset disabled={!!busy}>
-      <div className="ml-actions">
-        <button type="button" onClick={()=>add([''])}><Plus size={17}/> Add a song</button>
-        <details><summary>Paste a list</summary>
-          <textarea aria-label="Paste song list" rows="4" placeholder="One Artist - Title per line" value={batch} onChange={e=>setBatch(e.target.value)}/>
-          <button type="button" disabled={!batch.trim()} onClick={()=>add(batch.split(/\r?\n/).map(s=>s.trim()).filter(Boolean))}>Add to editor</button>
-        </details>
+      <div className="ml-toolbar">
+        {rows.length > 0 && <select aria-label="Choose a song to edit" value={row.id ?? ''}
+          onChange={e=>select(rows.find(item => String(item.id) === e.target.value))}>
+          <option value="">Add a song</option>
+          {[false,true].map(live => {
+            const group = rows.filter(item => item.published === live);
+            return group.length > 0 && <optgroup key={String(live)} label={live ? 'Published' : 'Drafts'}>
+              {group.map(item => <option key={item.id} value={item.id}>{item.artist} — {item.song}</option>)}
+            </optgroup>;
+          })}
+        </select>}
+        {recent.length > 0 && <details className="ml-recent">
+          <summary>Recently added</summary>
+          {recent.map(item => <a key={item.id} href={songPath(item)} target="_blank" rel="noopener noreferrer">
+            <span>{item.artist} — {item.song}</span><ExternalLink size={15} aria-hidden="true"/>
+          </a>)}
+        </details>}
       </div>
-      {rows.length > 0 && <nav className="ml-list" aria-label="New songs">{rows.map(item=>
-        <button type="button" key={key(item)} aria-pressed={key(item)===selected} onClick={()=>select(key(item))}>
-          <small>{item.dirty ? 'Unsaved' : item.published ? 'Published' : 'Draft'}</small>
-          <strong>{item.song || 'Untitled song'}</strong><span>{item.artist || 'Add artist'}</span>
-        </button>)}</nav>}
-      {row && <div key={selected}>
+      <div key={row.id ?? 'new'}>
         <div className="ml-fields">
           {['artist','song'].map(k=><label key={k}>{k==='artist'?'Artist':'Song title'}
             <input value={row[k]} maxLength={k==='artist'?160:200} onChange={e=>update({[k]:e.target.value})}/></label>)}
@@ -174,9 +178,9 @@ export default function MusicLibrary({ownerToken, anchor}) {
           <button type="button" className="ml-publish" onClick={()=>save(true)}>{row.published?'Update live page':'Publish song'}</button>
           <button type="button" onClick={()=>save(false)}>{row.published?'Unpublish to draft':'Save draft'}</button>
           {row.published && <a href={songPath(row)} target="_blank" rel="noreferrer">View page <ExternalLink size={14}/></a>}
-          {!row.id && <button type="button" onClick={()=>{const rest=rows.filter(item=>key(item)!==selected);setRows(rest);select(rest.length?key(rest[0]):null);}}>Discard</button>}
+          {!row.id && unsaved && <button type="button" onClick={()=>select()}>Discard</button>}
         </div>
-      </div>}
+      </div>
     </fieldset>
     <div aria-live="polite">{busy || notice}</div>
     {error && <p role="alert">{error}</p>}
