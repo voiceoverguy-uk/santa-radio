@@ -1,4 +1,10 @@
 export const artistPortraits = Object.freeze({
+  'decan usmic': 'decan-usmic',
+  'vocal duo kolumbinas': 'vocal-duo-kolumbinas',
+  'vocal duo "kolumbinas"': 'vocal-duo-kolumbinas',
+  'ukulele bailey': 'ukulele-bailey',
+  'piero del grosso': 'piero-del-grosso',
+  'dani vip official': 'dani-vip-official',
   'the weather girls': 'the-weather-girls',
   'corinne bailey rae': 'corinne-bailey-rae',
   'matt terry': 'matt-terry',

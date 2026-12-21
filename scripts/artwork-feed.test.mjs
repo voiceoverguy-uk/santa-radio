@@ -421,3 +421,19 @@ test('missing or invalid files fail clearly instead of publishing bad artwork en
   await assert.rejects(buildArtworkFeed(mapping, { readImage: async () => Buffer.from('not a webp') }),
     /Cannot publish artwork catalogue: invalid WebP/);
 });
+
+test('Christmas Contenders live credits resolve to the same covers on web and mobile', async () => {
+  const feed = await buildArtworkFeed(mapping);
+  for (const [artist, song, slug] of [
+    ['Decan Usmic', 'Meet Me Where the Mistletoe Hangs This Christmas', 'decan-usmic'],
+    ['Vocal duo Kolumbinas', 'Kolumbinas Christmas Medley', 'vocal-duo-kolumbinas'],
+    ['Vocal duo "Kolumbinas"', 'Kolumbinas Christmas Medley', 'vocal-duo-kolumbinas'],
+    ['Ukulele Bailey', 'No Christmas Pud', 'ukulele-bailey'],
+    ['Piero Del Grosso', 'Dear World ... Love Santa', 'piero-del-grosso'],
+    ['Dani VIP Official', 'Christmas Time', 'dani-vip-official'],
+  ]) {
+    const path = '/artist-artwork/' + slug + '.webp';
+    assert.equal(songArtwork({ artist, song }), path);
+    assert.equal(feed.artists[mapping.normalizeArtistName(artist)].path, path);
+  }
+});
