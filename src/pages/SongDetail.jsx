@@ -11,7 +11,6 @@ import SongVideo from '../components/SongVideo.jsx';
 import SongArtworkViewer from '../components/SongArtworkViewer.jsx';
 import SongPlaybackStatus from '../components/SongPlaybackStatus.jsx';
 import SongArtwork from '../components/SongArtwork.jsx';
-import LyricsMessageLink from '../components/LyricsMessageLink.jsx';
 import { songMetadata } from '../seo/catalogue.js';
 
 function SongNavigation({ previous, next, bottom = false }) {
@@ -103,16 +102,6 @@ export default function SongDetail() {
 
             <div className="song-detail-artwork">
               <SongArtworkViewer key={`artwork-${songSlug}`} song={song} />
-              {!song.lyrics && <p>Lyrics for this song are not yet available.</p>}
-              {song.lyrics && (
-                <details className="song-lyrics-section" key={`lyrics-${songSlug}`}>
-                  <summary>Show Lyrics — {song.song}</summary>
-                    <div id="song-lyrics" className="song-lyrics-content">
-                      <pre>{song.lyrics}</pre>
-                    </div>
-                    <LyricsMessageLink />
-                </details>
-              )}
             </div>
           </div>
 

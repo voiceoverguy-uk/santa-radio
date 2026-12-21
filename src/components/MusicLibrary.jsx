@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ImagePlus, Music2, Plus, Upload, ExternalLink } from 'lucide-react';
+import { ImagePlus, Music2, Plus, ExternalLink } from 'lucide-react';
 import { fileDetails, songSlug, youtubeId } from '../lib/musicEntry.js';
 import { prepareCatalogueArtwork } from '../lib/prepareCatalogueArtwork.js';
 import { matchLiveSong } from '../data/matchLiveSong.js';
@@ -13,7 +13,7 @@ import CatalogueArtworkManager from './CatalogueArtworkManager.jsx';
 import './MusicLibrary.css';
 
 const endpoint = '/api/catalogue-artwork?library=1';
-const blank = () => ({artist:'',song:'',lyrics:'',info:'',youtube:'',artistArtwork:true,
+const blank = () => ({artist:'',song:'',info:'',youtube:'',artistArtwork:true,
   localKey:crypto.randomUUID(),dirty:true});
 const key = row => row.localKey || row.id;
 const slug = row => row.link ?? songSlug(row.artist + ' ' + row.song);
@@ -28,7 +28,6 @@ export default function MusicLibrary({ownerToken, anchor}) {
   const [error,setError] = useState('');
   const [batch,setBatch] = useState('');
   const [test,setTest] = useState('');
-  const [dragging,setDragging] = useState(false);
   const managed = useCatalogueArtwork();
   const row = rows.find(entry => key(entry) === selected);
   const auth = {Authorization:'Bearer studio-owner.' + ownerToken};
@@ -65,12 +64,6 @@ export default function MusicLibrary({ownerToken, anchor}) {
     const entries = names.map(name => ({...blank(),...fileDetails(name)}));
     if (!entries.length) return;
     setRows(old => [...entries,...old]); select(key(entries[0])); setBatch('');
-  }
-  function files(items) {
-    if (busy) return;
-    const names = Array.from(items).filter(f => /\.(mp3|wav)$/i.test(f.name)).map(f => f.name);
-    if (!names.length) return setError('Choose MP3 or WAV filenames, or paste one song per line.');
-    add(names);
   }
   async function picture(file) {
     if (!file || busy) return;
@@ -132,14 +125,6 @@ export default function MusicLibrary({ownerToken, anchor}) {
           <button type="button" disabled={!batch.trim()} onClick={()=>add(batch.split(/\r?\n/).map(s=>s.trim()).filter(Boolean))}>Add to editor</button>
         </details>
       </div>
-      <div className={'ml-import' + (dragging ? ' is-over' : '')}
-        onDragOver={e=>{e.preventDefault();setDragging(true);}} onDragLeave={()=>setDragging(false)}
-        onDrop={e=>{e.preventDefault();setDragging(false);files(e.dataTransfer.files);}}>
-        <Upload aria-hidden="true"/><strong>Drop filenames here to fill in artist and title</strong>
-        <small>Optional · MP3 or WAV · Audio stays on your computer.</small>
-        <label className="ml-file">Choose song files<input type="file" multiple accept=".mp3,.wav"
-          onChange={e=>{files(e.target.files);e.target.value='';}}/></label>
-      </div>
       {rows.length > 0 && <nav className="ml-list" aria-label="New songs">{rows.map(item=>
         <button type="button" key={key(item)} aria-pressed={key(item)===selected} onClick={()=>select(key(item))}>
           <small>{item.dirty ? 'Unsaved' : item.published ? 'Published' : 'Draft'}</small>
@@ -166,7 +151,6 @@ export default function MusicLibrary({ownerToken, anchor}) {
             <label>Artist background<textarea rows="6" maxLength="8000" value={row.info} onChange={e=>update({info:e.target.value})}/></label>
             <label>YouTube URL<input placeholder="https://www.youtube.com/watch?v=…" value={row.youtube} onChange={e=>update({youtube:e.target.value})}/></label>
             {row.youtube && !video && <small>Enter a YouTube video link or ID.</small>}
-            <label>Lyrics<textarea rows="8" maxLength="40000" placeholder="Keep the original line breaks" value={row.lyrics} onChange={e=>update({lyrics:e.target.value})}/></label>
           </div>
           <div className="ml-art">
             <strong>Artist artwork</strong>
@@ -184,7 +168,7 @@ export default function MusicLibrary({ownerToken, anchor}) {
         <details className="ml-preview"><summary>Preview song page</summary>
           <div className="ml-body"><div><small>{row.artist}</small><h3>{row.song}</h3>
             <p>{row.info}</p>{video && <SongVideo song={{...row,youtube:video}} className="song-youtube-embed"/>}
-          </div><div><img src={art} alt="Song artwork"/>{row.lyrics && <details><summary>Show lyrics</summary><p>{row.lyrics}</p></details>}</div></div>
+          </div><div><img src={art} alt="Song artwork"/></div></div>
         </details>
         <div className="ml-actions">
           <button type="button" className="ml-publish" onClick={()=>save(true)}>{row.published?'Update live page':'Publish song'}</button>

@@ -28,6 +28,7 @@ test('accepts YouTube links, rejects invalid links, unsafe slugs and duplicates'
   const video='dQw4w9WgXcQ';
   for(const url of ['https://youtu.be/','https://www.youtube.com/watch?v=','https://youtube.com/shorts/']) assert.equal(youtubeId(url+video),video);
   const song={artist:'Test artist',song:'Winter'};
+  assert.equal('lyrics' in validateSong({...song,lyrics:'Legacy text'}),false);
   assert.throws(()=>validateSong({...song,youtube:'https://example.org/'+video}));
   assert.throws(()=>validateSong({...song,link:'../../another-page'}));
   assert.throws(()=>validateSong({artist:'Bing Crosby',song:'White Christmas'}));

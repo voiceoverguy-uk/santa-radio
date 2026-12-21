@@ -22,11 +22,12 @@ export function validateSong(body) {
   if (!link || link !== songSlug(link)) invalid('Use lowercase letters, numbers and hyphens in the URL.');
   if (video && !youtubeId(video)) invalid('Enter a valid YouTube link or video ID.');
   if (matchLiveSong({artist,title:song}).status !== 'unmatched') invalid('This recording is already in the Music catalogue.',409);
-  return { artist, song, link, artistArtwork: body.artistArtwork !== false, youtube: youtubeId(video), info: field(body,'info',8000), lyrics: field(body,'lyrics',40000) };
+  return { artist, song, link, artistArtwork: body.artistArtwork !== false, youtube: youtubeId(video), info: field(body,'info',8000) };
 }
 const fields = 'id,details,artwork_hash';
 function publicSong(row) {
-  return { id: row.id, ...row.details, image: row.artwork_hash ? '/artist-artwork/upload-' + row.artwork_hash + '.webp' : '' };
+  const { lyrics, ...details } = row.details;
+  return { id: row.id, ...details, image: row.artwork_hash ? '/artist-artwork/upload-' + row.artwork_hash + '.webp' : '' };
 }
 function editorSong(row) {
   return { ...publicSong(row), published:row.published, revision:row.revision };
@@ -52,6 +53,8 @@ export async function saveSong(body, image, pool = databasePool()) {
       old = (await client.query('SELECT * FROM santa_music_songs WHERE id=$1 FOR UPDATE',[body.id])).rows[0];
       if (!old || old.revision !== body.revision) invalid('This song changed elsewhere. Reload before editing.',409);
       if (old.published && old.details.link !== details.link) invalid('Unpublish before changing the URL.');
+      // Preserve legacy lyrics when editing other fields.
+      if ('lyrics' in old.details) details.lyrics = old.details.lyrics;
     }
     let hash = body.removeImage ? null : old?.artwork_hash;
     if (image) {

@@ -25,7 +25,7 @@ export const sectionShareCards = {
   },
   music: {
     image: '/images/share/christmas-music-v1.jpg',
-    imageAlt: 'Santa Radio The Music logo — Your favourite Christmas music. Explore songs, artists and lyrics.',
+    imageAlt: 'Santa Radio The Music logo — Your favourite Christmas music. Explore songs and artists.',
     imageWidth: 1200, imageHeight: 630, imageType: 'image/jpeg',
   },
   apps: {
@@ -128,7 +128,7 @@ export function artworkAlt(song) {
   if (song.artist === 'Frankie Goes to Hollywood') return 'Illustration of Holly Johnson, singer with Frankie Goes to Hollywood';
   return `${song.artist} illustrated artwork`;
 }
-export const songDescription = song => `Explore “${song.song}” by ${song.artist}: lyrics${song.youtube ? ', the linked video' : ''} and artist background on Santa Radio.`;
+export const songDescription = song => `Explore “${song.song}” by ${song.artist} on Santa Radio. Discover the artist’s story${song.youtube ? ' and watch the video' : ''}.`;
 export function performanceKind(song) {
   if (characters.has(song.artist)) return 'Character performance';
   if (verifiedMusicCredits[song.artist]) {
@@ -233,8 +233,8 @@ export function mugMetadata(mug) {
 export function collectionMetadata(kind) {
   const music = kind === 'music', rows = music ? songs : [...mugs].sort((a, b) => a.artist.localeCompare(b.artist, 'en-GB'));
   const path = music ? '/christmas-music' : '/mugshots/all';
-  return pageMetadata({ path, title: music ? 'Christmas Song Lyrics & Artists — Santa Radio' : 'Celebrity Mug Photos — Santa Radio',
-    description: music ? `Find Christmas song lyrics and artists in Santa Radio’s catalogue of ${songs.length} recordings. Explore festive favourites, music videos and artist stories.` : `Who’s holding a Santa Radio mug? Browse ${mugs.length} celebrity mug photos, from singers and actors to TV favourites, with biographies and photo credits.`,
+  return pageMetadata({ path, title: music ? 'Christmas Songs & Artists — Santa Radio' : 'Celebrity Mug Photos — Santa Radio',
+    description: music ? `Find Christmas songs and artists in Santa Radio’s catalogue of ${songs.length} recordings. Explore festive favourites, music videos and artist stories.` : `Who’s holding a Santa Radio mug? Browse ${mugs.length} celebrity mug photos, from singers and actors to TV favourites, with biographies and photo credits.`,
     ...(music ? sectionShareCards.music : sectionShareCards.mugs),
     collection: true, crumbs: [['Home', '/'], [music ? 'Christmas Music' : 'Mug Shots', path]],
     nodes: [{ '@type': 'ItemList', '@id': `${absolute(path)}#list`, numberOfItems: rows.length, itemListElement: rows.map((row, i) => ({ '@type': 'ListItem', position: i + 1, name: music ? `${row.song} — ${row.artist}` : row.artist, url: absolute(music ? songPath(row) : mugPath(row)) })) }] });
@@ -248,7 +248,7 @@ export const trackerQuestions = [
   ['Is this real GPS tracking?', 'No. This is an independent festive experience created by Santa Radio, not GPS tracking or an official location feed. Santa does not allow real time tracking. The route, arrival times, gifts, distance and speed are playful estimates.'],
   ['Whose local time is displayed?', 'The route clock belongs to the displayed stop’s representative location, not the visitor’s time zone. Broad regions can contain several time zones. Holiday postcard clocks are approximate.'],
   ['What happens after Christmas Day?', 'After deliveries finish at 11:20 UTC on Christmas Day, Santa rests at his North Pole grotto. From 6pm on 31 December until 3am on 1 January, he celebrates New Year’s Eve on a party tour of cities around the world. He then returns to his North Pole grotto for the rest of New Year’s Day. Holiday travels resume on 2 January.'],
-  ['Can I listen while tracking Santa?', 'Yes. Use the Santa Radio player while exploring the map, or browse our Christmas music and lyrics.'],
+  ['Can I listen while tracking Santa?', 'Yes. Use the Santa Radio player while exploring the map, or browse our Christmas music catalogue.'],
 ];
 export function trackerMetadata() {
   return pageMetadata({ path: '/santa-tracker', title: TRACKER_TITLE,
