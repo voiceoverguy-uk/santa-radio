@@ -1,8 +1,9 @@
 import YouTubeDashboard from './components/YouTubeDashboard.jsx';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
-import CatalogueArtworkManager from './components/CatalogueArtworkManager.jsx';
+import MusicLibrary from './components/MusicLibrary.jsx';
+import { useDashboardAnchor } from './components/DashboardSections.jsx';
 import ContenderManager from './components/ContenderManager.jsx';
 import DadRecordingSupport from './components/DadRecordingSupport.jsx';
 import StatsOverview from './components/StatsOverview.jsx';
@@ -28,13 +29,40 @@ function AppStats({ token }) {
   </>;
 }
 
+// Use the existing Useful Links route so installed TestFlight builds get the same editor.
+function AppMusicLibrary({ token }) {
+  const anchor = useDashboardAnchor();
+  const dialog = useRef(null);
+  const [question, setQuestion] = useState('');
+
+  // WKWebView can silently reject window.confirm without a native UI delegate.
+  function confirmChange(message) {
+    return new Promise(resolve => {
+      const node = dialog.current;
+      setQuestion(message);
+      node.returnValue = '';
+      node.addEventListener('close', () => resolve(node.returnValue === 'yes'), { once: true });
+      node.showModal();
+    });
+  }
+
+  return <section id="music-library" aria-label="Music and artists">
+    <MusicLibrary ownerToken={token} anchor={anchor} confirmChange={confirmChange} linkVideos />
+    <dialog ref={dialog} aria-labelledby="music-question">
+      <p id="music-question">{question}</p>
+      <button type="button" onClick={() => dialog.current.close()}>Cancel</button>
+      <button type="button" onClick={() => dialog.current.close('yes')}>Continue</button>
+    </dialog>
+  </section>;
+}
+
 function DashboardTool() {
   const [statsOpen, setStatsOpen] = useState(false);
   const [token, setToken] = useState('');
   const [error, setError] = useState('');
   useEffect(() => {
     let active = true;
-    const bridge = window.webkit?.messageHandlers.dashboardTool;
+    const bridge = window.webkit?.messageHandlers?.dashboardTool;
     if (!sections.includes(tool) || !bridge) {
       setError('Open this tool from your Santa Dashboard app.');
     } else {
@@ -56,7 +84,7 @@ function DashboardTool() {
     {tool === 'youtube' && <YouTubeDashboard ownerToken={token} />}
     {tool === 'useful-links' && <><details className="stats-app-tool" onToggle={event => setStatsOpen(event.currentTarget.open)}>
       <summary>Stats overview</summary>{statsOpen && <AppStats token={token} />}
-    </details><details><summary>YouTube live chat & stats</summary><YouTubeDashboard ownerToken={token} /></details><DashboardUsefulLinks /><CatalogueArtworkManager ownerToken={token} /></>}
+    </details><details><summary>YouTube live chat & stats</summary><YouTubeDashboard ownerToken={token} /></details><AppMusicLibrary token={token} /><DashboardUsefulLinks /></>}
     {(tool === 'vouchers' || tool === 'useful-links') && <FriendVouchers ownerToken={token} />}
   </main>;
 }

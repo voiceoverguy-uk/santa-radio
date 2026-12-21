@@ -18,7 +18,7 @@ const blank = () => ({artist:'',song:'',info:'',youtube:'',artistArtwork:true,
 const slug = row => row.link ?? songSlug(row.artist + ' ' + row.song);
 const readable = item => ({...item, youtube:item.youtube ? 'https://www.youtube.com/watch?v=' + youtubeId(item.youtube) : ''});
 
-export default function MusicLibrary({ownerToken, anchor}) {
+export default function MusicLibrary({ownerToken, anchor, confirmChange = message => window.confirm(message), linkVideos = false}) {
   const active = musicTools.find(tool => tool.id === anchor || tool.aliases.includes(anchor)) || musicTools[0];
   const [rows,setRows] = useState([]);
   const [row,setRow] = useState(blank);
@@ -51,10 +51,10 @@ export default function MusicLibrary({ownerToken, anchor}) {
     return () => window.removeEventListener('beforeunload',warn);
   },[unsaved]);
 
-  function select(entry) {
+  async function select(entry) {
     if (busy) return false;
     if (entry && entry.id === row.id) return true;
-    if (unsaved && !window.confirm('Discard unsaved changes to this song?')) return false;
+    if (unsaved && !await confirmChange('Discard unsaved changes to this song?')) return false;
     setRow(entry || blank());
     setNotice(''); setError(''); setTest('');
     return true;
@@ -72,7 +72,7 @@ export default function MusicLibrary({ownerToken, anchor}) {
   }
   async function save(published) {
     if (busy) return;
-    if (row.published && !published && !window.confirm('Remove this page from the public catalogue and save it as a draft?')) return;
+    if (row.published && !published && !await confirmChange('Remove this page from the public catalogue and save it as a draft?')) return;
     setBusy('Saving…'); setError(''); setNotice('');
     try {
       const res = await fetch(endpoint,{method:'POST',headers:{...auth,'Content-Type':'application/json'},
@@ -96,8 +96,8 @@ export default function MusicLibrary({ownerToken, anchor}) {
   const video = youtubeId(row.youtube.trim());
   const link = '/christmas-artist/' + (row.id || 'ID') + '-' + slug(row);
 
-  function editEntry(entry) {
-    if (select(entry)) window.location.hash = 'edit-songs';
+  async function editEntry(entry) {
+    if (await select(entry)) window.location.hash = 'edit-songs';
   }
   const library = { entries:rows, editEntry, pending:!!busy };
   return <>
@@ -171,7 +171,9 @@ export default function MusicLibrary({ownerToken, anchor}) {
         </div>
         <details className="ml-preview"><summary>Preview song page</summary>
           <div className="ml-body"><div><small>{row.artist}</small><h3>{row.song}</h3>
-            <p>{row.info}</p>{video && <SongVideo song={{...row,youtube:video}} className="song-youtube-embed"/>}
+            <p>{row.info}</p>{video && (linkVideos
+              ? <a href={`https://www.youtube.com/watch?v=${video}`} target="_blank" rel="noopener noreferrer">Open on YouTube <ExternalLink size={14}/></a>
+              : <SongVideo song={{...row,youtube:video}} className="song-youtube-embed"/>)}
           </div><div><img src={art} alt="Song artwork"/></div></div>
         </details>
         <div className="ml-actions">
