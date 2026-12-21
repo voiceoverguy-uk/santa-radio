@@ -47,7 +47,7 @@ test('new songs and artwork travel together to Music and app clients',async()=>{
 
 test('dashboard library requires the owner and same-origin writes',async t=>{
   const app=createCatalogueArtwork({owner:req=>req.headers.authorization==='Bearer test',
-    library:async()=>[{id:10000,published:false}],storeSong:async body=>validateSong(body)});
+    library:async()=>[{id:10000,published:false}],removeSong:async ({id})=>id,storeSong:async body=>validateSong(body)});
   const server=createServer(app);
   await new Promise(done=>server.listen(0,'127.0.0.1',done));
   t.after(()=>server.close());
@@ -59,6 +59,10 @@ test('dashboard library requires the owner and same-origin writes',async t=>{
   const body=JSON.stringify({artist:'Test Artist',song:'Test Song'});
   assert.equal((await fetch(url,{method:'POST',headers:{...headers,origin:'https://example.org'},body})).status,403);
   assert.equal((await fetch(url,{method:'POST',headers,body})).status,200);
+  const remove = {method:'POST',body:JSON.stringify({action:'deleteSong',id:10000,revision:2})};
+  assert.equal((await fetch(url,{...remove,headers:{origin}})).status,401);
+  assert.equal((await fetch(url,{...remove,headers:{...headers,origin:'https://example.net'}})).status,403);
+  assert.deepEqual(await (await fetch(url,{...remove,headers})).json(),{deletedId:10000});
 });
 
 test('seasonal song pages expire after the final UK day and remain editable',async()=>{
@@ -80,4 +84,17 @@ test('seasonal song pages expire after the final UK day and remain editable',asy
   assert.equal((await publishedSongs(pool,new Date('2027-07-31T23:00:00Z'))).length,1);
   rows[0].details.expiresOn='';
   assert.equal((await publishedSongs(pool,after)).length,2);
+});
+
+test('deletion requires a saved ID and the exact revision, and never deletes shared images',async()=>{
+  const {deleteSong}=await import('../server/music-library.js');
+  const pool={query:async(sql,[id,revision])=>{
+    assert.match(sql,/^DELETE FROM santa_music_songs WHERE id=\$1 AND revision=\$2 RETURNING id$/);
+    const rows=id===10001 && revision===3 ? [{id}] : [];
+    return {rows,rowCount:rows.length};
+  }};
+  await assert.rejects(deleteSong({id:4,revision:1},pool),{status:400});
+  await assert.rejects(deleteSong({id:10001},pool),{status:400});
+  await assert.rejects(deleteSong({id:10001,revision:2},pool),{status:409});
+  assert.equal(await deleteSong({id:10001,revision:3},pool),10001);
 });

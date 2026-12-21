@@ -38,3 +38,9 @@
 .music-editor .ml-recent summary {padding:.7rem 0;font-weight:600}
 .music-editor .ml-recent a {display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:.65rem 0;border-top:1px solid #688275;color:#fff;text-underline-offset:.2em}
 .music-editor .ml-recent svg {flex:none;color:var(--gold)}
+.music-editor .ml-success {display:flex;align-items:center;gap:.6rem;padding:.85rem 1rem;background:#104b31;color:#c1ffd3;border:1px solid #70d594;border-radius:10px;font-weight:700}
+.music-editor .ml-success svg {flex:none}
+.music-editor .ml-danger {margin-top:1.4rem;border-top:1px solid #456659;padding-top:1rem}
+.santa-dashboard .music-editor .ml-danger button {display:inline-flex;align-items:center;gap:.5rem;border-color:#c88986;color:#ffc0b9}
+.santa-dashboard .music-editor .ml-danger button:hover:not(:disabled) {background:#712b30}
+.music-editor .ml-danger button:disabled {opacity:.55;cursor:default}

@@ -53,6 +53,16 @@ export async function libraryList(pool = databasePool(), now = new Date()) {
   const today = ukDay.format(now);
   return result.rows.map(row => editorSong(row, today));
 }
+// Delete only the selected library row. Artwork can be referenced by other profiles.
+export async function deleteSong({id, revision}, pool = databasePool()) {
+  if (!Number.isSafeInteger(id) || id < 10000 || !Number.isSafeInteger(revision) || revision < 1) {
+    invalid('Choose a saved song to delete.');
+  }
+  const result = await pool.query('DELETE FROM santa_music_songs WHERE id=$1 AND revision=$2 RETURNING id', [id, revision]);
+  if (!result.rowCount) invalid('This song changed or was already deleted. Reload before trying again.',409);
+  return result.rows[0].id;
+}
+
 export async function saveSong(body, image, pool = databasePool()) {
   const details = validateSong(body);
   const key = JSON.stringify([normalizeTrackText(details.artist), normalizeTrackText(details.song)]);

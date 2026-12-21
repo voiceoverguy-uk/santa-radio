@@ -1,4 +1,4 @@
-import { libraryList, saveSong } from './music-library.js';
+import { libraryList, saveSong, deleteSong } from './music-library.js';
 import express from 'express';
 import { execFile } from 'node:child_process';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
@@ -37,7 +37,7 @@ export async function encodeArtwork(jpeg) {
 
 const readBase = async () => JSON.parse(await readFile(join(process.cwd(), 'dist/artist-artwork/catalogue.json'), 'utf8'));
 export function createCatalogueArtwork({ owner = validOwnerToken, list = readArtworkOverrides,
-  image = readArtworkImage, save = saveArtwork, saveGallery = saveGallerySelection, encode = encodeArtwork, base = readBase, library = libraryList, storeSong = saveSong } = {}) {
+  image = readArtworkImage, save = saveArtwork, saveGallery = saveGallerySelection, encode = encodeArtwork, base = readBase, library = libraryList, storeSong = saveSong, removeSong = deleteSong } = {}) {
   const app = express();
   app.use((req, res, next) => {
     res.set('Cache-Control', 'no-store').set('X-Content-Type-Options', 'nosniff');
@@ -59,6 +59,7 @@ export function createCatalogueArtwork({ owner = validOwnerToken, list = readArt
       if (!owner(req)) return res.status(401).json({ error: 'Unlock the dashboard to manage songs.' });
       if (req.method === 'GET') return res.json({ songs: await library() });
       if (req.method !== 'POST') return res.status(405).end();
+      if (req.body?.action === 'deleteSong') return res.json({ deletedId: await removeSong(req.body) });
       const image = req.body?.jpeg ? await encode(req.body.jpeg) : null;
       return res.json({ song: await storeSong(req.body || {}, image) });
     }

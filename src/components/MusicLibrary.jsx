@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { ImagePlus, Music2, ExternalLink } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ImagePlus, Music2, ExternalLink, Trash2, CircleCheck } from 'lucide-react';
 import { fileDetails, songSlug, youtubeId } from '../lib/musicEntry.js';
 import { prepareCatalogueArtwork } from '../lib/prepareCatalogueArtwork.js';
 import { matchLiveSong } from '../data/matchLiveSong.js';
@@ -20,6 +20,8 @@ const readable = item => ({...item, youtube:item.youtube ? 'https://www.youtube.
 
 export default function MusicLibrary({ownerToken, anchor, confirmChange = message => window.confirm(message), linkVideos = false}) {
   const active = musicTools.find(tool => tool.id === anchor || tool.aliases.includes(anchor)) || musicTools[0];
+  const artistField = useRef(null);
+  const feedback = useRef(null);
   const [rows,setRows] = useState([]);
   const [row,setRow] = useState(blank);
   const [busy,setBusy] = useState('Loading songs…');
@@ -43,6 +45,9 @@ export default function MusicLibrary({ownerToken, anchor, confirmChange = messag
       .finally(() => { if (!controller.signal.aborted) setBusy(''); });
     return () => controller.abort();
   },[ownerToken]);
+  useEffect(() => {
+    if (notice) feedback.current?.scrollIntoView({block:'nearest'});
+  },[notice]);
   const unsaved = row.dirty;
   useEffect(() => {
     if (!unsaved) return;
@@ -81,9 +86,29 @@ export default function MusicLibrary({ownerToken, anchor, confirmChange = messag
       if (!res.ok) throw Error(data.error || 'Could not save song.');
       const saved = readable(data.song);
       setRows(old => [saved,...old.filter(item => item.id !== saved.id)]);
-      setRow(published ? blank() : saved);
+      setRow(saved);
       setTest('');
-      setNotice(published ? 'Published to Music. App artwork updates on the next catalogue refresh.' : 'Private draft saved.');
+      setNotice(published ? `Successfully published — ${saved.artist} — ${saved.song}` : 'Private draft saved.');
+      refreshArtwork();
+    } catch(err) { setError(err.message); }
+    finally { setBusy(''); }
+  }
+  async function startAnother() {
+    if (await select()) requestAnimationFrame(()=>artistField.current?.focus());
+  }
+  async function removeProfile() {
+    if (busy || !row.id || unsaved) return;
+    const label = row.artist + ' — ' + row.song;
+    const status = row.published ? 'live page' : row.expired ? 'expired page' : 'draft';
+    if (!await confirmChange(`Permanently delete the ${status} “${label}” (ID ${row.id})? Only this song profile will be deleted. This cannot be undone.`)) return;
+    setBusy('Deleting…'); setError(''); setNotice('');
+    try {
+      const response = await fetch(endpoint, {method:'POST',headers:{...auth,'Content-Type':'application/json'},
+        body:JSON.stringify({action:'deleteSong',id:row.id,revision:row.revision})});
+      const data = await response.json();
+      if (!response.ok || data.deletedId !== row.id) throw Error(data.error || 'Could not delete song.');
+      setRows(old => old.filter(item => item.id !== row.id));
+      setRow(blank()); setTest(''); setNotice('Deleted ' + label + '.');
       refreshArtwork();
     } catch(err) { setError(err.message); }
     finally { setBusy(''); }
@@ -137,7 +162,7 @@ export default function MusicLibrary({ownerToken, anchor, confirmChange = messag
       <div key={row.id ?? 'new'}>
         <div className="ml-fields">
           {['artist','song'].map(k=><label key={k}>{k==='artist'?'Artist':'Song title'}
-            <input value={row[k]} maxLength={k==='artist'?160:200} onChange={e=>update({[k]:e.target.value})}/></label>)}
+            <input ref={k==='artist'?artistField:undefined} value={row[k]} maxLength={k==='artist'?160:200} onChange={e=>update({[k]:e.target.value})}/></label>)}
         </div>
         <div className="ml-match"><small>Expected Nowplaying.txt</small>
           <strong>{expected}</strong>
@@ -186,12 +211,19 @@ export default function MusicLibrary({ownerToken, anchor, confirmChange = messag
         <div className="ml-actions">
           <button type="button" className="ml-publish" onClick={()=>save(true)}>{row.published?'Update live page':'Publish song'}</button>
           <button type="button" onClick={()=>save(false)}>{row.published?'Unpublish to draft':'Save draft'}</button>
-          {row.published && <a href={songPath(row)} target="_blank" rel="noreferrer">View page <ExternalLink size={14}/></a>}
+          {row.published && <a href={songPath(row)} target="_blank" rel="noreferrer">View live page <ExternalLink size={14}/></a>}
+          {row.id && <button type="button" onClick={startAnother}>Add another song</button>}
           {!row.id && unsaved && <button type="button" onClick={()=>select()}>Discard</button>}
         </div>
+        <div ref={feedback} role="status" className={notice && row.published ? 'ml-success' : undefined}>
+          {notice && row.published && <CircleCheck size={20} aria-hidden="true"/>}{busy || notice}
+        </div>
+        {row.id && <div className="ml-danger">
+          <button type="button" disabled={unsaved} onClick={removeProfile}><Trash2 size={16} aria-hidden="true"/> Delete song profile</button>
+          {unsaved && <small>Save your changes before deleting this profile.</small>}
+        </div>}
       </div>
     </fieldset>
-    <div aria-live="polite">{busy || notice}</div>
     {error && <p role="alert">{error}</p>}
     </section>
     </DashboardPane>
