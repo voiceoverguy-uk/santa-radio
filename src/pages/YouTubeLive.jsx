@@ -1,3 +1,4 @@
+import { pollWhileVisible } from '../lib/visiblePolling.js';
 import { useEffect, useRef, useState } from 'react';
 import { useCookieConsent } from '../privacy/CookieConsentProvider.jsx';
 import ExternalMediaConsent from '../components/ExternalMediaConsent.jsx';
@@ -38,7 +39,7 @@ export default function YouTubeLive() {
     return()=>cancelAnimationFrame(frame);
   },[paused,hasMessages]);
   useEffect(()=>{
-    let alive=true, timer, controller;
+    let alive=true, controller;
     async function refresh(){
       controller=new AbortController();
       const timeout=setTimeout(()=>controller.abort(),15000);
@@ -52,9 +53,10 @@ export default function YouTubeLive() {
           return {...result,messages:previous.messages.length?[...retained,...result.messages.filter(message=>!known.has(message.id)).reverse()]:shuffleWishes(result.messages)};
         });
       } catch {if(alive)setFeed(previous=>({...previous,messages:[]}));}
-      finally {clearTimeout(timeout);if(alive)timer=setTimeout(refresh,15000);}
+      finally {clearTimeout(timeout);}
     }
-    refresh();return()=>{alive=false;clearTimeout(timer);controller?.abort();};
+    const stop=pollWhileVisible(refresh,15000);
+    return()=>{alive=false;stop();controller?.abort();};
   },[]);
   return <main className="youtube-live-page"><header><p>SANTA RADIO · NORTH POLE TV</p><h1><img className="youtube-live-badge" src="/images/north-pole-live-badge-v1.webp" width="1000" height="667" alt="Watch the North Pole live" fetchPriority="high" /></h1><p>A little Christmas magic, with wishes from our viewers.</p></header>
     <div className="youtube-live-player">{ready&&(homepageTVAllowed?<iframe src={`https://www.youtube.com/embed/${feed.videoId}?playsinline=1`} title="Santa Radio live from the North Pole" allow="encrypted-media; fullscreen; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/>:<ExternalMediaConsent provider="YouTube" href={`https://www.youtube.com/watch?v=${feed.videoId}`}/>)}</div>

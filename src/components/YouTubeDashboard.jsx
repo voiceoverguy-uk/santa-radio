@@ -1,3 +1,4 @@
+import { pollWhileVisible } from '../lib/visiblePolling.js';
 import StreamSettings from './StreamSettings.jsx';
 import PlayoutDashboardLauncher from './PlayoutDashboardLauncher.jsx';
 import YouTubeAIReview from './YouTubeAIReview.jsx';
@@ -52,8 +53,12 @@ export default function YouTubeDashboard({ownerToken}) {
     } catch(e){if(version.current===current)setError(e.message || 'Unable to load YouTube.');}
     finally{inFlight.current=false;if(version.current===current)setBusy(false);}
   },[ownerToken,status,page]);
-  useEffect(()=>{request(collect?{action:'sync'}:undefined);const timer=setInterval(()=>request(collect?{action:'sync'}:undefined),15000);
-    return()=>{clearInterval(timer);version.current++;};},[request,collect]);
+  useEffect(() => {
+    // Collection remains active once a minute in the background when enabled.
+    const stop = pollWhileVisible(() => request(collect ? {action:'sync'} : undefined),
+      15000, collect ? 60000 : 0);
+    return () => { stop(); version.current++; };
+  }, [request,collect]);
   const pages=status==='duplicates'?1:Math.max(1,Math.ceil(((status==='pending'?data?.groupCounts?.pending:data?.counts?.[status])||0)/25));
   return <section className="youtube-dashboard" id="youtube-live"><StreamSettings scope="broadcast" ownerToken={ownerToken}/><header><p>YOUTUBE · SANTA RADIO</p><h2>Live chat & channel stats</h2>
     <a href="/santa-radio-youtube-live" target="_blank" rel="noreferrer">Open live page and ticker</a> · <a href="/santa-radio-youtube-overlay-transparent" target="_blank" rel="noreferrer">Open broadcast overlay (1920 × 1080)</a></header>

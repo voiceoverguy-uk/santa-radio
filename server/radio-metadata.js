@@ -170,5 +170,13 @@ export default async function handler(req, res) {
     res.statusCode = 400;
     return res.end(JSON.stringify({ error: 'Invalid metadata part' }));
   }
-  res.end(JSON.stringify(await getMetadata(part)));
+  const data = await getMetadata(part);
+  // Only successful public metadata can be shared at the edge. Browsers still
+  // receive no-store. Never extend the feed's own stale fallback on a failure.
+  const ready = (part === 'upcoming' || data.currentStatus === 'ready') &&
+    (part === 'current' || data.upcomingStatus === 'ready');
+  if (ready && !req.headers?.authorization) {
+    res.setHeader('Vercel-CDN-Cache-Control', 'public, s-maxage=1, must-revalidate');
+  }
+  res.end(JSON.stringify(data));
 }

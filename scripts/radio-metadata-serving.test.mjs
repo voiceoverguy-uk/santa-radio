@@ -43,6 +43,7 @@ for (const mode of ['built Node server', 'Vercel API export']) {
       const response = await fetch(`${base}/api/radio-metadata${part ? `?part=${part}` : ''}`);
       assert.equal(response.status, 200);
       assert.equal(response.headers.get('cache-control'), 'no-store');
+      assert.match(response.headers.get('vercel-cdn-cache-control'), /s-maxage=1,/);
       assert.match(response.headers.get('content-type'), /application\/json/);
       const data = await response.json();
       if (part === 'current') assert.deepEqual(data, current);
@@ -58,6 +59,7 @@ for (const mode of ['built Node server', 'Vercel API export']) {
     assert.equal((await fetch(`${base}/api/radio-metadata?part=wrong`)).status, 400);
     const post = await fetch(`${base}/api/radio-metadata`, { method: 'POST' });
     assert.equal(post.status, 405);
+    assert.equal(post.headers.get('vercel-cdn-cache-control'), null);
     assert.equal(post.headers.get('allow'), 'GET');
   });
 }

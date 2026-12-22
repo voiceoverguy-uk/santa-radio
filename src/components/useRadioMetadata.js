@@ -17,6 +17,9 @@ export default function useRadioMetadata(listening = false) {
     let stopped = false, expiryTimer, lastUpcoming = [], lastUpdated = 0, currentUpdated = 0;
     let lastCurrentIdentity = null, transitionRefresh = false;
     let observation = null;
+    // Establish the station clock quickly after opening or resuming the page.
+    // Keep idle checks inside observeSong's 15 second continuity window.
+    let warmUntil = Date.now() + 10000;
     const channels = {
       current: { timer: null, request: null },
       upcoming: { timer: null, request: null },
@@ -67,7 +70,7 @@ export default function useRadioMetadata(listening = false) {
       let retry = false;
       try {
         const response = await fetch(`/api/radio-metadata?part=${part}`, {
-          signal: request.controller.signal, cache: 'no-store',
+          signal: request.controller.signal,
         });
         if (!response.ok) throw new Error('Metadata unavailable');
         const data = await response.json();
@@ -95,7 +98,10 @@ export default function useRadioMetadata(listening = false) {
             if (channels.upcoming.request) transitionRefresh = true;
             else refresh('upcoming');
           }
-        } else commitUpcoming(data);
+        } else {
+          retry = data.upcomingStatus !== 'ready';
+          commitUpcoming(data);
+        }
       } catch {
         retry = true;
         if (!stopped && channel.request === request) {
@@ -112,13 +118,18 @@ export default function useRadioMetadata(listening = false) {
             if (part === 'upcoming' && transitionRefresh) {
               transitionRefresh = false;
               refresh(part);
-            } else channel.timer = setTimeout(() => refresh(part),
-              part === 'current' && retry ? 3000 : 5000);
+            } else {
+              const normal = part === 'upcoming' ? 30000 : listeningRef.current ? 5000 : 10000;
+              const delay = retry ? (part === 'current' ? 3000 : 5000)
+                : Date.now() < warmUntil ? 5000 : normal;
+              channel.timer = setTimeout(() => refresh(part), delay);
+            }
           }
         }
       }
     };
     const sync = (playbackChanged = false) => {
+      if (!document.hidden && !playbackChanged) warmUntil = Date.now() + 10000;
       // Suspended phone timers cannot guarantee background freshness. Clear old
       // values on return before reading again; identical titles are not expiry signals.
       if (currentUpdated && Date.now() - currentUpdated > 15000) {

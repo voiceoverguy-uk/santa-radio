@@ -7,7 +7,8 @@ import './YouTubeSection.css';
 
 export default function YouTubeSection() {
   const { ready, homepageTVAllowed } = useCookieConsent();
-  const [broadcast] = useStreamSettings('broadcast');
+  const [nearScreen, setNearScreen] = useState(false);
+  const [broadcast] = useStreamSettings('broadcast', undefined, nearScreen);
   // Only use a confirmed dashboard value, never the monitor's initial placeholder.
   const videoId = broadcast.version === 1 ? broadcast.videoId : null;
   const watchUrl = videoId && `https://www.youtube.com/watch?v=${videoId}`;
@@ -22,14 +23,21 @@ export default function YouTubeSection() {
     return () => media.removeEventListener('change', update);
   }, []);
   useEffect(() => {
+    // Fetch the channel just before it scrolls into view. Do not start the
+    // 30-second dashboard settings loop on pages where nobody sees the TV.
+    const preload = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) { setNearScreen(true); preload.disconnect(); }
+    }, { rootMargin: '400px' });
+    if (screenRef.current) preload.observe(screenRef.current);
     const observer = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) {
+        setNearScreen(true);
         setEnteredView(true);
         observer.disconnect();
       }
     }, { threshold: 0.15 });
     if (screenRef.current) observer.observe(screenRef.current);
-    return () => observer.disconnect();
+    return () => { observer.disconnect(); preload.disconnect(); };
   }, []);
   const autoplay = desktop && enteredView;
   return <section className="youtube-section section-dark">

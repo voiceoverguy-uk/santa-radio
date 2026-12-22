@@ -1,9 +1,11 @@
+import { pollWhileVisible } from '../lib/visiblePolling.js';
 import {useEffect,useState} from 'react';
 export const DEFAULT_VIDEO_ID='UGCYFxkfBHc';
-export function useStreamSettings(scope='broadcast',ownerToken) {
+export function useStreamSettings(scope='broadcast',ownerToken,enabled=true) {
  const [settings,setSettings]=useState({videoId:DEFAULT_VIDEO_ID,displayName:'Guy & Mark'});
  useEffect(()=>{
-  const controller=new AbortController();let timer;
+  if (!enabled || (scope!=='broadcast' && !ownerToken)) return;
+  const controller=new AbortController();
   async function refresh(){
    try {
     const path=scope==='broadcast'?'/api/message-statistics?view=broadcast-settings':'/api/message-statistics?view=stream-settings&scope=playout';
@@ -11,11 +13,10 @@ export function useStreamSettings(scope='broadcast',ownerToken) {
     if(!response.ok)throw Error('Unavailable');const value=await response.json();
     if(value.version===1&&/^[A-Za-z0-9_-]{11}$/.test(value.videoId)&&!controller.signal.aborted)setSettings(value);
    }catch{/* Keep the last working stream during connection failures. */}
-   if(!controller.signal.aborted)timer=setTimeout(refresh,30000);
   }
-  if(scope==='broadcast'||ownerToken)refresh();
-  return()=>{controller.abort();clearTimeout(timer);};
- },[scope,ownerToken]);
+  const stop=pollWhileVisible(refresh,30000);
+  return()=>{stop();controller.abort();};
+ },[scope,ownerToken,enabled]);
  return [settings,setSettings];
 }
 export default function StreamSettings({scope,ownerToken,onSaved,local=false,initialValue}) {
