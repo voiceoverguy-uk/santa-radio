@@ -152,6 +152,7 @@ export default function WorkshopSpellingSuggestion({ name, recordingId, recorded
         choices are included. There is no guarantee a new recording will be made.{' '}
         <a href="/privacy-policy">Privacy details</a>.
       </p>
+      <p><strong>First names only. No full names or surnames, please.</strong><br />One person per request. Ellie-May and Ellie May are both fine.</p>
       <p className="smw-spelling-suggestion-pair">
         <span>Written spelling</span> <strong>{name}</strong>
         <span>Selected recording</span> <strong>{recordedName}</strong>

@@ -1,3 +1,4 @@
+import { obviousJunk } from '../src/lib/requestReview.js';
 import { nameRequestsOpen, NAME_REQUESTS_CLOSED } from '../src/lib/nameRequestSeason.js';
 import { tidyCompletedRequest } from './name-request-history.js';
 import { requestContact } from './name-request-contact.js';
@@ -59,6 +60,9 @@ export function createNameRequestHandler({ checkAdmin = authorize, save = saveNa
         await limit(req, 'request');
         const name = normaliseRequestedName(req.body?.name);
         if (!name) return res.status(400).json({ error: 'Enter a first name using letters, spaces, apostrophes or hyphens (up to 80 characters).' });
+        if (obviousJunk(name.name)) return res.status(400).json({
+          error: 'Please enter a first name instead of a website, brand or repeated letters.',
+        });
         const pronunciation = normalisePronunciationNote(req.body?.pronunciation);
         if (pronunciation === null) return res.status(400).json({ error: 'Pronunciation notes must be plain text, up to 120 characters.' });
         name.pronunciation = pronunciation;

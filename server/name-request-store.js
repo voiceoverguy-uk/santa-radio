@@ -86,13 +86,21 @@ export async function listNameRequests(page, q, status = 'outstanding', all = fa
   // Group verified sources before pagination so a paid name cannot be buried on a later page.
   const sources = completed ? '' : `LEFT JOIN (
     SELECT request_key AS source_key, bool_or(source='paid') AS has_paid,
-      bool_or(source='free') AS has_free
-    FROM santa_name_request_notifications GROUP BY request_key
+      bool_or(source='free') AS has_free,
+      bool_or(batch_size >= 4) AS rapid_batch
+    FROM (
+      -- One notification per recipient and request key. Keep identities server-side.
+      SELECT request_key, source, count(*) OVER (
+        PARTITION BY recipient_key ORDER BY created_at
+        RANGE BETWEEN INTERVAL '30 seconds' PRECEDING AND INTERVAL '30 seconds' FOLLOWING
+      ) AS batch_size
+      FROM santa_name_request_notifications
+    ) batches GROUP BY request_key
   ) origins ON origins.source_key = santa_name_requests.request_key`;
   const result = await pool.query(`SELECT ${completed ? 'id::text' : 'request_key'} AS id,
     ${completed ? '' : `CASE WHEN has_paid AND has_free THEN 'both'
       WHEN has_paid THEN 'paid' WHEN has_free THEN 'free'
-      ELSE 'unknown' END AS "requestSource",`}
+      ELSE 'unknown' END AS "requestSource", COALESCE(rapid_batch,false) AS "rapidBatch",`}
     name, request_count AS count, first_requested_at AS "firstRequestedAt",
     last_requested_at AS "lastRequestedAt", recorded_at AS "recordedAt",
     ${completed ? 'recording_suggestions' : `(SELECT COALESCE(jsonb_agg(jsonb_build_object(

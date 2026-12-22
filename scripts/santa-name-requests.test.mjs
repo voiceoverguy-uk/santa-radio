@@ -58,7 +58,7 @@ test('public submission saves only the validated name and confirms only after st
     save: async (...args) => { captured = args; return { duplicate: false }; } });
   const res = response();
   await handler({ method: 'POST', headers: { host: 'site.example' }, body: { name: 'Mary Jane', email: 'ignored@example.test', dob: 'ignored' } }, res);
-  assert.deepEqual(captured, [{ name: 'Mary Jane', key: 'mary jane' }, 'anonymous', 'hour']);
+  assert.deepEqual(captured, [{ name: 'Mary Jane', key: 'mary jane', pronunciation: '' }, 'anonymous', 'hour']);
   assert.match(res.body.message, /request has been saved/);
   assert.equal(res.body.email, undefined);
 });

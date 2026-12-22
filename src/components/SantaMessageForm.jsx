@@ -521,7 +521,7 @@ export default function SantaMessageForm({ showDetailLink = true, initialName = 
              const canRequest = requestsOpen && !keepSignupInPlace && !!requested && !nameSearch.loading && !nameSearch.error &&
               !nameSearch.warning && suggestions.length === 0;
             const visibleRequest = canRequest && (nameRequest.key === requested.key ? nameRequest : null);
-            return canRequest ? <div className="name-request"><p><strong>Please request first names only.</strong> Hyphenated and two-part first names, such as Ellie-May or Ellie May, are welcome. Surnames, full names, group names and phrases won’t be considered for recording.</p><p>Up to 5 new names every 2 hours.</p>
+            return canRequest ? <div className="name-request"><p><strong>First names only. No full names or surnames, please.</strong><br />One person per request. No group names or phrases. Ellie-May and Ellie May are both fine.</p><p>Up to 5 new names every 2 hours.</p>
               <PronunciationNote key={requested.key} value={pronunciation} onChange={setPronunciation} disabled={['pending', 'success'].includes(visibleRequest?.status)} />
               <button className="name-request-button" type="button"
                 onClick={submitNameRequest}

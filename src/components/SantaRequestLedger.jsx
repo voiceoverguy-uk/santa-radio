@@ -184,7 +184,7 @@ export default function SantaRequestLedger({ email, onSignOut, ownerToken, embed
           <thead><tr><th scope="col">First name</th><th scope="col">Requests</th><th scope="col">First requested</th>
             <th scope="col">Most recent</th><th scope="col">{status === 'completed' ? 'Recorded on' : 'Action'}</th></tr></thead>
           <tbody>{result.requests.map(item => <tr key={item.id}><td>
-            <div><CopyRequestedName name={item.name} source={status === 'completed' ? undefined : item.requestSource || 'unknown'} /></div>
+            <div><CopyRequestedName rapidBatch={item.rapidBatch} name={item.name} source={status === 'completed' ? undefined : item.requestSource || 'unknown'} /></div>
             {item.pronunciationNotes?.map(note => <p key={note}><strong>Pronunciation:</strong> {note}</p>)}
             {Array.isArray(item.recordingSuggestions) && item.recordingSuggestions.length > 0 && (
               <ul className="staff-recording-suggestions">

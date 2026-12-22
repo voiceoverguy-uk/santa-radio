@@ -25,7 +25,7 @@ export default function WorkshopMissingName({name}) {
     {!expanded && state !== 'success' && <button type="button" className="smw-name-retry" onClick={() => setExpanded(true)} aria-expanded={false}>Request this first name</button>}
     {expanded && state !== 'success' && <>
       <p><strong>Request “{requested.name}”</strong></p>
-      <p>First names only—hyphenated or two-part first names are welcome. No surnames.</p>
+      <p><strong>First names only. No full names or surnames, please.</strong><br />One person per request. Ellie-May and Ellie May are both fine.</p>
       <PronunciationNote key={name} value={pronunciation} onChange={setPronunciation} disabled={state==='pending'} initiallyOpen />
       <p>Allow up to 48 hours for the name to become available.</p>
       <button type="button" className="smw-name-retry" disabled={state==='pending'} onClick={submit}>{state==='pending'?'Sending request…':'Send name request'}</button>
