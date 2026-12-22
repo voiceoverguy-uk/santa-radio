@@ -1,3 +1,4 @@
+import { STREAM_URL } from '../lib/radio-stream.js';
 import { useState } from 'react';
 import { Check, Copy } from 'lucide-react';
 import { ORIGIN } from '../seo/catalogue.js';
@@ -6,6 +7,7 @@ import { CHECKER_PATH } from '../naughty-or-nice/checkerLogic.js';
 import './DashboardUsefulLinks.css';
 
 const links = [
+  { label: 'Santa Radio live stream', path: STREAM_URL },
   ...messageMakerOffers.map(offer => ({ label: offer.label ?? offer.title, path: messageOfferPath(offer) })),
   { label: 'Naughty or Nice List Checker', path: CHECKER_PATH },
 ];
@@ -40,7 +42,7 @@ export default function DashboardUsefulLinks() {
           </div>
         </li>
         {links.map(({ label, path }) => {
-          const url = `${ORIGIN}${path}`;
+          const url = new URL(path, ORIGIN).href;
           const Icon = copied === url ? Check : Copy;
           return (
             <li key={path}>

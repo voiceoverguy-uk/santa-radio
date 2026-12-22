@@ -1,3 +1,4 @@
+import { STREAM_URL } from '../lib/radio-stream.js';
 import { useEffect, useRef, useState } from 'react';
 import useRadioMetadata from './useRadioMetadata.js';
 import useSnowEffects from './useSnowEffects.js';
@@ -6,7 +7,6 @@ import { upcomingSchedule } from '../lib/radio-schedule.js';
 export { useRadio } from './radio-context.js';
 
 const DEMO_VOLUME_FACTOR = 0.12;
-const STREAM_URL = 'https://global.citrus3.com:8164/';
 export function RadioProvider({ children }) {
   const audioRef = useRef(null);
   const attempt = useRef(0);
