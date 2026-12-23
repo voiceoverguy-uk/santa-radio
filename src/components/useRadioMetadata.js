@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { createListenerClock } from '../lib/listener-clock.js';
 import { trackIdentity } from '../lib/radio-track-identity.js';
 import { observeSong } from '../lib/radio-schedule.js';
 
@@ -7,6 +8,44 @@ const STALE_MS = 45000;
 const validTrack = track => track && typeof track.artist === 'string' && typeof track.title === 'string';
 
 export default function useRadioMetadata(listening = false) {
+  const [scheduled, setScheduled] = useState(empty);
+  const [fallback, setFallback] = useState(false);
+  const legacy = useLegacyMetadata(listening, fallback);
+  useEffect(() => {
+    // The dashboard and playout surfaces own their own live data.
+    if (['/overlay-playout','/playout-centre','/santa-dashboard'].includes(location.pathname.replace(/\/+$/, '')) ||
+        ['playoutcentre.com','www.playoutcentre.com'].includes(location.hostname)) {
+      setFallback(true);
+      return;
+    }
+    const clock = createListenerClock({
+      read: async signal => {
+        const result = await fetch('/api/radio-metadata?part=listener', {signal, cache:'no-store'});
+        if (!result.ok) throw Error('Listener schedule unavailable');
+        return result.json();
+      },
+      publish: setScheduled,
+      fallback: () => setFallback(true),
+      recover: () => setFallback(false),
+    });
+    const sync = () => {
+      if (document.hidden && !listening) clock.stop();
+      else { clock.stop(); clock.start(); }
+    };
+    const resume = event => { if (event.persisted) sync(); };
+    sync();
+    document.addEventListener('visibilitychange', sync);
+    window.addEventListener('pageshow', resume);
+    return () => {
+      document.removeEventListener('visibilitychange', sync);
+      window.removeEventListener('pageshow', resume);
+      clock.stop();
+    };
+  }, [listening]);
+  return fallback ? legacy : scheduled;
+}
+
+function useLegacyMetadata(listening, enabled) {
   const [metadata, setMetadata] = useState(empty);
   const listeningRef = useRef(listening);
   const previousListening = useRef(listening);
@@ -14,6 +53,7 @@ export default function useRadioMetadata(listening = false) {
   listeningRef.current = listening;
 
   useEffect(() => {
+    if (!enabled) return;
     let stopped = false, expiryTimer, lastUpcoming = [], lastUpdated = 0, currentUpdated = 0;
     let lastCurrentIdentity = null, transitionRefresh = false;
     let observation = null;
@@ -161,7 +201,7 @@ export default function useRadioMetadata(listening = false) {
       document.removeEventListener('visibilitychange', visibility);
       window.removeEventListener('pageshow', pageshow);
     };
-  }, []);
+  }, [enabled]);
 
   useEffect(() => {
     if (previousListening.current !== listening) {

@@ -138,3 +138,11 @@ this change.
   application. This checks local serving, not a deployed Vercel instance.
 
 The released apps retain the legacy Nowplaying.txt and Next3.txt feeds, containing artist/title only. The independent history worker also retains the clean current feed.
+
+## Listener schedule
+
+Updated players request `GET /api/radio-metadata?part=listener` on activation and every 300 seconds during normal operation. The service reads Nowplaying-timed.txt and Next9-timed.txt only. It rejects malformed tokens, invalid timestamps, duplicate or reversed start times and expired queues. Next30 is not consulted, even if present. Continue publishing all existing files for older players and the broadcast overlay. Publish complete files atomically when possible.
+
+The listener receives the current item, server time and up to nine future items for Coming Up. The public export itself is accessible independently. Do not put confidential material in it. Start times are London wall times converted to Unix milliseconds. Players advance locally at each start, show station branding in known gaps, and let the next check correct changes. Buffering and late schedule edits can cause a mismatch with audible output. A failed schedule request activates the previous live feed path. Some platforms have separate native and foreground refresh loops.
+
+Existing app builds still call their original endpoints. The combined response can be cached at the CDN for up to 15 seconds, shortened before song changes. Current-only and upcoming-only responses retain their one-second policy for the overlay. No player timer operates the broadcast. Roll out the compatible server first, run a live comparison including a jingle and a changed queue, then distribute tested app builds. The app changes require new binaries for native clocks.

@@ -1,4 +1,6 @@
-import { useMusicCatalogue } from '../hooks/useCatalogueArtwork.js';
+import { useEffect } from 'react';
+import { songArtworkCandidates } from '../data/songArtwork.js';
+import { useCatalogueArtwork, useMusicCatalogue } from '../hooks/useCatalogueArtwork.js';
 import { Link } from 'react-router-dom';
 import { useRadio } from './RadioProvider.jsx';
 import { websiteNowPlayingTrack } from '../lib/websiteNowPlayingTrack.js';
@@ -19,6 +21,16 @@ export default function NowPlayingArtwork() {
   const artworkSong = matchedSong
     ? matchedSong
     : hasArtistArtwork ? { artist, song: title } : null;
+
+  const managed = useCatalogueArtwork();
+  const next = metadata?.upcoming?.[0];
+  useEffect(() => {
+    if (!next || status !== 'playing') return;
+    const track = websiteNowPlayingTrack(next);
+    const song = matchLiveSong(track, catalogue).song || {artist:track.artist, song:track.title};
+    const url = songArtworkCandidates(song, undefined, managed)[0];
+    if (url) new Image().src = url;
+  }, [next, status, catalogue, managed]);
 
   if (status !== 'playing') return null;
 

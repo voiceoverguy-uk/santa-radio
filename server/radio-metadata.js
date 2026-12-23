@@ -2,6 +2,8 @@ import { splitCredit } from '../src/lib/musicEntry.js';
 import { trackIdentity } from '../src/lib/radio-track-identity.js';
 import { parseTrackDetails } from './radio-feed-timing.js';
 
+import { listenerWindow } from './listener-window.js';
+
 const ROOT = 'https://stagcommunications.com/santaradio/';
 const MAX_BYTES = 8192;
 
@@ -157,6 +159,39 @@ export function createMetadataService(fetcher = fetch, ttl = 1000, { clock = Dat
 }
 
 const getMetadata = createMetadataService();
+export function createListenerService(fetcher = fetch, clock = Date.now, metadata = getMetadata) {
+  let saved, pending;
+  async function load() {
+    try {
+      const [live, songs] = await Promise.all([
+        metadata('current'),
+        readFeed('Next9-timed.txt', 10, fetcher),
+      ]);
+      return listenerWindow(songs, live.current, clock());
+    } catch {
+      // Clients revert to the independent live feeds during an export outage.
+      return null;
+    }
+  }
+  return async () => {
+    if (saved && clock() - saved.serverTime < 5000) return saved;
+    if (!pending) pending = load().then(value => (saved = value)).finally(() => { pending = null; });
+    return pending;
+  };
+}
+const getListener = createListenerService();
+
+// Existing mobile builds use the combined endpoint. Never extend either
+// of the partial endpoints used by the live overlay, or cache past a cue.
+export function publicMetadataTTL(part, data, now = Date.now()) {
+  if (part !== 'all') return 1;
+  const song = data.current;
+  const end = song?.startedAt + song?.durationSeconds * 1000;
+  const boundary = Math.min(end, data.upcoming?.[0]?.startedAt);
+  if (!Number.isFinite(boundary) || song.startedAt > now) return 1;
+  return Math.min(15, Math.max(1, Math.floor((boundary - now) / 1000) - 1));
+}
+
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'GET') {
@@ -166,6 +201,15 @@ export default async function handler(req, res) {
   }
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
   const part = new URL(req.url, 'http://server').searchParams.get('part') ?? 'all';
+  if (part === 'listener') {
+    const window = await getListener();
+    if (!window) {
+      res.statusCode = 503;
+      return res.end(JSON.stringify({ error: 'Timed schedule unavailable' }));
+    }
+    if (!req.headers?.authorization) res.setHeader('Vercel-CDN-Cache-Control', 'public, s-maxage=5, must-revalidate');
+    return res.end(JSON.stringify(window));
+  }
   if (!['all', 'current', 'upcoming'].includes(part)) {
     res.statusCode = 400;
     return res.end(JSON.stringify({ error: 'Invalid metadata part' }));
@@ -176,7 +220,7 @@ export default async function handler(req, res) {
   const ready = (part === 'upcoming' || data.currentStatus === 'ready') &&
     (part === 'current' || data.upcomingStatus === 'ready');
   if (ready && !req.headers?.authorization) {
-    res.setHeader('Vercel-CDN-Cache-Control', 'public, s-maxage=1, must-revalidate');
+    res.setHeader('Vercel-CDN-Cache-Control', `public, s-maxage=${publicMetadataTTL(part, data)}, must-revalidate`);
   }
   res.end(JSON.stringify(data));
 }

@@ -74,13 +74,16 @@ for (const listening of [true, false]) {
   test('one hour with three-minute tracks, listening=' + listening, async t => {
     setup(t);
     globalThis.cleanups = [];
-    const count = { current: 0, upcoming: 0 };
+    globalThis.location = new URL('https://www.santaradio.co.uk/');
+    t.after(() => { delete globalThis.location; });
+    const count = { listener: 0 };
     t.mock.method(globalThis, 'fetch', async url => {
       const part = new URL(url, 'http://localhost').searchParams.get('part');
       count[part]++;
       return { ok: true, json: async () => ({
         currentStatus: 'ready', current: { artist: 'Test', title: String(Math.floor(Date.now()/180000)) },
-        upcomingStatus: 'ready', upcoming: []
+        serverTime: Date.now(), upcomingStatus: 'ready',
+        upcoming: [1,2,3].map(i => ({artist: 'Test', title: String(i), startedAt: Date.now()+i*180000}))
       }) };
     });
     useRadioMetadata(listening);
@@ -90,7 +93,6 @@ for (const listening of [true, false]) {
       await settle();
     }
     t.diagnostic(JSON.stringify(count));
-    assert.equal(count.current, listening ? 720 : 361);
-    assert.ok(count.upcoming >= 120 && count.upcoming <= 143);
+    assert.deepEqual(count, { listener: 12 });
   });
 }
