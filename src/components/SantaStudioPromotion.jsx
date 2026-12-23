@@ -1,3 +1,4 @@
+import ChristmasEveOffer from '../components/ChristmasEveOffer.jsx';
 import useKidsMessageAmount from '../hooks/useKidsMessageAmount.js';
 import { priceLabel } from '../lib/kidsMessagePricing.js';
 import useSantaNameTotal from './useSantaNameTotal.js';
@@ -71,7 +72,7 @@ export default function SantaStudioPromotion({ activeExampleName = null, availab
       <div className="santa-studio-promotion__offer" role="group"
         aria-labelledby={`${offerTitleId} ${offerAmountId}`} aria-describedby={offerTermsId}>
         <p id={offerTitleId} className="santa-studio-promotion__offer-title">Christmas magic for two children</p>
-        <p id={offerAmountId} className="santa-studio-promotion__offer-price">{priceLabel(amount)} <small>total</small></p>
+        <ChristmasEveOffer /><p id={offerAmountId} className="santa-studio-promotion__offer-price">{priceLabel(amount)} <small>total</small></p>
         <p id={offerTermsId} className="santa-studio-promotion__offer-terms">Two message creations · One-off payment</p>
       </div>
         <div className="santa-studio-promotion__actions">

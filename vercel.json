@@ -5,6 +5,10 @@
   "framework": "vite",
   "crons": [
     {
+      "path": "/api/studio-eve",
+      "schedule": "*/5 0,20-23 23,24 12 *"
+    },
+    {
       "path": "/api/santa-studio-email-retry",
       "schedule": "*/5 * * * *"
     },

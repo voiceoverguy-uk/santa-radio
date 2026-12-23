@@ -1,3 +1,4 @@
+import ChristmasEveOffer from '../components/ChristmasEveOffer.jsx';
 import HeardOn from './HeardOn.jsx';
 import useKidsMessageAmount from '../hooks/useKidsMessageAmount.js';
 import { priceLabel } from '../lib/kidsMessagePricing.js';
@@ -280,7 +281,7 @@ export default function WorkshopAccessGate({ children }) {
         <div className="kids-welcome-panel">
           <p className="smw-start-kicker">The North Pole Recording Studio</p>
           <h2>Two magical messages.<br />Made just for them.</h2>
-          <p>{priceLabel(amount)} includes two personalised message creations, your choice of six Christmas scenes and three digital gifts for each creation: a Nice List certificate, a personalised letter from Santa and a Santa picture with their name.</p>
+          <ChristmasEveOffer /><p>{priceLabel(amount)} includes two personalised message creations, your choice of six Christmas scenes and three digital gifts for each creation: a Nice List certificate, a personalised letter from Santa and a Santa picture with their name.</p>
           <p>Watch, download and share your personalised videos. Create both now or save one for later.</p>
           {accessFeedback}
           <HeardOn studio />
