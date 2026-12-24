@@ -241,7 +241,9 @@
   border-radius: 999px;
   background: #092b21ed;
   color: #fff7dc;
-  font: 600 clamp(11px, 1.4vw, 15px)/1.4 inherit;
+  font-family: inherit;
+  font-weight: 600;
+  line-height: 1.4;
   font-size: clamp(11px, 1.4vw, 15px);
   box-shadow: 0 4px 20px #0005, 0 0 16px #d4af3730;
   pointer-events: none;
