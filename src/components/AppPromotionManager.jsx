@@ -36,10 +36,10 @@ export default function AppPromotionManager({ownerToken}) {
   if(busy)return;
   if(action==='schedule' && reason){setError(reason);return;}
   const adjustNeighbours=action==='schedule' && canAdjust;
-  if(adjustNeighbours && !window.confirm([
-   'Update '+item.title+' to '+slotTime({start,end})+' for '+audience+'?',
-   'These bookings will be shortened:',...adjustmentLines
-  ].join('\n')))return;
+  if(adjustNeighbours){
+   const name=item.builtIn ? 'KAMMY BANNER' : item.title.toUpperCase();
+   if(!window.confirm('Want to update “'+name+'”?'))return;
+  }
   const affected=bookings.filter(slot=>targets.includes(slot.app) &&
     (action==='cancel' ? matches(slot) : ['off','default','publish'].includes(action) && active(slot)));
   if(affected.length && !window.confirm('End these banner schedules?\n'+affected.map(slot=>APPS[slot.app]+' · '+slot.banner.title+' · '+slotTime(slot)).join('\n')))return;

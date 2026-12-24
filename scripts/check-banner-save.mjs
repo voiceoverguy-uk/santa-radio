@@ -79,9 +79,11 @@ try {
   await dates.last().fill('2026-12-24T14:02');
   assert.equal(await page.getByText(/Turn off banners|Restore default|Select all three apps/).count(),0);
   await page.getByText(/Update booking will shorten/).waitFor();
-  page.once('dialog',dialog=>dialog.dismiss());
+  let prompt;
+  page.once('dialog',dialog=>{prompt=dialog.message();return dialog.dismiss();});
   await update.click();
   assert.equal(saved.start,'2026-12-25T08:00');
+  assert.equal(prompt,'Want to update “KAMMY BANNER”?');
   page.once('dialog',dialog=>dialog.accept());
   await update.click();
   await page.getByText(/Booking updated for/).waitFor();
