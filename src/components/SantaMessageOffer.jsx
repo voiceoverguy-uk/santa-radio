@@ -1,3 +1,4 @@
+import { rememberEveOffer } from '../lib/eveCheckout.js';
 import {useHomeLayout} from './HomeMessageProvider.jsx';
 import { kidsMessageAmount, priceLabel } from '../lib/kidsMessagePricing.js';
 import {BESPOKE_MESSAGES_PATH} from '../lib/messageMakerOffers.js';
@@ -72,7 +73,7 @@ function CopyEveCode() {
     }
   }
   return <div className="santa-offer-discount">
-    <span>Christmas Eve only · 10% off at checkout</span>
+    <span>Christmas Eve only · Click the video link for 10% off automatically</span>
     <button type="button" onClick={copy} aria-label="Copy NICELIST10 to clipboard">
       <b>NICELIST10</b> <span role="status">{status === 'copied' ? '✓ Copied!' : 'Tap to copy'}</span>
     </button>
@@ -112,7 +113,7 @@ function VideoOfferCopy({ close }) {
     };
   }, []);
   return <div className="santa-offer-video">
-    <Link to={BESPOKE_MESSAGES_PATH} onClick={close}>
+    <Link to={BESPOKE_MESSAGES_PATH} onClick={() => { if (discounted) rememberEveOffer(); close(); }}>
       <strong>Get a personalised Santa video for {priceLabel(discounted ? Math.round(amount * 0.9) : amount)} →</strong>
       <span>Santa celebrates their achievements, too. Includes a Nice List certificate.</span>
     </Link>

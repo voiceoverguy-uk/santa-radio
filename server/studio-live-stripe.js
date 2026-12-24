@@ -1,3 +1,4 @@
+import { eveApplied } from './eve-checkout.js';
 import { NEW_KIDS_AMOUNT, ORIGINAL_KIDS_AMOUNT } from '../src/lib/kidsMessagePricing.js';
 import Stripe from 'stripe';
 import { liveStudioConfig } from './studio-live-config.js';
@@ -83,7 +84,7 @@ export function verifiedLiveSession(session, config) {
   const total = session?.amount_total;
   const amountsValid = Number.isSafeInteger(discount) && discount >= 0 && discount < amount
     && Number.isSafeInteger(total) && total === amount - discount
-    && (discount === 0 || session.allow_promotion_codes === true && line?.amount_discount === discount);
+    && (discount === 0 || (session.allow_promotion_codes === true || eveApplied(session)) && line?.amount_discount === discount);
   return !!(session?.livemode === true && session.mode === 'payment' && session.status === 'complete'
     && session.payment_status === 'paid' && amountsValid && session.amount_subtotal === amount
     && session.currency === 'gbp' && session.metadata?.offer === config.offer

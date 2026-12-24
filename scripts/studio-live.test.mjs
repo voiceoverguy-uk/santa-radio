@@ -50,7 +50,14 @@ function paidSession(sessionId = id, discount = 0) {
   };
 }
 let database, pool;
-before(async () => { database = await studioTestDatabase(); pool = database.pool; });
+before(async () => { database = await studioTestDatabase(); pool = database.pool;
+  const { readFile } = await import('node:fs/promises');
+  for (const file of ['dad-studio','santa-dad-recording-support']) {
+    await pool.query(await readFile(new URL(`../database/${file}.sql`, import.meta.url), 'utf8'));
+  }
+  const shared = await readFile(new URL('../database/shared-message-vouchers.sql', import.meta.url), 'utf8');
+  await pool.query(shared.slice(shared.indexOf('ALTER TABLE public.santa_studio_creation_allowances')));
+});
 after(async () => { await database?.close(); });
 beforeEach(async () => {
   await pool.query('TRUNCATE public.santa_studio_creation_allowances');
@@ -478,7 +485,8 @@ test('return-email content uses a canonical fragment link without child details 
 });
 
 test('readiness requires live webhook URL, verified delivery, sender health and renderer readiness', async () => {
-  const price = { ...paidSession().line_items.data[0].price, active: true };
+  const price = { ...paidSession().line_items.data[0].price, active: true,
+    id: kidsMessageAmount() === 500 ? DECEMBER_KIDS_PRICE_ID : config.priceId, unit_amount: kidsMessageAmount() };
   const endpoint = { id: config.webhookId, livemode: true, status: 'enabled', url: `${config.origin}/api/stripe/webhook`,
     enabled_events: ['checkout.session.completed', 'checkout.session.async_payment_succeeded'] };
   const stripe = { prices: { retrieve: async () => price }, webhookEndpoints: { retrieve: async () => endpoint } };
@@ -519,6 +527,7 @@ for (const stripeState of ['absent', 'unavailable', 'switched off']) {
     const cookie = valid.headers.get('set-cookie').split(';')[0];
     let paidCalls = 0;
     const studio = await serve(t, createStudioMessageHandler({
+      limit: async () => {}, // Isolate voucher access from the external request counter.
       allowanceIdentity: async () => null, // this fixture uses a non-limited voucher
       authorize: request => hasStudioAccess(request, {
         hasVoucher: r => hasWorkshopAccess(r, voucher),

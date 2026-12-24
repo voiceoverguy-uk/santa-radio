@@ -1,3 +1,4 @@
+import { eveHeaders } from '../lib/eveCheckout.js';
 import ChristmasEveOffer from '../components/ChristmasEveOffer.jsx';
 import HeardOn from '../components/HeardOn.jsx';
 import DadAgeRevealPicker from '../components/DadAgeRevealPicker.jsx';
@@ -26,7 +27,7 @@ async function request(path, body) {
  const response = await fetch(path, {
   method: body ? 'POST' : 'GET', credentials: 'same-origin', cache: 'no-store',
   signal: AbortSignal.timeout(15000),
-  ...(body ? { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {}),
+  ...(body ? { headers: { 'Content-Type': 'application/json', ...(path === '/api/dad-studio-checkout' ? eveHeaders() : {}) }, body: JSON.stringify(body) } : {}),
  });
  const data = await response.json().catch(() => null);
  if (!response.ok || !data) {

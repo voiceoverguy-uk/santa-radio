@@ -1,3 +1,4 @@
+import { eveHeaders } from '../lib/eveCheckout.js';
 import ChristmasEveOffer from '../components/ChristmasEveOffer.jsx';
 import useKidsMessageAmount from '../hooks/useKidsMessageAmount.js';
 import { NEW_KIDS_AMOUNT, ORIGINAL_KIDS_AMOUNT, priceLabel } from '../lib/kidsMessagePricing.js';
@@ -65,10 +66,10 @@ export default function StudioCheckout() {
       }
       stage = 'payment-session';
       const session = await request('/api/santa-studio-checkout', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}',
+        method: 'POST', headers: { 'Content-Type': 'application/json', ...eveHeaders() }, body: '{}',
       });
       if (disposed) return;
-      if ([ORIGINAL_KIDS_AMOUNT, NEW_KIDS_AMOUNT].includes(session.amount)) setServerAmount(session.amount);
+      if ([ORIGINAL_KIDS_AMOUNT, NEW_KIDS_AMOUNT, 450].includes(session.amount)) setServerAmount(session.amount);
       if (session.pending) { navigate(`${STUDIO_PATH}?checkout=return`, { replace: true }); return; }
       // A checkout already opened before the redesign is safely resumed.
       if (session.url) {
@@ -119,7 +120,7 @@ export default function StudioCheckout() {
       </section>
       <section className="studio-checkout__payment" aria-label="Secure Stripe payment">
         <div className="studio-checkout__payment-inner">
-          <ChristmasEveOffer /><p className="studio-checkout__secure">SECURE PAYMENT · POWERED BY STRIPE</p>
+          {serverAmount === 450 ? <p role="status">NICELIST10 applied · You save 50p</p> : <ChristmasEveOffer />}<p className="studio-checkout__secure">SECURE PAYMENT · POWERED BY STRIPE</p>
           {!ready && !error && <p role="status">Preparing your secure payment form…</p>}
           {error && <div role="alert" className="studio-checkout__error"><p>{error}</p>
             <button className="btn-red" type="button" onClick={() => setAttempt(value => value + 1)}>Retry checkout</button>

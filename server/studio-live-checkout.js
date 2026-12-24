@@ -1,3 +1,4 @@
+import { evePromotion, checkoutOptions, replaceSession, expireOpenSession, eveApplied } from './eve-checkout.js';
 import { kidsMessageAmount, NEW_KIDS_AMOUNT, priceLabel } from '../src/lib/kidsMessagePricing.js';
 import express from 'express';
 import { STUDIO_PATH } from '../src/lib/studioRoute.js';
@@ -19,7 +20,7 @@ export async function startOwnerCanary(options) {
   return startCheckout(options, true);
 }
 
-async function startCheckout({ claim, config, stripe, pool = databasePool(), now = Date.now }, ownerCanary) {
+async function startCheckout({ claim, config, stripe, pool = databasePool(), now = Date.now, referred = false }, ownerCanary) {
   const hash = digest(claim);
   const embedded = !ownerCanary && !!config.publishableKey;
   return transaction(pool, async client => {
@@ -32,6 +33,7 @@ async function startCheckout({ claim, config, stripe, pool = databasePool(), now
       WHERE claim_sha256=$1 FOR UPDATE`, [hash]);
     const amount = kidsMessageAmount(now());
     const useDecemberPrice = amount === NEW_KIDS_AMOUNT;
+    const promotion = await evePromotion(client, referred && !ownerCanary, now());
     let session;
     if (attempt.checkout_session_id) {
       session = await stripe.checkout.sessions.retrieve(attempt.checkout_session_id);
@@ -39,14 +41,8 @@ async function startCheckout({ claim, config, stripe, pool = databasePool(), now
         || session.metadata?.offer !== config.offer || session.metadata?.access_claim_sha256 !== hash) {
         throw new Error('STUDIO_LIVE_CHECKOUT_MISMATCH');
       }
-      if (session.status === 'open' && useDecemberPrice && ![DECEMBER_PINNED_MARKER, 'dec-2026'].includes(session.metadata.kids_price)) {
-        try {
-          session = await stripe.checkout.sessions.expire(session.id);
-        } catch (error) {
-          // Payment or expiry can win the race with a returning buyer.
-          session = await stripe.checkout.sessions.retrieve(session.id);
-          if (session.status === 'open') throw error;
-        }
+      if (replaceSession(session, promotion) || (session.status === 'open' && useDecemberPrice && ![DECEMBER_PINNED_MARKER, 'dec-2026'].includes(session.metadata.kids_price))) {
+        session = await expireOpenSession(stripe, session);
       }
       if (session.status === 'complete') {
         const spent = await client.query(`SELECT p.checkout_session_id
@@ -63,7 +59,7 @@ async function startCheckout({ claim, config, stripe, pool = databasePool(), now
       const generation = attempt.generation + (session ? 1 : 0);
       session = await stripe.checkout.sessions.create({
         mode: 'payment',
-        allow_promotion_codes: true,
+        ...checkoutOptions(promotion, now()),
         custom_fields: [{ key: 'purchaser_first_name', label: { type: 'custom', custom: 'Your first name (adult purchasing)' }, type: 'text', optional: false, text: { minimum_length: 1, maximum_length: 80 } }],
         line_items: [{ price: price.id, quantity: 1 }],
         ...(embedded ? {
@@ -75,10 +71,11 @@ async function startCheckout({ claim, config, stripe, pool = databasePool(), now
           success_url: `${config.origin}${STUDIO_PATH}?checkout=return`,
           cancel_url: `${config.origin}/?studioCheckout=cancelled#santa-studio-promotion`,
         }),
-        metadata: { offer: config.offer, access_claim_sha256: hash, ...(useDecemberPrice ? { kids_price: DECEMBER_PINNED_MARKER } : {}) },
+        metadata: { ...(promotion ? { eve_promotion: promotion } : {}), offer: config.offer, access_claim_sha256: hash, ...(useDecemberPrice ? { kids_price: DECEMBER_PINNED_MARKER } : {}) },
         // Stripe applies eligible promotion codes; the price and quantity stay pinned.
         custom_text: { submit: { message: `${priceLabel(amount)} before any eligible promotion includes two successful message creations, each with personalised gifts for one child. Download your MP3 and gifts before leaving Studio. Your email link preserves remaining allowance, not recordings.` } },
-      }, { idempotencyKey: `studio-live:${hash}:${generation}${useDecemberPrice ? ':500-pinned' : ''}` });
+      }, { idempotencyKey: `studio-live:${hash}:${generation}${useDecemberPrice ? ':500-pinned' : ''}${promotion ? ':' + promotion : ''}` });
+      if (promotion && !eveApplied(session)) throw new Error('STUDIO_PROMOTION_NOT_APPLIED');
       if (session.livemode !== true || session.metadata?.access_claim_sha256 !== hash
         || session.metadata?.offer !== config.offer) throw new Error('STUDIO_LIVE_CHECKOUT_MISMATCH');
       await client.query(`UPDATE public.santa_studio_live_attempts SET checkout_session_id=$2,generation=$3
@@ -88,7 +85,7 @@ async function startCheckout({ claim, config, stripe, pool = databasePool(), now
       if (!embedded || typeof session.client_secret !== 'string' || !session.client_secret.startsWith(`${session.id}_secret_`)) {
         throw new Error('STUDIO_EMBEDDED_SESSION_INVALID');
       }
-      return { sessionId: session.id, clientSecret: session.client_secret, amount };
+      return { sessionId: session.id, clientSecret: session.client_secret, amount: eveApplied(session) ? 450 : amount };
     }
     const url = new URL(session.url);
     if (url.protocol !== 'https:' || url.hostname !== 'checkout.stripe.com' || url.username || url.password) throw new Error('STUDIO_CHECKOUT_URL_INVALID');
@@ -149,7 +146,7 @@ export function createLiveCheckoutHandler({
         return res.json({ available: true, mode: 'live', sandbox: false, amount: kidsMessageAmount(), currency: 'gbp',
           checkoutMode: config.publishableKey ? 'embedded' : 'hosted', publishableKey: config.publishableKey || undefined });
       }
-      const result = await start({ claim, config, stripe, pool });
+      const result = await start({ claim, config, stripe, pool, referred: req.headers['x-santa-offer'] === 'eve-popup' });
       res.cookie(LIVE_PENDING_COOKIE, result.sessionId, cookieOptions);
       return res.json({ url: result.url, clientSecret: result.clientSecret, amount: result.amount, pending: !!result.pending });
     } catch (error) {

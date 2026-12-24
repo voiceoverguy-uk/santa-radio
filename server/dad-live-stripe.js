@@ -1,3 +1,4 @@
+import { eveApplied } from './eve-checkout.js';
 import Stripe from 'stripe';
 import { liveStudioConfig } from './dad-live-config.js';
 
@@ -68,7 +69,7 @@ export function verifiedLiveSession(session, config) {
   const total = session?.amount_total;
   const amountsValid = Number.isSafeInteger(discount) && discount >= 0 && discount < 500
     && Number.isSafeInteger(total) && total === 500 - discount
-    && (discount === 0 || session.allow_promotion_codes === true && line?.amount_discount === discount);
+    && (discount === 0 || (session.allow_promotion_codes === true || eveApplied(session)) && line?.amount_discount === discount);
   return !!(session?.livemode === true && session.mode === 'payment' && session.status === 'complete'
     && session.payment_status === 'paid' && amountsValid && session.amount_subtotal === 500
     && session.currency === 'gbp' && session.metadata?.offer === config.offer

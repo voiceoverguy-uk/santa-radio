@@ -1,3 +1,4 @@
+import { eveHeaders } from '../lib/eveCheckout.js';
 import { useEffect, useState } from 'react';
 
 import { discountPrice, ukTime } from '../lib/studioDiscounts.js';
@@ -51,20 +52,21 @@ export default function ChristmasEveOffer() {
     };
   }, []);
   if (!offer) return null;
+  const auto = code === 'NICELIST10' && eveHeaders()['X-Santa-Offer'];
   return <aside style={{gridColumn:'1 / -1', background:'linear-gradient(110deg,#76112a,#ae1931,#76112a)', color:'#fffaf0', border:'2px solid #eec679', borderRadius:14, padding:'12px 14px', margin:'8px 0 14px', textAlign:'center', font:'600 15px/1.5 system-ui'}}>
     <div style={{color:'#ffe3a0',fontSize:18}}>❄ {offer.title} · {offer.percent}% off ❄</div>
-    <button type="button" onClick={copyCode} aria-label={`Copy ${code} to clipboard`}
+    {!auto && <button type="button" onClick={copyCode} aria-label={`Copy ${code} to clipboard`}
       style={{display:'inline-flex',alignItems:'center',justifyContent:'center',flexWrap:'wrap',gap:10,
         minHeight:44,maxWidth:'100%',margin:'6px auto',padding:'6px 14px',border:0,borderRadius:9,
         background:'#fff4d6',color:'#781329',cursor:'pointer',font:'700 16px system-ui'}}>
       <span style={{letterSpacing:1}}>{code}</span>
       <span role="status" style={{fontSize:13}}>{copyState === 'copied' ? '✓ Copied!' : 'Tap to copy'}</span>
-    </button>
+    </button>}
     {copyState === 'manual' && <div role="status">Select and copy the code manually
       <input readOnly aria-label="Discount code" value={code} onFocus={event => event.target.select()}
         style={{display:'block',margin:'4px auto',width:'12ch',textAlign:'center',fontSize:16,userSelect:'text'}} />
     </div>}
-    <div>Use at checkout to pay {discountPrice(offer.percent)} instead of £5.</div>
+    <div>{auto ? 'NICELIST10 will be applied automatically at checkout. Pay ' : 'Use at checkout to pay '}{discountPrice(offer.percent)} instead of £5.</div>
     <div style={{fontSize:13}}>Ends {ukTime(offer.end)} UK time.</div>
   </aside>;
 }

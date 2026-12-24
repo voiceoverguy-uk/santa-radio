@@ -67,11 +67,12 @@ test('Christmas Eve video price and code expire even while the popup stays open'
   const dialog=await open(page,'2026-12-24T23:59:00Z');
   const link=dialog.locator('.santa-offer-video');
   await expect(link).toContainText('£4.50');
-  await expect(link).toContainText('10% off at checkout');
+  await expect(link).toContainText('10% off automatically');
   await dialog.getByRole('button',{name:'Copy NICELIST10 to clipboard'}).click();
   await expect(dialog.getByText('✓ Copied!')).toBeVisible();
   expect(await page.evaluate(()=>window.copiedDiscount)).toBe('NICELIST10');
   await expect(page).toHaveURL(/\/apps$/);
+  expect(await page.evaluate(()=>sessionStorage.getItem('santa-popup-eve-2026'))).toBeNull();
   expect(await dialog.evaluate(d=>d.scrollWidth<=d.clientWidth+1)).toBeTruthy();
   await page.clock.runFor(45000);
   await expect(link).toContainText('£5');
@@ -98,4 +99,28 @@ test('blocked clipboard offers a selectable code and separate video link',async 
   await expect(dialog.getByRole('textbox',{name:'Discount code',exact:true})).toHaveValue('NICELIST10');
   await dialog.getByRole('link',{name:/personalised Santa video for £4.50/}).click();
   await expect(page).toHaveURL(/\/bespoke-santa-messages$/);
+  await expect(page.getByText(/NICELIST10 will be applied automatically/).first()).toBeVisible();
+});
+
+test('click through carries the referral to embedded checkout without pasting',async ({page})=>{
+  await page.route('**/api/studio-eve',route=>route.fulfill({json:{
+    active:true,code:'NICELIST10',percent:10,end:Date.parse('2026-12-25T00:00:00Z')
+  }}));
+  await page.addInitScript(()=>{ window.Stripe=()=>({initEmbeddedCheckout:async()=>({mount(){},destroy(){}})}); });
+  await page.route('**/api/santa-studio-access',route=>route.fulfill({json:{authorized:false}}));
+  let referral;
+  await page.route('**/api/santa-studio-checkout*',route=>{
+    if(route.request().method()==='GET')return route.fulfill({json:{
+      configured:true,mode:'live',amount:500,currency:'gbp',checkoutMode:'embedded',publishableKey:'pk_live_fixture'
+    }});
+    referral=route.request().headers()['x-santa-offer'];
+    return route.fulfill({json:{amount:450,clientSecret:'cs_live_mock_secret_test'}});
+  });
+  const dialog=await open(page,'2026-12-24T12:00:00Z');
+  await dialog.getByRole('link',{name:/personalised Santa video for £4.50/}).click();
+  await expect(page).toHaveURL(/\/bespoke-santa-messages$/);
+  await page.goto('/message-maker-checkout',{waitUntil:'domcontentloaded'});
+  await expect(page.getByText('NICELIST10 applied · You save 50p')).toBeVisible();
+  expect(referral).toBe('eve-popup');
+  await expect(page.locator('.studio-checkout__price')).toContainText('£4.50');
 });

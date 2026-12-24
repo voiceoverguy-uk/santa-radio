@@ -1,3 +1,4 @@
+import { evePromotion, checkoutOptions, replaceSession, expireOpenSession, eveApplied } from './eve-checkout.js';
 import {DAD_LAUNCH_AT, dadSalesOpen} from '../src/lib/dadLaunch.js';
 import express from 'express';
 import { STUDIO_PATH } from '../src/lib/dadRoute.js';
@@ -9,8 +10,8 @@ import { studioLiveReadiness } from './dad-live-readiness.js';
 import { digest, transaction, consumeLiveAttempt } from './dad-live-store.js';
 import { LIVE_CHECKOUT_COOKIE, LIVE_PENDING_COOKIE, cookieOptions, liveCheckoutClaim, signLiveClaim } from './dad-live-access.js';
 
-export async function startLiveCheckout({ claim, config, stripe, pool = databasePool() }) {
-  return startCheckout({ claim, config, stripe, pool }, false);
+export async function startLiveCheckout(options) {
+  return startCheckout(options, false);
 }
 
 // Only the approved-owner handler may call this. Public checkout never accepts
@@ -19,7 +20,7 @@ export async function startOwnerCanary(options) {
   return startCheckout(options, true);
 }
 
-async function startCheckout({ claim, config, stripe, pool = databasePool() }, ownerCanary) {
+async function startCheckout({ claim, config, stripe, pool = databasePool(), now = Date.now, referred = false }, ownerCanary) {
   if (!ownerCanary && !dadSalesOpen()) throw new Error('DAD_SALES_NOT_OPEN');
   const hash = digest(claim);
   const embedded = false;
@@ -31,12 +32,16 @@ async function startCheckout({ claim, config, stripe, pool = databasePool() }, o
     await client.query('INSERT INTO public.santa_dad_live_attempts(claim_sha256) VALUES($1) ON CONFLICT DO NOTHING', [hash]);
     const { rows: [attempt] } = await client.query(`SELECT checkout_session_id,generation FROM public.santa_dad_live_attempts
       WHERE claim_sha256=$1 FOR UPDATE`, [hash]);
+    const promotion = await evePromotion(client, referred && !ownerCanary, now());
     let session;
     if (attempt.checkout_session_id) {
       session = await stripe.checkout.sessions.retrieve(attempt.checkout_session_id);
       if (session.id !== attempt.checkout_session_id || session.livemode !== true
         || session.metadata?.offer !== config.offer || session.metadata?.access_claim_sha256 !== hash) {
         throw new Error('STUDIO_LIVE_CHECKOUT_MISMATCH');
+      }
+      if (replaceSession(session, promotion)) {
+        session = await expireOpenSession(stripe, session);
       }
       if (session.status === 'complete') {
         const spent = await client.query(`SELECT p.checkout_session_id
@@ -53,7 +58,7 @@ async function startCheckout({ claim, config, stripe, pool = databasePool() }, o
       const generation = attempt.generation + (session ? 1 : 0);
       session = await stripe.checkout.sessions.create({
         mode: 'payment',
-        allow_promotion_codes: true,
+        ...checkoutOptions(promotion, now()),
         custom_fields: [{ key: 'purchaser_first_name', label: { type: 'custom', custom: 'Your first name (adult purchasing)' }, type: 'text', optional: false, text: { minimum_length: 1, maximum_length: 80 } }],
         line_items: [{ price: config.priceId, quantity: 1 }],
         ...(embedded ? {
@@ -65,10 +70,11 @@ async function startCheckout({ claim, config, stripe, pool = databasePool() }, o
           success_url: `${config.origin}${STUDIO_PATH}?checkout=return`,
           cancel_url: `${config.origin}${STUDIO_PATH}?checkout=cancelled`,
         }),
-        metadata: { offer: config.offer, access_claim_sha256: hash },
+        metadata: { ...(promotion ? { eve_promotion: promotion } : {}), offer: config.offer, access_claim_sha256: hash },
         // Stripe applies eligible promotion codes; the price and quantity stay pinned.
         custom_text: { submit: { message: '£5 before any eligible promotion includes one personalised Dad message creation as an MP4. Download your MP4 before leaving Studio. Your email link preserves remaining allowance, not recordings.' } },
-      }, { idempotencyKey: `dad-live:${hash}:${generation}` });
+      }, { idempotencyKey: `dad-live:${hash}:${generation}${promotion ? ':' + promotion : ''}` });
+      if (promotion && !eveApplied(session)) throw new Error('STUDIO_PROMOTION_NOT_APPLIED');
       if (session.livemode !== true || session.metadata?.access_claim_sha256 !== hash
         || session.metadata?.offer !== config.offer) throw new Error('STUDIO_LIVE_CHECKOUT_MISMATCH');
       await client.query(`UPDATE public.santa_dad_live_attempts SET checkout_session_id=$2,generation=$3
@@ -143,7 +149,7 @@ export function createLiveCheckoutHandler({
         return res.json({ available: dadSalesOpen(now()), ready: true, opensAt: DAD_LAUNCH_AT, mode: 'live', sandbox: false, amount: 500, currency: 'gbp',
           checkoutMode: 'hosted', publishableKey: config.publishableKey || undefined });
       }
-      const result = await start({ claim, config, stripe, pool });
+      const result = await start({ claim, config, stripe, pool, referred: req.headers['x-santa-offer'] === 'eve-popup' });
       res.cookie(LIVE_PENDING_COOKIE, result.sessionId, cookieOptions);
       return res.json({ url: result.url, clientSecret: result.clientSecret, pending: !!result.pending });
     } catch (error) {
