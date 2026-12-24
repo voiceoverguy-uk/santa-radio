@@ -54,7 +54,7 @@ export default function SantaTrackerBanner() {
 
   if (!now) {
     return (
-      <section className="tracker-banner relative overflow-hidden" aria-label="Santa Tracker">
+      <section className={`tracker-banner ${isLive ? "tracker-banner--live " : ""}relative overflow-hidden`} aria-label="Santa Tracker">
         <div className="absolute inset-0 star-field opacity-60" />
         <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
           <TrackerBannerHeading />
@@ -132,7 +132,7 @@ export default function SantaTrackerBanner() {
   return (
     <section className="tracker-banner relative overflow-hidden" aria-label="Santa Tracker">
       <div className="absolute inset-0 star-field opacity-60" />
-      <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+      <div className={`relative ${isLive ? "max-w-[1440px]" : "max-w-6xl"} mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14`}>
         <TrackerBannerHeading />
         <div className={`tracker-banner-map-layout tracker-banner-content flex flex-col lg:flex-row items-center justify-center gap-6 lg:gap-8`}>
 
@@ -216,7 +216,7 @@ function LiveStats({ data }: { data: ReturnType<typeof getDashboardData> }) {
   ];
 
   return (
-    <div className="grid grid-cols-2 gap-3 w-full lg:w-64">
+    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 w-full">
       {stats.map((s) => (
         <div
           key={s.label}
