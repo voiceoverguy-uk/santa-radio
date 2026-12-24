@@ -1,0 +1,77 @@
+.family-quizzes-promo {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(32px, 5.1vw, 66px) 20px;
+  border-block: 1px solid #d4af3750;
+  background: radial-gradient(ellipse at 50% 4%, #2b5945b0 0%, transparent 60%),
+    linear-gradient(148deg, #112c24 0%, #071a16 78%);
+}
+.family-quizzes-promo__inner {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 1000px;
+  margin-inline: auto;
+  text-align: center;
+}
+.family-quizzes-promo__link {
+  display: flex;
+  width: min(100%, 720px);
+  align-items: center;
+  flex-direction: column;
+  gap: 13px;
+  margin: 0 auto;
+  color: #fff9ea;
+  text-decoration: none;
+  border-radius: 14px;
+}
+.family-quizzes-promo__logo {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 12px 17px #020d0bbb);
+}
+.family-quizzes-promo__games {
+  max-width: 100%;
+  color: #f1e5cb;
+  font-size: clamp(.78rem, 2.4vw, .95rem);
+  letter-spacing: .015em;
+  line-height: 1.7;
+  text-wrap: balance;
+}
+.family-quizzes-promo__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  max-width: 100%;
+  min-width: min(235px, 100%);
+  min-height: 52px;
+  padding: 12px 24px;
+  border: 1px solid #e5c577;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #982f37, #6e1725);
+  color: #fff9ea;
+  font: 600 .8rem/1.5 'Cinzel', Georgia, serif;
+  text-align: center;
+  box-shadow: 0 5px 15px #03110a66;
+  transition: background-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+}
+.family-quizzes-promo__link:hover .family-quizzes-promo__button {
+  transform: translateY(-2px);
+  background: #a13c46;
+  box-shadow: 0 7px 19px #03110a9c;
+}
+.family-quizzes-promo__link:focus-visible {
+  outline: 2px solid #f4d991;
+  outline-offset: 5px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .family-quizzes-promo__button { transition: none; }
+  .family-quizzes-promo__link:hover .family-quizzes-promo__button { transform: none; }
+}
+@media (max-width: 520px) {
+  .family-quizzes-promo { padding-inline: 16px; }
+  .family-quizzes-promo__link { gap: 11px; }
+}

@@ -343,6 +343,14 @@
       "dest": "/logo-quiz/index.html"
     },
     {
+      "src": "/book-quiz/?",
+      "dest": "/book-quiz/index.html"
+    },
+    {
+      "src": "/hangman/?",
+      "dest": "/hangman/index.html"
+    },
+    {
       "handle": "filesystem"
     },
     {

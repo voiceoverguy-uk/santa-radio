@@ -11,6 +11,7 @@ import {useHomeLayout} from '../components/HomeMessageProvider.jsx';
 import {offerFreeSantaMessageName} from '../lib/freeSantaMessageHandoff.js';
 import HomeHero from '../components/HomeHero.jsx';
 import SantaTrackerBanner from '../tracker/components/SantaTrackerBanner.tsx';
+import HomeFamilyQuizzes from '../components/HomeFamilyQuizzes.jsx';
 import NameChart from '../components/NameChart.jsx';
 import NaughtyNiceWidget from '../naughty-or-nice/NaughtyNiceWidget.jsx';
 import SantaDashPromo from '../components/SantaDashPromo.jsx';
@@ -76,6 +77,7 @@ export default function Home({ shareOffer }) {
       <HomeKammy liveSlot />
       <HomepageSantaStudio />
       <SantaTrackerBanner />
+      <HomeFamilyQuizzes />
       <YouTubeSection />
       <HomeKammy />
       {/* Personalised video promotion temporarily removed; SantaVideoSection and its styles are retained for restoration. */}

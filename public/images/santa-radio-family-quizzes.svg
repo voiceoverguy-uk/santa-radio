@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 370" role="img" aria-labelledby="title">
+  <title id="title">Santa Radio Family Quizzes</title>
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff3b9"/><stop offset=".31" stop-color="#e8c477"/><stop offset=".62" stop-color="#b47b31"/><stop offset="1" stop-color="#f0d48b"/>
+    </linearGradient>
+    <linearGradient id="lettergold" x2="0" y2="1">
+      <stop stop-color="#fff7ce"/><stop offset=".5" stop-color="#f1d48a"/><stop offset="1" stop-color="#c58a37"/>
+    </linearGradient>
+    <linearGradient id="red" x2="0" y2="1"><stop stop-color="#bc4047"/><stop offset=".55" stop-color="#8b2231"/><stop offset="1" stop-color="#571626"/></linearGradient>
+    <linearGradient id="green" x2="0" y2="1"><stop stop-color="#33654b"/><stop offset=".7" stop-color="#123f30"/><stop offset="1" stop-color="#08291f"/></linearGradient>
+    <radialGradient id="panel"><stop stop-color="#2e654a"/><stop offset="1" stop-color="#0b2a21"/></radialGradient>
+    <g id="star"><path d="M0-14 3.5-3.5 14 0 3.5 3.5 0 14-3.5 3.5-14 0-3.5-3.5Z" fill="#f4d691"/></g>
+    <g id="holly">
+      <path d="M0 2C-26-17-43-18-56-54-34-57-18-44-7-25-7-40 2-56 18-65 28-43 19-24 7-12 26-18 44-11 59 7 40 20 19 21 0 2Z" fill="#20543a" stroke="#cfab60" stroke-width="2.5"/>
+      <path d="M0 0 -47-44M0 0 14-51M0 0 44 7" fill="none" stroke="#afc08b" stroke-width="2" opacity=".7"/>
+      <circle cx="0" cy="1" r="10" fill="#be3340" stroke="#f1ca7e" stroke-width="2"/><circle cx="15" cy="-3" r="10" fill="#a52a37" stroke="#f1ca7e" stroke-width="2"/><circle cx="8" cy="13" r="10" fill="#a82936" stroke="#f1ca7e" stroke-width="2"/>
+      <circle cx="-3" cy="-2" r="2.5" fill="#f6b4a5"/><circle cx="12" cy="-6" r="2.5" fill="#f6b4a5"/>
+    </g>
+  </defs>
+  <path d="M500 9C634 9 690 39 740 53H923Q946 53 946 76V111L979 139 946 163V273Q946 291 927 291H670Q592 344 500 360 408 344 330 291H73Q54 291 54 273V163L21 139 54 111V76Q54 53 77 53H260C310 39 366 9 500 9Z" fill="#071e18" stroke="#6b4322" stroke-width="11"/>
+  <path d="M500 17C631 17 689 46 740 61H923Q938 61 938 76V115L966 139 938 159V273Q938 283 927 283H668Q590 336 500 352 410 336 332 283H73Q62 283 62 273V159L34 139 62 115V76Q62 61 77 61H260C311 46 369 17 500 17Z" fill="url(#panel)" stroke="url(#gold)" stroke-width="5"/>
+  <path d="M500 30C629 30 684 57 739 72H912Q926 72 926 86V121L952 139 926 154V266H664Q586 319 500 338 414 319 336 266H74V154L48 139 74 121V86Q74 72 88 72H261C316 57 371 30 500 30Z" fill="none" stroke="#e9cd79" stroke-width="1.8" opacity=".65"/>
+  <path d="M132 100H291M709 100H868" stroke="#dfbd6f" stroke-width="2" opacity=".75"/>
+  <path d="M331 75q169-49 338 0l-18 31q-150-42-302 0Z" fill="url(#red)" stroke="url(#gold)" stroke-width="3"/>
+  <text x="500" y="88" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-size="30" font-weight="bold" letter-spacing="5" fill="#fff2c2">SANTA RADIO</text>
+  <g opacity=".88">
+    <use href="#star" x="245" y="123" transform="translate(147 75) scale(.4)"/>
+    <use href="#star" x="0" y="0" transform="translate(184 124) scale(.56)"/>
+    <use href="#star" x="0" y="0" transform="translate(816 124) scale(.56)"/>
+    <use href="#star" x="0" y="0" transform="translate(500 40) scale(.86)"/>
+    <use href="#star" x="0" y="0" transform="translate(142 211) scale(.55)"/>
+    <use href="#star" x="0" y="0" transform="translate(858 211) scale(.55)"/>
+  </g>
+  <g transform="translate(124 159) rotate(-12)">
+    <rect width="72" height="93" rx="10" x="-36" y="-47" fill="url(#red)" stroke="url(#gold)" stroke-width="4"/>
+    <rect width="55" height="76" rx="6" x="-27.5" y="-38" fill="none" stroke="#e8c97c" stroke-width="1.5"/>
+    <text x="0" y="27" text-anchor="middle" font-family="Georgia,serif" font-size="67" font-weight="bold" fill="#fff2c4">?</text>
+  </g>
+  <g transform="translate(876 159) rotate(12)">
+    <rect width="72" height="93" rx="10" x="-36" y="-47" fill="url(#red)" stroke="url(#gold)" stroke-width="4"/>
+    <rect width="55" height="76" rx="6" x="-27.5" y="-38" fill="none" stroke="#e8c97c" stroke-width="1.5"/>
+    <text x="0" y="27" text-anchor="middle" font-family="Georgia,serif" font-size="67" font-weight="bold" fill="#fff2c4">?</text>
+  </g>
+  <text x="500" y="187" text-anchor="middle" textLength="646" lengthAdjust="spacingAndGlyphs" font-family="Georgia,'Times New Roman',serif" font-size="67" font-weight="bold" fill="#061b14" stroke="#061b14" stroke-width="6" paint-order="stroke fill" transform="translate(0 3)">FAMILY QUIZZES</text>
+  <text x="500" y="187" text-anchor="middle" textLength="646" lengthAdjust="spacingAndGlyphs" font-family="Georgia,'Times New Roman',serif" font-size="67" font-weight="bold" fill="url(#lettergold)" stroke="#4d391e" stroke-width="1.2" paint-order="stroke fill">FAMILY QUIZZES</text>
+  <path d="M232 205h536" stroke="url(#gold)" stroke-width="1.5" opacity=".8"/>
+  <path d="M318 229H682l31 34-31 34H318l-31-34Z" fill="#601829" stroke="url(#gold)" stroke-width="3"/>
+  <path d="M315 239H685l20 24-20 24H315l-20-24Z" fill="url(#red)" stroke="#efc976" stroke-width="1.4"/>
+  <g fill="none" stroke="#fff2cd" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(364 264)">
+      <rect x="-23" y="-14" width="46" height="30" rx="3"/><path d="m-23-14-5-14 44-13 5 15zM-15-32l6 10M0-36l6 10M14-40l6 10M-23-2h46m-7 8v5m-13-5v5m-12-5v5"/>
+    </g>
+    <g transform="translate(454 264)">
+      <rect x="-20" y="-19" width="15" height="15" rx="2"/><circle cx="10" cy="-11.5" r="7.5"/><path d="M-12 5l-8 15h16ZM3 6h16v15H3z"/>
+    </g>
+    <g transform="translate(546 264)">
+      <path d="M0-15q-17-12-29-5v30q15-3 29 7 14-10 29-7v-30Q17-27 0-15v32m-22-30q10 0 16 5m12 0q6-5 16-5"/>
+    </g>
+    <g transform="translate(636 263)">
+      <rect x="-24" y="-19" width="48" height="38" rx="5"/><path d="m-15 10 7-21 7 21m-12-7h10m10 7h13M7-8h13"/>
+    </g>
+  </g>
+  <use href="#holly" transform="translate(250 266) rotate(-12) scale(.85)"/>
+  <use href="#holly" transform="translate(750 266) scale(-.85 .85) rotate(-12)"/>
+  <use href="#star" transform="translate(500 325) scale(.8)"/>
+</svg>

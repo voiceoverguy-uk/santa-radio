@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0b1c31"><title>Guess the Book | Santa Radio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 10%,#2d3052,#0c1b30 72%);color:white;font-family:Arial,Helvetica,sans-serif}
+main{min-height:100vh;max-width:1280px;margin:auto;display:flex;flex-direction:column;align-items:center;justify-content:space-around;gap:14px;padding:20px min(4vw,32px)}
+header{text-align:center}.brand{color:#f1c76b;letter-spacing:.24em;font-weight:bold;font-size:clamp(12px,1.6vw,19px)}h1{margin:8px 0;font-size:clamp(28px,4vw,56px)}#count{font-size:clamp(16px,2.2vw,28px);font-weight:bold;color:#e4c276}
+.board{width:min(1080px,96vw);min-height:clamp(230px,48vh,500px);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:22px;text-align:center;border:4px solid #d6b46b;border-radius:24px;background:linear-gradient(160deg,#213a58,#102137);box-shadow:0 15px 45px #0007;padding:24px 3vw}
+.board .instruction{font-size:clamp(15px,2vw,22px);font-weight:700;color:#f2d596;letter-spacing:.08em}.letters{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.38em .65em;font-size:clamp(25px,4.5vw,64px);font-weight:900;line-height:1.35;color:#fff}
+.word{white-space:nowrap;display:inline-flex;align-items:baseline;gap:.02em}.letter{display:inline-block;text-align:center;min-width:.68em}.blank{min-width:.74em;color:#f4d77a}.punct{min-width:.3em}.author-hint{min-height:1.3em;font-size:clamp(17px,2.25vw,25px);color:#fbe4a8;font-weight:700}
+.answer{min-height:1.7em;text-align:center;font-size:clamp(21px,3.6vw,42px);font-weight:900;color:#ffe5a4}.answer small{display:block;font-size:clamp(13px,1.6vw,20px);font-weight:400;color:#d8e2ee}
+nav{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}button{cursor:pointer;border:1px solid #c49b50;border-radius:12px;background:#19314c;color:#fff;padding:13px 19px;font-size:clamp(15px,1.8vw,22px);font-weight:700}button.primary{background:#ad1324}button:hover:not(:disabled){filter:brightness(1.2)}button:disabled{opacity:.4;cursor:default}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #ffe3a0;outline-offset:3px}
+.hint,footer{text-align:center;color:#bbc8d7;font-size:14px}footer a{color:#f8d57b}
+.board.tiebreaker{min-height:175px;padding:18px}.board.tiebreaker .letters{font-size:clamp(22px,3.1vw,42px);letter-spacing:0;display:block}
+.tie-panel{display:none;width:min(930px,96vw);max-height:36vh;overflow:auto;padding:12px 16px;border:2px solid #d6b46b;border-radius:16px;background:#12243b}.tie-panel.active{display:block}.tie-panel h2{font-size:22px;color:#ffe0a0;margin:0 0 8px}.tie-panel p{margin:0 0 10px;color:#d2dbe5}.tie-rows{display:grid;gap:7px}.tie-row{display:grid;grid-template-columns:minmax(90px,2fr) minmax(70px,1fr) 38px;gap:8px}.tie-row input{width:100%;min-width:0;padding:9px;border:1px solid #90a8bb;border-radius:8px;font-size:17px}.tie-row button{padding:4px 7px;font-size:19px}.tie-add{font-size:16px;padding:8px 12px;margin-top:7px}.tie-result{font-size:clamp(19px,2.3vw,28px);color:#ffe6a7;font-weight:800;margin-top:10px}.tie-result small{display:block;font-size:15px;color:#dce7f4;font-weight:normal}
+@media(max-width:600px){main{gap:9px;padding:14px 12px;justify-content:flex-start}.board{padding:18px 3vw;min-height:40vh}.letters{font-size:clamp(21px,6.1vw,35px);gap:.25em .46em}.letter{min-width:.58em}.blank{min-width:.65em}button{padding:10px 12px;font-size:15px}.hint,footer{font-size:12px}.tie-panel{max-height:none}.board.tiebreaker{min-height:150px}}
+@media(max-height:700px) and (min-width:601px){main{padding:12px 18px;gap:8px}.board{min-height:37vh}.answer{min-height:1.3em}.tie-panel{max-height:31vh}.board.tiebreaker{min-height:125px}.letters{font-size:clamp(24px,4vw,56px)}}
+</style></head><body><main>
+<header><div class="brand">SANTA RADIO · FAMILY GAME NIGHT</div><h1>📚 GUESS THE BOOK</h1><div id="count">Book 1 of 30</div></header>
+<section class="board" id="board"><div class="instruction" id="instruction">FILL IN THE MISSING LETTERS</div><div class="letters" id="letters" aria-live="polite"></div><div class="author-hint" id="authorHint"></div></section>
+<div class="answer" id="answer" aria-live="polite"></div>
+<section class="tie-panel" id="tiePanel"><h2>🏆 Enter everyone's guesses</h2><p>Closest year wins. It doesn't matter whether the guess is too high or too low.</p><div class="tie-rows" id="tieRows"></div><button type="button" class="tie-add" id="addPlayer">+ Add person</button><div class="tie-result" id="tieResult" aria-live="polite"></div></section>
+<nav aria-label="Quiz controls"><button type="button" id="prev">← Previous</button><button type="button" class="primary" id="reveal">Reveal Answer</button><button type="button" id="next">Next →</button><button type="button" id="hint">Author hint</button><button type="button" id="newLetters">↻ New letters</button><button type="button" id="full">⛶ Full Screen</button></nav>
+<div class="hint">Use ← → to move · Space to reveal · H for an author hint · F for full screen</div>
+<footer><a href="/quiz">← Choose another quiz</a> · SantaRadio.co.uk · Family book quiz</footer></main>
+<script>
+const books=[["Charlie and the Chocolate Factory","Roald Dahl"],["The Gruffalo","Julia Donaldson"],["The Hobbit","J. R. R. Tolkien"],["Matilda","Roald Dahl"],["Harry Potter and the Philosopher’s Stone","J. K. Rowling"],["The Very Hungry Caterpillar","Eric Carle"],["Treasure Island","Robert Louis Stevenson"],["The Lion, the Witch and the Wardrobe","C. S. Lewis"],["Pride and Prejudice","Jane Austen"],["The Cat in the Hat","Dr. Seuss"],["The BFG","Roald Dahl"],["Alice’s Adventures in Wonderland","Lewis Carroll"],["The Secret Garden","Frances Hodgson Burnett"],["Diary of a Wimpy Kid","Jeff Kinney"],["The Tiger Who Came to Tea","Judith Kerr"],["The Wonderful Wizard of Oz","L. Frank Baum"],["Black Beauty","Anna Sewell"],["The Wind in the Willows","Kenneth Grahame"],["Little Women","Louisa May Alcott"],["The Jungle Book","Rudyard Kipling"],["A Christmas Carol","Charles Dickens"],["The Tale of Peter Rabbit","Beatrix Potter"],["The Hunger Games","Suzanne Collins"],["The Railway Children","E. Nesbit"],["Wonder","R. J. Palacio"],["Around the World in Eighty Days","Jules Verne"],["Charlotte’s Web","E. B. White"],["The Hound of the Baskervilles","Arthur Conan Doyle"],["The Da Vinci Code","Dan Brown"],["The Lord of the Rings","J. R. R. Tolkien"]];
+const END=books.length,CORRECT_YEAR=1937;
+const $=id=>document.getElementById(id);
+const smallWords=new Set(['THE','A','AN','AND','OF','IN','TO','ON','AT','WHO','WITH','FROM','FOR']);
+let index=0,revealed=false,hinted=false,masked=[];
+function maskTitle(title,rand=Math.random){
+  const words=title.toUpperCase().split(' ');
+  return words.map(word=>{
+    const letters=[...word],eligible=letters.map((c,i)=>/[A-Z]/.test(c)?i:-1).filter(i=>i>=0);
+    if(eligible.length<3||smallWords.has(word.replace(/[^A-Z]/g,'')))return letters;
+    const shuffled=[...eligible];
+    for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]]}
+    const hidden=new Set(shuffled.slice(0,Math.max(1,Math.min(eligible.length-1,Math.round(eligible.length*.53)))));
+    return letters.map((c,i)=>hidden.has(i)?'_':c);
+  });
+}
+function drawTitle(){
+  $('letters').replaceChildren(...masked.map(word=>{const group=document.createElement('span');group.className='word';
+    for(const c of word){const cell=document.createElement('span');cell.className=c==='_'?'letter blank':/[A-Z]/.test(c)?'letter':'letter punct';cell.textContent=c;group.append(cell)}
+    return group;
+  }));
+  $('letters').setAttribute('aria-label',masked.map(w=>w.join(' ')).join(' / '));
+}
+function changeMask(){if(index===END||revealed)return;const previous=JSON.stringify(masked);for(let attempt=0;attempt<5;attempt++){masked=maskTitle(books[index][0]);if(JSON.stringify(masked)!==previous)break}drawTitle()}
+function render(){revealed=false;hinted=false;$('answer').replaceChildren();$('authorHint').textContent='';$('tieResult').replaceChildren();const tie=index===END;
+  $('board').classList.toggle('tiebreaker',tie);$('tiePanel').classList.toggle('active',tie);$('count').textContent=tie?'FINAL TIEBREAKER':'Book '+(index+1)+' of '+END;
+  $('instruction').textContent=tie?'🏆 FINAL TIEBREAKER':'FILL IN THE MISSING LETTERS';$('prev').disabled=index===0;$('next').disabled=tie;$('hint').disabled=tie;$('hint').textContent='Author hint';$('newLetters').disabled=tie;$('reveal').textContent='Reveal Answer';
+  $('letters').removeAttribute('aria-label');
+  if(tie){$('letters').textContent='In what year was The Hobbit first published?';return}
+  masked=[];changeMask()
+}
+function move(delta){const dest=Math.max(0,Math.min(END,index+delta));if(dest!==index){index=dest;render()}}
+function toggleHint(){if(index===END||revealed)return;hinted=!hinted;$('authorHint').textContent=hinted?'Author: '+books[index][1]:'';$('hint').textContent=hinted?'Hide hint':'Author hint'}
+function reveal(){revealed=!revealed;$('answer').replaceChildren();$('reveal').textContent=revealed?'Hide Answer':'Reveal Answer';$('newLetters').disabled=revealed||index===END;$('hint').disabled=revealed||index===END;
+  if(revealed){$('answer').textContent=index===END?'1937':books[index][0];if(index!==END){const author=document.createElement('small');author.textContent='By '+books[index][1];$('answer').append(author)}}
+  if(index===END)calculateWinner()
+}
+function addPlayer(){const row=document.createElement('div');row.className='tie-row';const name=document.createElement('input');name.placeholder='Player name';name.setAttribute('aria-label','Player name');name.maxLength=60;const guess=document.createElement('input');guess.type='number';guess.min='1';guess.max='9999';guess.step='1';guess.inputMode='numeric';guess.placeholder='Year';guess.setAttribute('aria-label','Guessed year');const remove=document.createElement('button');remove.type='button';remove.textContent='×';remove.setAttribute('aria-label','Remove player');remove.onclick=()=>{row.remove();calculateWinner()};name.oninput=calculateWinner;guess.oninput=calculateWinner;row.append(name,guess,remove);$('tieRows').append(row)}
+function calculateWinner(){const result=$('tieResult');result.replaceChildren();if(!revealed||index!==END)return;const guesses=[...$('tieRows').children].map(row=>{const [n,g]=row.querySelectorAll('input');return {name:n.value.trim(),raw:g.value.trim()}}).filter(x=>x.name&&x.raw&&Number.isInteger(Number(x.raw))&&Number(x.raw)>=1&&Number(x.raw)<=9999).map(x=>({...x,diff:Math.abs(Number(x.raw)-CORRECT_YEAR)}));
+  if(!guesses.length){result.textContent='Enter names and years to see the winner.';return}
+  const distance=Math.min(...guesses.map(g=>g.diff)),winners=guesses.filter(g=>g.diff===distance);const heading=document.createElement('div'),detail=document.createElement('small');heading.textContent=(winners.length===1?'🏆 Winner: ':'🏆 Joint winners: ')+winners.map(x=>x.name).join(' & ');detail.textContent='Closest '+(winners.length===1?'guess':'guesses')+': '+winners.map(x=>x.raw).join(' / ')+' · '+distance+' year'+(distance===1?'':'s')+' away';result.append(heading,detail)
+}
+$('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);$('reveal').onclick=reveal;$('hint').onclick=toggleHint;$('newLetters').onclick=changeMask;$('addPlayer').onclick=addPlayer;
+$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else document.documentElement.webkitRequestFullscreen?.()}catch{}};
+document.addEventListener('keydown',e=>{if(e.defaultPrevented||e.isComposing||e.ctrlKey||e.metaKey||e.altKey||e.target?.closest?.('input, textarea, select, [contenteditable]:not([contenteditable="false"])'))return;if(e.key===' '&&e.target?.closest?.('button, [role="button"], a[href]'))return;if(e.key==='ArrowRight')move(1);if(e.key==='ArrowLeft')move(-1);if(e.key===' '){e.preventDefault();reveal()}if(e.key.toLowerCase()==='f')$('full').click();if(e.key.toLowerCase()==='h')toggleHint()});
+for(let i=0;i<4;i++)addPlayer();render();
+</script></body></html>
