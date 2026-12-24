@@ -30,7 +30,7 @@ function drawTears(){
  for(let row=0;row<3;row++)for(let col=0;col<4;col++){
   const cx=x+w*((col+.45+(rand()-.5)*.34)/4);
   const cy=y+h*((row+.45+(rand()-.5)*.3)/3);
-  const rx=w*(.11+rand()*.03),ry=h*(.15+rand()*.045);
+  const rx=w*(.078+rand()*.018),ry=h*(.108+rand()*.025);
   const pts=[];
   for(let j=0;j<13;j++){const angle=j*Math.PI*2/13;const variance=.83+rand()*.33;pts.push((cx+Math.cos(angle)*rx*variance).toFixed(1)+','+(cy+Math.sin(angle)*ry*variance).toFixed(1))}
   const poly=document.createElementNS('http://www.w3.org/2000/svg','polygon');poly.setAttribute('points',pts.join(' '));shapes.push(poly);
