@@ -3,11 +3,11 @@ import { BESPOKE_MESSAGES_PATH } from '../lib/messageMakerOffers.js';
 import './FamilyQuizzes.css';
 
 const games = [
-  { href: '/movie-quiz', icon: '🎬', title: 'Guess the Movie', description: 'Famous films · Mystery posters and logos' },
-  { href: '/logo-quiz', icon: '🔎', title: 'Guess the Logo', description: '30 famous brands · Reveal through the holes' },
-  { href: '/book-quiz', icon: '📚', title: 'Guess the Book', description: 'Fill in the missing letters of famous book titles' },
-  { href: '/f1-quiz', icon: '🏁', title: 'Guess the F1 Driver', description: '2026 grid faces · Reveal the driver and team' },
-  { href: '/hangman', icon: '🔤', title: 'Hangman', description: 'Guess the word before the figure is complete' },
+  { href: '/movie-quiz', icon: '🎬', title: 'Guess the Movie', description: 'Famous films · Choose emoji clues or mystery logos' },
+  { href: '/logo-quiz', icon: '🔎', title: 'Guess the Logo', description: '30 brands per round · Reveal through the holes' },
+  { href: '/book-quiz', icon: '📚', title: 'Guess the Book', description: '30 book titles per round · Fill in the missing letters' },
+  { href: '/f1-quiz', icon: '🏁', title: 'Guess the F1 Driver', description: '2026 grid faces · A fresh shuffled order every time' },
+  { href: '/hangman', icon: '🔤', title: 'Hangman', description: 'Rotating words and phrases · Guess before the figure is complete' },
 ];
 
 export default function FamilyQuizzes() {

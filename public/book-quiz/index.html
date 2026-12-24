@@ -19,12 +19,46 @@ nav{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wr
 <section class="board" id="board"><div class="instruction" id="instruction">FILL IN THE MISSING LETTERS</div><div class="letters" id="letters" aria-live="polite"></div><div class="author-hint" id="authorHint"></div></section>
 <div class="answer" id="answer" aria-live="polite"></div>
 <section class="tie-panel" id="tiePanel"><h2>🏆 Enter everyone's guesses</h2><p>Closest year wins. It doesn't matter whether the guess is too high or too low.</p><div class="tie-rows" id="tieRows"></div><button type="button" class="tie-add" id="addPlayer">+ Add person</button><div class="tie-result" id="tieResult" aria-live="polite"></div></section>
-<nav aria-label="Quiz controls"><button type="button" id="prev">← Previous</button><button type="button" class="primary" id="reveal">Reveal Answer</button><button type="button" id="next">Next →</button><button type="button" id="hint">Author hint</button><button type="button" id="newLetters">↻ New letters</button><button type="button" id="full">⛶ Full Screen</button></nav>
-<div class="hint">Use ← → to move · Space to reveal · H for an author hint · F for full screen</div>
+<nav aria-label="Quiz controls"><button type="button" id="prev">← Previous</button><button type="button" class="primary" id="reveal">Reveal Answer</button><button type="button" id="next">Next →</button><button type="button" id="hint">Author hint</button><button type="button" id="newLetters">↻ New letters</button><button type="button" id="newQuiz">↻ New quiz</button><button type="button" id="full">⛶ Full Screen</button></nav>
+<div class="hint">30 books per quiz · 100 titles on rotation · Use ← → to move · Space to reveal · H for author hint · F for full screen</div>
 <footer><a href="/quiz">← Choose another quiz</a> · SantaRadio.co.uk · Family book quiz</footer></main>
 <script>
-const books=[["Charlie and the Chocolate Factory","Roald Dahl"],["The Gruffalo","Julia Donaldson"],["The Hobbit","J. R. R. Tolkien"],["Matilda","Roald Dahl"],["Harry Potter and the Philosopher’s Stone","J. K. Rowling"],["The Very Hungry Caterpillar","Eric Carle"],["Treasure Island","Robert Louis Stevenson"],["The Lion, the Witch and the Wardrobe","C. S. Lewis"],["Pride and Prejudice","Jane Austen"],["The Cat in the Hat","Dr. Seuss"],["The BFG","Roald Dahl"],["Alice’s Adventures in Wonderland","Lewis Carroll"],["The Secret Garden","Frances Hodgson Burnett"],["Diary of a Wimpy Kid","Jeff Kinney"],["The Tiger Who Came to Tea","Judith Kerr"],["The Wonderful Wizard of Oz","L. Frank Baum"],["Black Beauty","Anna Sewell"],["The Wind in the Willows","Kenneth Grahame"],["Little Women","Louisa May Alcott"],["The Jungle Book","Rudyard Kipling"],["A Christmas Carol","Charles Dickens"],["The Tale of Peter Rabbit","Beatrix Potter"],["The Hunger Games","Suzanne Collins"],["The Railway Children","E. Nesbit"],["Wonder","R. J. Palacio"],["Around the World in Eighty Days","Jules Verne"],["Charlotte’s Web","E. B. White"],["The Hound of the Baskervilles","Arthur Conan Doyle"],["The Da Vinci Code","Dan Brown"],["The Lord of the Rings","J. R. R. Tolkien"]];
-const END=books.length,CORRECT_YEAR=1937;
+const bookPool=[["Charlie and the Chocolate Factory","Roald Dahl"],["The Gruffalo","Julia Donaldson"],["The Hobbit","J. R. R. Tolkien"],["Matilda","Roald Dahl"],["Harry Potter and the Philosopher’s Stone","J. K. Rowling"],["The Very Hungry Caterpillar","Eric Carle"],["Treasure Island","Robert Louis Stevenson"],["The Lion, the Witch and the Wardrobe","C. S. Lewis"],["Pride and Prejudice","Jane Austen"],["The Cat in the Hat","Dr. Seuss"],["The BFG","Roald Dahl"],["Alice’s Adventures in Wonderland","Lewis Carroll"],["The Secret Garden","Frances Hodgson Burnett"],["Diary of a Wimpy Kid","Jeff Kinney"],["The Tiger Who Came to Tea","Judith Kerr"],["The Wonderful Wizard of Oz","L. Frank Baum"],["Black Beauty","Anna Sewell"],["The Wind in the Willows","Kenneth Grahame"],["Little Women","Louisa May Alcott"],["The Jungle Book","Rudyard Kipling"],["A Christmas Carol","Charles Dickens"],["The Tale of Peter Rabbit","Beatrix Potter"],["The Hunger Games","Suzanne Collins"],["The Railway Children","E. Nesbit"],["Wonder","R. J. Palacio"],["Around the World in Eighty Days","Jules Verne"],["Charlotte’s Web","E. B. White"],["The Hound of the Baskervilles","Arthur Conan Doyle"],["The Da Vinci Code","Dan Brown"],["The Lord of the Rings","J. R. R. Tolkien"],["The Magic Faraway Tree","Enid Blyton"],["Five on a Treasure Island","Enid Blyton"],["The Twits","Roald Dahl"],["James and the Giant Peach","Roald Dahl"],["Fantastic Mr Fox","Roald Dahl"],["George’s Marvellous Medicine","Roald Dahl"],["The Witches","Roald Dahl"],["Gangsta Granny","David Walliams"],["Billionaire Boy","David Walliams"],["Mr Stink","David Walliams"],["The Worst Witch","Jill Murphy"],["The Snowman","Raymond Briggs"],["Room on the Broom","Julia Donaldson"],["Stick Man","Julia Donaldson"],["Where the Wild Things Are","Maurice Sendak"],["We’re Going on a Bear Hunt","Michael Rosen"],["The Adventures of Captain Underpants","Dav Pilkey"],["Dog Man","Dav Pilkey"],["Percy Jackson and the Lightning Thief","Rick Riordan"],["The Maze Runner","James Dashner"],["The Fault in Our Stars","John Green"],["The Boy in the Striped Pyjamas","John Boyne"],["Holes","Louis Sachar"],["Watership Down","Richard Adams"],["The Little Prince","Antoine de Saint-Exupéry"],["A Bear Called Paddington","Michael Bond"],["Mary Poppins","P. L. Travers"],["The Borrowers","Mary Norton"],["The Neverending Story","Michael Ende"],["How to Train Your Dragon","Cressida Cowell"],["The Adventures of Tom Sawyer","Mark Twain"],["Anne of Green Gables","L. M. Montgomery"],["Heidi","Johanna Spyri"],["Robinson Crusoe","Daniel Defoe"],["Gulliver’s Travels","Jonathan Swift"],["The Three Musketeers","Alexandre Dumas"],["Journey to the Centre of the Earth","Jules Verne"],["Twenty Thousand Leagues Under the Sea","Jules Verne"],["The Time Machine","H. G. Wells"],["The War of the Worlds","H. G. Wells"],["Frankenstein","Mary Shelley"],["Dracula","Bram Stoker"],["Oliver Twist","Charles Dickens"],["Great Expectations","Charles Dickens"],["A Tale of Two Cities","Charles Dickens"],["Jane Eyre","Charlotte Brontë"],["Wuthering Heights","Emily Brontë"],["Sense and Sensibility","Jane Austen"],["The Great Gatsby","F. Scott Fitzgerald"],["To Kill a Mockingbird","Harper Lee"],["Of Mice and Men","John Steinbeck"],["Animal Farm","George Orwell"],["Nineteen Eighty-Four","George Orwell"],["The Catcher in the Rye","J. D. Salinger"],["Lord of the Flies","William Golding"],["The Curious Incident of the Dog in the Night-Time","Mark Haddon"],["The Hitchhiker’s Guide to the Galaxy","Douglas Adams"],["Murder on the Orient Express","Agatha Christie"],["Death on the Nile","Agatha Christie"],["The Thursday Murder Club","Richard Osman"],["Jurassic Park","Michael Crichton"],["Jaws","Peter Benchley"],["The Book Thief","Markus Zusak"],["Life of Pi","Yann Martel"],["The Kite Runner","Khaled Hosseini"],["Bridget Jones’s Diary","Helen Fielding"],["The Devil Wears Prada","Lauren Weisberger"],["The Notebook","Nicholas Sparks"],["The Princess Bride","William Goldman"],["Goodnight Mister Tom","Michelle Magorian"]];
+const END=30,CORRECT_YEAR=1937,ROTATION_KEY='santaRadio.bookQuiz.rotation.v1';
+function shuffle(items,rand=Math.random){
+  const out=items.slice();
+  for(let i=out.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[out[i],out[j]]=[out[j],out[i]]}
+  return out;
+}
+function takeRound(pool,remaining,rand=Math.random){
+  const ids=pool.map(book=>book[0]);
+  const known=new Set(ids);
+  const valid=Array.isArray(remaining)&&remaining.length<=ids.length&&remaining.every(id=>known.has(id))&&new Set(remaining).size===remaining.length;
+  let queue=valid?remaining.slice():shuffle(ids,rand);
+  const round=[];
+  while(round.length<END){
+    if(!queue.length){
+      // The previous pass is exhausted. Start a fresh pass, deferring titles
+      // already in this round so even a boundary-crossing quiz stays unique.
+      const used=new Set(round),fresh=shuffle(ids,rand);
+      queue=fresh.filter(id=>!used.has(id)).concat(fresh.filter(id=>used.has(id)));
+    }
+    const id=queue.shift();
+    if(!round.includes(id)){round.push(id)}
+  }
+  const byTitle=new Map(pool.map(book=>[book[0],book]));
+  return {books:round.map(id=>byTitle.get(id)),queue};
+}
+function loadRotation(){
+  try{const raw=localStorage.getItem(ROTATION_KEY);return raw===null?null:JSON.parse(raw)}catch{return null}
+}
+function storeRotation(queue){try{localStorage.setItem(ROTATION_KEY,JSON.stringify(queue))}catch{/* Continue in memory if storage is disabled. */}}
+let remaining=loadRotation(),books=[];
+function drawNewRound(){
+  const round=takeRound(bookPool,remaining);
+  books=round.books;remaining=round.queue;storeRotation(remaining);
+}
+
 const $=id=>document.getElementById(id);
 const smallWords=new Set(['THE','A','AN','AND','OF','IN','TO','ON','AT','WHO','WITH','FROM','FOR']);
 let index=0,revealed=false,hinted=false,masked=[];
@@ -70,5 +104,6 @@ function calculateWinner(){const result=$('tieResult');result.replaceChildren();
 $('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);$('reveal').onclick=reveal;$('hint').onclick=toggleHint;$('newLetters').onclick=changeMask;$('addPlayer').onclick=addPlayer;
 $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else document.documentElement.webkitRequestFullscreen?.()}catch{}};
 document.addEventListener('keydown',e=>{if(e.defaultPrevented||e.isComposing||e.ctrlKey||e.metaKey||e.altKey||e.target?.closest?.('input, textarea, select, [contenteditable]:not([contenteditable="false"])'))return;if(e.key===' '&&e.target?.closest?.('button, [role="button"], a[href]'))return;if(e.key==='ArrowRight')move(1);if(e.key==='ArrowLeft')move(-1);if(e.key===' '){e.preventDefault();reveal()}if(e.key.toLowerCase()==='f')$('full').click();if(e.key.toLowerCase()==='h')toggleHint()});
-for(let i=0;i<4;i++)addPlayer();render();
+function startNewQuiz(){drawNewRound();index=0;$('tieRows').replaceChildren();for(let i=0;i<4;i++)addPlayer();render()}
+$('newQuiz').onclick=startNewQuiz;startNewQuiz();
 </script></body></html>

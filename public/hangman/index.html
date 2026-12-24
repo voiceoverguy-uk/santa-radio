@@ -16,7 +16,843 @@
 </main><script>
 'use strict';
 const entries=[
-['Christmas','RUDOLPH'],['Food','CHOCOLATE CAKE'],['Animals','POLAR BEAR'],['Places','NEW YORK'],['Films','FINDING NEMO'],['Books','HARRY POTTER'],['Hobbies','SKATEBOARDING'],['Animals','KANGAROO'],['Christmas','CHRISTMAS PUDDING'],['TV','DOCTOR WHO'],['Food','FISH AND CHIPS'],['Music','THE BEATLES'],['Everyday things','TOOTHBRUSH'],['Sport','TABLE TENNIS'],['Animals','BUTTERFLY'],['Films','JURASSIC PARK'],['Food','STRAWBERRY'],['Places','BIG BEN'],['Books','THE GRUFFALO'],['Holidays','ROLLERCOASTER'],['Animals','PENGUIN'],['Christmas','SANTA CLAUS'],['Food','SPAGHETTI'],['Everyday things','UMBRELLA'],['Films','THE LION KING'],['School','PLAYGROUND'],['Nature','RAINBOW'],['Places','BUCKINGHAM PALACE'],['Music','TAYLOR SWIFT'],['Animals','CHIMPANZEE'],['Books','CHARLOTTE’S WEB'],['Christmas','CHRISTMAS CRACKER'],['Films','GHOSTBUSTERS'],['Food','MARSHMALLOW'],['Nature','VOLCANO'],['Hobbies','LEGO'],['TV','THE SIMPSONS'],['Places','EIFFEL TOWER'],['Sport','FOOTBALL'],['Books','TREASURE ISLAND'],['Everyday things','MICROWAVE'],['Animals','GIRAFFE'],['Films','MARY POPPINS'],['Christmas','GINGERBREAD HOUSE'],['Nature','SUNFLOWER'],['Holidays','SANDCASTLE'],['TV','BLUEY'],['Food','POPCORN'],['Games','MINECRAFT'],['Things that fly','HOT AIR BALLOON']];
+ [
+  "Christmas",
+  "RUDOLPH"
+ ],
+ [
+  "Food",
+  "CHOCOLATE CAKE"
+ ],
+ [
+  "Animals",
+  "POLAR BEAR"
+ ],
+ [
+  "Places",
+  "NEW YORK"
+ ],
+ [
+  "Films",
+  "FINDING NEMO"
+ ],
+ [
+  "Books",
+  "HARRY POTTER"
+ ],
+ [
+  "Hobbies",
+  "SKATEBOARDING"
+ ],
+ [
+  "Animals",
+  "KANGAROO"
+ ],
+ [
+  "Christmas",
+  "CHRISTMAS PUDDING"
+ ],
+ [
+  "TV",
+  "DOCTOR WHO"
+ ],
+ [
+  "Food",
+  "FISH AND CHIPS"
+ ],
+ [
+  "Music",
+  "THE BEATLES"
+ ],
+ [
+  "Everyday things",
+  "TOOTHBRUSH"
+ ],
+ [
+  "Sport",
+  "TABLE TENNIS"
+ ],
+ [
+  "Animals",
+  "BUTTERFLY"
+ ],
+ [
+  "Films",
+  "JURASSIC PARK"
+ ],
+ [
+  "Food",
+  "STRAWBERRY"
+ ],
+ [
+  "Places",
+  "BIG BEN"
+ ],
+ [
+  "Books",
+  "THE GRUFFALO"
+ ],
+ [
+  "Holidays",
+  "ROLLERCOASTER"
+ ],
+ [
+  "Animals",
+  "PENGUIN"
+ ],
+ [
+  "Christmas",
+  "SANTA CLAUS"
+ ],
+ [
+  "Food",
+  "SPAGHETTI"
+ ],
+ [
+  "Everyday things",
+  "UMBRELLA"
+ ],
+ [
+  "Films",
+  "THE LION KING"
+ ],
+ [
+  "School",
+  "PLAYGROUND"
+ ],
+ [
+  "Nature",
+  "RAINBOW"
+ ],
+ [
+  "Places",
+  "BUCKINGHAM PALACE"
+ ],
+ [
+  "Music",
+  "TAYLOR SWIFT"
+ ],
+ [
+  "Animals",
+  "CHIMPANZEE"
+ ],
+ [
+  "Books",
+  "CHARLOTTE’S WEB"
+ ],
+ [
+  "Christmas",
+  "CHRISTMAS CRACKER"
+ ],
+ [
+  "Films",
+  "GHOSTBUSTERS"
+ ],
+ [
+  "Food",
+  "MARSHMALLOW"
+ ],
+ [
+  "Nature",
+  "VOLCANO"
+ ],
+ [
+  "Hobbies",
+  "LEGO"
+ ],
+ [
+  "TV",
+  "THE SIMPSONS"
+ ],
+ [
+  "Places",
+  "EIFFEL TOWER"
+ ],
+ [
+  "Sport",
+  "FOOTBALL"
+ ],
+ [
+  "Books",
+  "TREASURE ISLAND"
+ ],
+ [
+  "Everyday things",
+  "MICROWAVE"
+ ],
+ [
+  "Animals",
+  "GIRAFFE"
+ ],
+ [
+  "Films",
+  "MARY POPPINS"
+ ],
+ [
+  "Christmas",
+  "GINGERBREAD HOUSE"
+ ],
+ [
+  "Nature",
+  "SUNFLOWER"
+ ],
+ [
+  "Holidays",
+  "SANDCASTLE"
+ ],
+ [
+  "TV",
+  "BLUEY"
+ ],
+ [
+  "Food",
+  "POPCORN"
+ ],
+ [
+  "Games",
+  "MINECRAFT"
+ ],
+ [
+  "Things that fly",
+  "HOT AIR BALLOON"
+ ],
+ [
+  "Books",
+  "THE HOBBIT"
+ ],
+ [
+  "Books",
+  "MATILDA"
+ ],
+ [
+  "Books",
+  "BLACK BEAUTY"
+ ],
+ [
+  "Books",
+  "THE BFG"
+ ],
+ [
+  "Books",
+  "WONDER"
+ ],
+ [
+  "Books",
+  "LITTLE WOMEN"
+ ],
+ [
+  "Books",
+  "THE SECRET GARDEN"
+ ],
+ [
+  "Books",
+  "DIARY OF A WIMPY KID"
+ ],
+ [
+  "Books",
+  "THE JUNGLE BOOK"
+ ],
+ [
+  "Books",
+  "THE HUNGER GAMES"
+ ],
+ [
+  "Books",
+  "THE CAT IN THE HAT"
+ ],
+ [
+  "Books",
+  "THE VERY HUNGRY CATERPILLAR"
+ ],
+ [
+  "Books",
+  "THE WIND IN THE WILLOWS"
+ ],
+ [
+  "Books",
+  "THE TALE OF PETER RABBIT"
+ ],
+ [
+  "Books",
+  "A CHRISTMAS CAROL"
+ ],
+ [
+  "Books",
+  "FRANKENSTEIN"
+ ],
+ [
+  "Books",
+  "THE HOUND OF THE BASKERVILLES"
+ ],
+ [
+  "Books",
+  "THE TWITS"
+ ],
+ [
+  "Books",
+  "PRIDE AND PREJUDICE"
+ ],
+ [
+  "Books",
+  "THE LORAX"
+ ],
+ [
+  "Films",
+  "BACK TO THE FUTURE"
+ ],
+ [
+  "Films",
+  "TOY STORY"
+ ],
+ [
+  "Films",
+  "FROZEN"
+ ],
+ [
+  "Films",
+  "THE INCREDIBLES"
+ ],
+ [
+  "Films",
+  "SHREK"
+ ],
+ [
+  "Films",
+  "E.T. THE EXTRA-TERRESTRIAL"
+ ],
+ [
+  "Films",
+  "HOME ALONE"
+ ],
+ [
+  "Films",
+  "THE WIZARD OF OZ"
+ ],
+ [
+  "Films",
+  "HOW TO TRAIN YOUR DRAGON"
+ ],
+ [
+  "Films",
+  "DESPICABLE ME"
+ ],
+ [
+  "Films",
+  "THE PRINCESS BRIDE"
+ ],
+ [
+  "Films",
+  "WONKA"
+ ],
+ [
+  "Films",
+  "THE GOONIES"
+ ],
+ [
+  "Films",
+  "THE LEGO MOVIE"
+ ],
+ [
+  "Films",
+  "NIGHT AT THE MUSEUM"
+ ],
+ [
+  "Films",
+  "INSIDE OUT"
+ ],
+ [
+  "Films",
+  "PADDINGTON"
+ ],
+ [
+  "Films",
+  "CINDERELLA"
+ ],
+ [
+  "Films",
+  "THE SOUND OF MUSIC"
+ ],
+ [
+  "Films",
+  "STAR WARS"
+ ],
+ [
+  "TV",
+  "WALLACE AND GROMIT"
+ ],
+ [
+  "TV",
+  "THE GREAT BRITISH BAKE OFF"
+ ],
+ [
+  "TV",
+  "BLUE PETER"
+ ],
+ [
+  "TV",
+  "STRICTLY COME DANCING"
+ ],
+ [
+  "TV",
+  "THE CHASE"
+ ],
+ [
+  "TV",
+  "MR BEAN"
+ ],
+ [
+  "TV",
+  "SHAUN THE SHEEP"
+ ],
+ [
+  "TV",
+  "HORRIBLE HISTORIES"
+ ],
+ [
+  "TV",
+  "COUNTDOWN"
+ ],
+ [
+  "TV",
+  "PEPPA PIG"
+ ],
+ [
+  "TV",
+  "PLANET EARTH"
+ ],
+ [
+  "TV",
+  "SCOOBY DOO"
+ ],
+ [
+  "Animals",
+  "MEERKAT"
+ ],
+ [
+  "Animals",
+  "DOLPHIN"
+ ],
+ [
+  "Animals",
+  "ORANGUTAN"
+ ],
+ [
+  "Animals",
+  "HEDGEHOG"
+ ],
+ [
+  "Animals",
+  "RED SQUIRREL"
+ ],
+ [
+  "Animals",
+  "FLAMINGO"
+ ],
+ [
+  "Animals",
+  "SEA TURTLE"
+ ],
+ [
+  "Animals",
+  "PANDA BEAR"
+ ],
+ [
+  "Animals",
+  "HIPPOPOTAMUS"
+ ],
+ [
+  "Animals",
+  "CROCODILE"
+ ],
+ [
+  "Animals",
+  "OCTOPUS"
+ ],
+ [
+  "Animals",
+  "GUINEA PIG"
+ ],
+ [
+  "Animals",
+  "LADYBIRD"
+ ],
+ [
+  "Animals",
+  "SNOW LEOPARD"
+ ],
+ [
+  "Food",
+  "SAUSAGE ROLL"
+ ],
+ [
+  "Food",
+  "YORKSHIRE PUDDING"
+ ],
+ [
+  "Food",
+  "BLUEBERRY MUFFIN"
+ ],
+ [
+  "Food",
+  "MACARONI CHEESE"
+ ],
+ [
+  "Food",
+  "BAKED POTATO"
+ ],
+ [
+  "Food",
+  "PEANUT BUTTER"
+ ],
+ [
+  "Food",
+  "ICE CREAM"
+ ],
+ [
+  "Food",
+  "BANANA SPLIT"
+ ],
+ [
+  "Food",
+  "FRUIT SALAD"
+ ],
+ [
+  "Food",
+  "PANCAKES"
+ ],
+ [
+  "Food",
+  "COTTAGE PIE"
+ ],
+ [
+  "Food",
+  "CORN ON THE COB"
+ ],
+ [
+  "Food",
+  "CHEESE TOASTIE"
+ ],
+ [
+  "Food",
+  "GARLIC BREAD"
+ ],
+ [
+  "Food",
+  "PIZZA"
+ ],
+ [
+  "Everyday things",
+  "ALARM CLOCK"
+ ],
+ [
+  "Everyday things",
+  "POCKET WATCH"
+ ],
+ [
+  "Everyday things",
+  "WATER BOTTLE"
+ ],
+ [
+  "Everyday things",
+  "REMOTE CONTROL"
+ ],
+ [
+  "Everyday things",
+  "TELEVISION"
+ ],
+ [
+  "Everyday things",
+  "WELLINGTON BOOTS"
+ ],
+ [
+  "Everyday things",
+  "DINNER PLATE"
+ ],
+ [
+  "Everyday things",
+  "TAPE MEASURE"
+ ],
+ [
+  "Everyday things",
+  "SUNGLASSES"
+ ],
+ [
+  "Everyday things",
+  "PENCIL CASE"
+ ],
+ [
+  "Everyday things",
+  "WASHING MACHINE"
+ ],
+ [
+  "Everyday things",
+  "LIGHT BULB"
+ ],
+ [
+  "Everyday things",
+  "DOORBELL"
+ ],
+ [
+  "Everyday things",
+  "PICNIC BASKET"
+ ],
+ [
+  "Everyday things",
+  "BEDROOM SLIPPERS"
+ ],
+ [
+  "Places",
+  "LONDON BRIDGE"
+ ],
+ [
+  "Places",
+  "STONEHENGE"
+ ],
+ [
+  "Places",
+  "THE LAKE DISTRICT"
+ ],
+ [
+  "Places",
+  "BLACKPOOL TOWER"
+ ],
+ [
+  "Places",
+  "MOUNT EVEREST"
+ ],
+ [
+  "Places",
+  "THE GRAND CANYON"
+ ],
+ [
+  "Places",
+  "THE GREAT WALL OF CHINA"
+ ],
+ [
+  "Places",
+  "NIAGARA FALLS"
+ ],
+ [
+  "Places",
+  "STATUE OF LIBERTY"
+ ],
+ [
+  "Places",
+  "THE NORTH POLE"
+ ],
+ [
+  "Places",
+  "EDINBURGH CASTLE"
+ ],
+ [
+  "Places",
+  "YORK MINSTER"
+ ],
+ [
+  "Games",
+  "MONOPOLY"
+ ],
+ [
+  "Games",
+  "SCRABBLE"
+ ],
+ [
+  "Games",
+  "CONNECT FOUR"
+ ],
+ [
+  "Games",
+  "SNAKES AND LADDERS"
+ ],
+ [
+  "Games",
+  "MARIO KART"
+ ],
+ [
+  "Games",
+  "ROCK PAPER SCISSORS"
+ ],
+ [
+  "Games",
+  "CLUEDO"
+ ],
+ [
+  "Games",
+  "JENGA"
+ ],
+ [
+  "Sport",
+  "BASKETBALL"
+ ],
+ [
+  "Sport",
+  "BADMINTON"
+ ],
+ [
+  "Sport",
+  "CRICKET"
+ ],
+ [
+  "Sport",
+  "SWIMMING"
+ ],
+ [
+  "Sport",
+  "GYMNASTICS"
+ ],
+ [
+  "Sport",
+  "FIGURE SKATING"
+ ],
+ [
+  "Sport",
+  "RUGBY"
+ ],
+ [
+  "Sport",
+  "ARCHERY"
+ ],
+ [
+  "Christmas",
+  "TINSEL"
+ ],
+ [
+  "Christmas",
+  "CHRISTMAS STOCKING"
+ ],
+ [
+  "Christmas",
+  "FROSTY THE SNOWMAN"
+ ],
+ [
+  "Christmas",
+  "MINCE PIES"
+ ],
+ [
+  "Christmas",
+  "CHRISTMAS TREE"
+ ],
+ [
+  "Christmas",
+  "SLEIGH BELLS"
+ ],
+ [
+  "Nature",
+  "WATERFALL"
+ ],
+ [
+  "Nature",
+  "THUNDERSTORM"
+ ],
+ [
+  "Nature",
+  "DAFFODIL"
+ ],
+ [
+  "Nature",
+  "NORTHERN LIGHTS"
+ ],
+ [
+  "Nature",
+  "SHOOTING STAR"
+ ],
+ [
+  "Nature",
+  "BLACKBERRY"
+ ],
+ [
+  "Nature",
+  "OAK TREE"
+ ],
+ [
+  "Music",
+  "PIANO"
+ ],
+ [
+  "Music",
+  "ELECTRIC GUITAR"
+ ],
+ [
+  "Music",
+  "DRUM KIT"
+ ],
+ [
+  "Music",
+  "ABBA"
+ ],
+ [
+  "Music",
+  "ED SHEERAN"
+ ],
+ [
+  "Hobbies",
+  "JIGSAW PUZZLE"
+ ],
+ [
+  "Hobbies",
+  "KNITTING"
+ ],
+ [
+  "Hobbies",
+  "PHOTOGRAPHY"
+ ],
+ [
+  "Hobbies",
+  "CAMPING"
+ ],
+ [
+  "Hobbies",
+  "GARDENING"
+ ],
+ [
+  "Hobbies",
+  "HULA HOOP"
+ ],
+ [
+  "Transport",
+  "DOUBLE DECKER BUS"
+ ],
+ [
+  "Transport",
+  "STEAM TRAIN"
+ ],
+ [
+  "Transport",
+  "HELICOPTER"
+ ],
+ [
+  "Transport",
+  "SUBMARINE"
+ ],
+ [
+  "Transport",
+  "BICYCLE"
+ ],
+ [
+  "School",
+  "SCIENCE LESSON"
+ ],
+ [
+  "School",
+  "SCHOOL DINNER"
+ ],
+ [
+  "School",
+  "BLACKBOARD"
+ ],
+ [
+  "School",
+  "SPORTS DAY"
+ ],
+ [
+  "School",
+  "BOOK BAG"
+ ],
+ [
+  "School",
+  "SPELLING TEST"
+ ]
+];
 const alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 const letter=c=>/^[A-Z]$/.test(c);
 const normalize=s=>s.toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Z0-9]/g,'');
@@ -36,10 +872,45 @@ function playWhole(s,guess){
 }
 function shuffled(list){const a=[...list];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a;}
 const $=id=>document.getElementById(id);const buttons=new Map(),dots=[];const parts=[...document.querySelectorAll('[data-part]')];
-let deck=[],entry=null,state=null;
+const ROTATION_KEY='santaradio.family-hangman.rotation.v1';
+const entryMap=new Map(entries.map(e=>[normalize(e[1]),e]));
+const pool=[...entryMap.keys()];
+const poolSignature=pool.join('|');
+function validateRotation(saved) {
+ if(!saved||saved.pool!==poolSignature||!Array.isArray(saved.remaining))return null;
+ if(saved.remaining.some(id=>!entryMap.has(id))||new Set(saved.remaining).size!==saved.remaining.length)return null;
+ if(!entryMap.has(saved.last)||saved.remaining.includes(saved.last))return null;
+ return {pool:poolSignature,remaining:[...saved.remaining],last:saved.last};
+}
+function takeNext(previous){
+ const valid=validateRotation(previous);
+ let remaining=valid?[...valid.remaining]:[];
+ const last=valid?valid.last:null;
+ if(!remaining.length){
+  remaining=shuffled(pool);
+  if(remaining.length>1&&remaining[remaining.length-1]===last){[remaining[remaining.length-1],remaining[0]]=[remaining[0],remaining[remaining.length-1]]}
+ }
+ const id=remaining.pop();
+ return {entry:entryMap.get(id),rotation:{pool:poolSignature,remaining,last:id}};
+}
+function createRotationReader(storage){
+ let memory=null,enabled=!!storage;
+ return function advance(){
+  let saved=memory;
+  if(enabled){try{const raw=storage.getItem(ROTATION_KEY);if(raw!==null){try{saved=JSON.parse(raw)}catch(_){saved=null}}}catch(_){enabled=false}}
+  const next=takeNext(saved);
+  memory=next.rotation;
+  if(enabled){try{storage.setItem(ROTATION_KEY,JSON.stringify(memory))}catch(_){enabled=false}}
+  return next.entry;
+ };
+}
+let storage=null;
+try{storage=window.localStorage}catch(_){}
+const advance= createRotationReader(storage);
+let entry=null,state=null;
 for(const c of alphabet){const b=document.createElement('button');b.type='button';b.textContent=c;b.className='key';b.setAttribute('aria-label','Guess '+c);b.addEventListener('click',()=>guessLetter(c));buttons.set(c,b);$('keyboard').append(b)}
 for(let i=0;i<6;i++){const dot=document.createElement('i');dots.push(dot);$('progress').append(dot)}
-function nextWord(){if(!deck.length){deck=shuffled(entries);if(entry&&deck[deck.length-1]===entry&&deck.length>1){[deck[deck.length-1],deck[0]]=[deck[0],deck[deck.length-1]]}}entry=deck.pop();restart()}
+function nextWord(){entry=advance();restart()}
 function restart(){state=initial(entry[1]);$('fullguess').value='';render()}
 function guessLetter(c){const n=playLetter(state,c);if(n!==state){state=n;render()}}
 function render(){
