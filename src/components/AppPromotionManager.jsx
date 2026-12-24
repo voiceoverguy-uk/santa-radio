@@ -242,9 +242,32 @@ export default function AppPromotionManager({ownerToken}) {
      <button type="submit" disabled={!file&&!dirty}>{busy?'Working…':file?'Save new banner to library':'Save details'}</button>
     </fieldset>
    </form>
-   {preview&&<div className="app-promotions__preview"><h3>Welcome screen preview</h3><label>Preview app <select value={previewApp} onChange={e=>setPreviewApp(e.target.value)}>{Object.values(APPS).map(name=><option key={name}>{name}</option>)}</select></label><div className="app-promotions__phone"><span>{previewApp}</span><p>Your normal app splash artwork</p><img src={preview} alt={fields.label||'Banner preview'}/><div className="app-promotions__continue">Continue to {previewApp} ›</div></div><small>Layout preview. Each app retains its own splash artwork.</small></div>}
+   {preview&&<div className="app-promotions__preview"><h3>Welcome screen preview</h3><label>Preview app <select value={previewApp} onChange={e=>setPreviewApp(e.target.value)}>{Object.values(APPS).map(name=><option key={name}>{name}</option>)}</select></label>
+     <WelcomePreview app={previewApp} src={preview} label={fields.label}/>
+     <small>iPhone portrait · 390 × 844 · Static preview</small></div>}
    </div>
   </>}
   <details><summary>Suggested image prompt</summary><p>Replace [HEADLINE] and [OFFER] with your campaign wording.</p><textarea aria-label="Suggested image generation prompt" readOnly value={PROMPT} rows={9}/><button onClick={async()=>{try{await navigator.clipboard.writeText(PROMPT);setNotice('Image prompt copied.');}catch{setError('Select the prompt text and copy it manually.');}}}>Copy prompt</button></details>
  </section>;
+}
+
+// Portrait reference for SantaDashWelcome, ChristmasWelcomeHost and LaunchPromotion.
+function WelcomePreview({app,src,label}){
+ const santa=app===APPS.santaRadio;
+ const fire=app===APPS.fireplaceRadio;
+ const art=santa?'santa':fire?'hearth':'workshop';
+ return <div className="app-promotions__phone" data-art={art}>
+  <img className="welcome-art" src={'/banner-preview/'+art+'.webp'} alt=""/>
+  {art==='workshop' && <img className="welcome-logo" src="/banner-preview/logo.webp" alt="Christmas Radio UK"/>}
+  {fire && <svg className="welcome-lights" viewBox="0 0 390 40" aria-hidden="true">
+   <defs><radialGradient id="hearth-bulb">
+    <stop stopColor="white"/><stop offset=".13" stopColor="#ffd67d"/>
+    <stop offset=".28" stopColor="orange" stopOpacity=".4"/><stop offset="1" stopColor="orange" stopOpacity="0"/>
+   </radialGradient></defs>
+   <polyline fill="none" stroke="#ffd67d" strokeOpacity=".4" points={Array.from({length:41},(_,i)=>[i*9.75,18*Math.sin(i%10*Math.PI/10)]).join(' ')}/>
+   {Array.from({length:40},(_,i)=><circle key={i} cx={(i+.5)*9.75} cy={18*Math.sin((i%10+.5)*Math.PI/10)+2} r="14" fill="url(#hearth-bulb)"/>)}
+  </svg>}
+  <img className="welcome-banner" src={src} alt={label||'Banner preview'}/>
+  <div className="welcome-continue">Continue to {app}{!fire && '  ›'}</div>
+ </div>;
 }

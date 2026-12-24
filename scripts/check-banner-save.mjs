@@ -20,6 +20,7 @@ try {
    if(u.origin!=='http://127.0.0.1:49382')return r.abort();
    if(u.pathname==='/api/message-statistics')return r.fulfill({json:{names:[],requests:[],daily:[],allTime:{creations:0,downloads:0,listens:0,shares:0},votes:[],nameNotifications:[]}});
    if(u.pathname==='/api/app-promotions'){
+    if(u.searchParams.has('image'))return r.fulfill({path:'public/kammy-on-air.jpg',contentType:'image/jpeg'});
     if(r.request().method()==='PATCH')saved=r.request().postDataJSON();
     if(saved?.start==='2026-12-25T08:00')for(const key of keys)schedules[key]=[
      {start:'2026-12-24T02:18',end:slot.start,banner:item},slot,
@@ -38,6 +39,18 @@ try {
   assert.equal(await page.locator('.app-promotions__library .live-tick').count(),1);
   for(const width of [390,1440]){
    await page.setViewportSize({width,height:950});
+   const phone=page.locator('.app-promotions__phone');
+   for(const app of ['Santa Radio','Christmas Radio','Fireplace Radio']){
+    await page.locator('.app-promotions__preview select').selectOption({label:app});
+    await phone.evaluate(el=>Promise.all(Array.from(el.querySelectorAll('img'),img=>img.decode())));
+    assert.ok(await phone.evaluate(el=>{
+     const box=el.getBoundingClientRect(), banner=el.querySelector('.welcome-banner').getBoundingClientRect();
+     const button=el.querySelector('.welcome-continue').getBoundingClientRect();
+     return banner.left>=box.left && banner.right<=box.right && banner.bottom<button.top &&
+      button.bottom<=box.bottom && button.width<box.width;
+    }));
+    if(process.env.BANNER_SCREENSHOTS)await phone.screenshot({path:process.env.BANNER_SCREENSHOTS+'/'+width+app.split(' ')[0]+'.png'});
+   }
    const upload=await page.locator('.banner-upload-layout form').boundingBox();
    const preview=await page.locator('.app-promotions__phone').boundingBox();
    assert.ok(width>660 ? preview.x>=upload.x+upload.width : preview.y>=upload.y+upload.height);
