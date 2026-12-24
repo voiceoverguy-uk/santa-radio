@@ -134,7 +134,7 @@ export default function SantaTrackerBanner() {
       <div className="absolute inset-0 star-field opacity-60" />
       <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
         <TrackerBannerHeading />
-        <div className={`${!isLive ? "tracker-banner-map-layout " : ""}tracker-banner-content flex flex-col lg:flex-row items-center justify-center gap-6 lg:gap-8`}>
+        <div className={`tracker-banner-map-layout tracker-banner-content flex flex-col lg:flex-row items-center justify-center gap-6 lg:gap-8`}>
 
           <div className="tracker-banner-copy flex-1 text-center lg:text-left lg:max-w-lg">
             <Link to="/santa-tracker" className="tracker-banner-logo-link" aria-label="Open the Santa Tracker">
@@ -172,14 +172,11 @@ export default function SantaTrackerBanner() {
           </div>
 
           <div className="tracker-banner-visual flex-shrink-0 w-full lg:w-auto">
-            {isLive ? (
-              <LiveStats data={data} />
-            ) : (
-              <div className="tracker-banner-map-group">
-                <MiniMap onSneakPeekChange={setSneakPeek} completedData={isComplete || data.mode === "PREPARING" ? data : undefined} time={now} holiday={onHoliday || researching ? holiday : null} researching={researching} northPoleVisitMessage={northPoleVisit ? data.statusSubtext : undefined} />
-                {statusBadge}
-              </div>
-            )}
+            <div className="tracker-banner-map-group">
+              <MiniMap onSneakPeekChange={setSneakPeek} completedData={isLive || isComplete || data.mode === "PREPARING" ? data : undefined} time={now} holiday={onHoliday || researching ? holiday : null} researching={researching} northPoleVisitMessage={northPoleVisit ? data.statusSubtext : undefined} />
+              {statusBadge}
+              {isLive && <div className="tracker-banner-live-stats w-full"><LiveStats data={data} /></div>}
+            </div>
           </div>
 
         </div>
