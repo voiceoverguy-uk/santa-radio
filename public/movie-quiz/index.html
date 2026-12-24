@@ -12,7 +12,7 @@ const ROUND_SIZE=30, STORAGE_KEY='sr-movie-quiz-rotation-v2';
 const $=id=>document.getElementById(id);
 const stage=$('stage'),logo=$('logo'),answer=$('answer'),clue=$('clue'),fallback=$('fallback'),tiePanel=$('tie-panel'),tieRows=$('tie-rows'),tieResult=$('tie-result');
 let mode=null,slides=[],index=0,isRevealed=false,reviewing=false,nonce=0;
-const paper=$('gift-cover'),tearShapes=$('movie-tears'),paperRect=$('movie-paper'),maskBackground=$('movie-mask-background'),newTears=$('new-tears');
+const paper=$('gift-cover'),tearShapes=$('movie-tears'),paperRect=$('movie-paper'),maskBackground=$('movie-mask-background'),movieMask=$('movie-peeks'),newTears=$('new-tears');
 let tearSeed=0;
 function freshTears(){tearSeed=(Math.random()*4294967296)>>>0;drawTears()}
 function drawTears(){
@@ -23,7 +23,7 @@ function drawTears(){
  const w=logo.naturalWidth*scale,h=logo.naturalHeight*scale;
  const x=inner.left-outer.left+(inner.width-w)/2,y=inner.top-outer.top+(inner.height-h)/2;
  paper.setAttribute('viewBox','0 0 '+outer.width+' '+outer.height);
- for(const el of [paperRect,maskBackground]){el.setAttribute('width',outer.width);el.setAttribute('height',outer.height)}
+ for(const el of [paperRect,maskBackground,movieMask]){el.setAttribute('width',outer.width);el.setAttribute('height',outer.height)}
  let state=tearSeed>>>0;
  const rand=()=>{state=(state*1664525+1013904223)>>>0;return state/4294967296};
  const shapes=[];
