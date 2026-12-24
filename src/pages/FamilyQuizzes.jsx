@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { BESPOKE_MESSAGES_PATH } from '../lib/messageMakerOffers.js';
 import './FamilyQuizzes.css';
 
 const games = [
@@ -20,6 +21,15 @@ export default function FamilyQuizzes() {
           <p>Games you can play at Christmas</p>
           <p className="family-quiz-menu__intro">Gather the family and let the festive fun begin!</p>
         </header>
+        <Link className="family-quiz-menu__santa-message" to={BESPOKE_MESSAGES_PATH}>
+          <img src="/images/message-maker-both-share.jpg" width="1200" height="630" alt="" />
+          <div className="family-quiz-menu__message-copy">
+            <span className="family-quiz-menu__message-kicker">Make Christmas even more magical</span>
+            <h2>Message from Santa</h2>
+            <p>Personalised Christmas videos for kids and dads</p>
+          </div>
+          <span className="family-quiz-menu__message-cta">Explore messages <span aria-hidden="true">→</span></span>
+        </Link>
         <section className="family-quiz-menu__choices" aria-label="Choose your quiz">
           {games.map(game => (
             <a key={game.href} className="family-quiz-menu__card" href={game.href}>

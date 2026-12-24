@@ -50,3 +50,25 @@
   .family-quiz-menu__choices {grid-template-columns:minmax(0,1fr)}
   .family-quiz-menu__card {min-height:182px}
 }
+
+.family-quiz-menu__santa-message {
+  display:flex;align-items:center;gap:clamp(12px,2vw,22px);margin:0 auto 24px;padding:12px 18px;
+  border:2px solid #e6ce86;border-radius:18px;background:linear-gradient(120deg,#6e1420,#a52230 50%,#7b1724);
+  box-shadow:0 9px 26px #21070b82;color:#fff8e7;transition:filter .16s ease;
+}
+.family-quiz-menu__santa-message:hover {filter:brightness(1.1)}
+.family-quiz-menu__santa-message>img {display:block;flex:0 0 auto;width:min(22%,174px);height:auto;border-radius:9px;border:1px solid #edce8e70}
+.family-quiz-menu__message-copy {flex:1;min-width:0}
+.family-quiz-menu__message-kicker {color:#fff0b9;font-size:.72rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase}
+.family-quiz-menu__message-copy h2 {color:#fff1ba;font-size:clamp(1.2rem,2.8vw,1.85rem);margin:2px 0}
+.family-quiz-menu__message-copy p {font-size:clamp(.82rem,1.6vw,.98rem);line-height:1.4}
+.family-quiz-menu__message-cta {
+  flex:0 0 auto;background:#163c2b;border:1px solid #e9ce8e;border-radius:999px;padding:9px 16px;
+  color:#fff4d0;font-weight:700;font-size:.85rem;text-align:center
+}
+@media(max-width:640px){
+ .family-quiz-menu__santa-message{display:grid;grid-template-columns:minmax(0,90px) minmax(0,1fr);gap:10px;padding:12px}
+ .family-quiz-menu__santa-message>img{width:100%}
+ .family-quiz-menu__message-cta{grid-column:1/-1;justify-self:stretch}
+ .family-quiz-menu__message-kicker{font-size:.65rem}
+}
