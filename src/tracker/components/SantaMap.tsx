@@ -13,6 +13,7 @@ import "../tracker-journey.css";
 import { getJourneySleighDirection, getSeasonalTrackerMode } from "../lib/santaRoute";
 import { getSantaMarkerArtwork } from "../lib/santaMarker";
 import SantaMarker from "./SantaMarker";
+import SantaArrivalDelivery from "./SantaArrivalDelivery";
 import MapGeographyLabels from "./MapGeographyLabels";
 import MapPlaceTooltip, { useMapPlaceTooltip } from "./MapPlaceTooltip";
 import useArrivalChime from "./useArrivalChime";
@@ -169,6 +170,13 @@ export default function SantaMap({ christmasPreviewSpeed, chimeSpeed = 1, chimeR
   const currentIdx = ordered.findIndex((s) => s.id === currentId);
   const currentStop = currentIdx >= 0 ? ordered[currentIdx] : undefined;
   const nextStop = live ? ordered[currentIdx + 1] : undefined;
+  // Show an arrival flourish only for the first 9 seconds after a scheduled stop.
+  // Derive it from the shared route clock so reloads/previews never invent arrivals.
+  const arrivalAgeMs = currentStop
+    ? effectiveTime.getTime() - getStopArrivalDate(currentStop, year).getTime()
+    : -1;
+  const showArrivalDelivery = mode === "LIVE" && live && arrivalAgeMs >= 0 && arrivalAgeMs < 9000;
+
 
   const [view, setView] = useState<View>("world");
   useEffect(() => {
@@ -406,6 +414,14 @@ export default function SantaMap({ christmasPreviewSpeed, chimeSpeed = 1, chimeR
               );
             })}
 
+            {showArrivalDelivery && currentStop && (
+              <SantaArrivalDelivery
+                key={currentStop.id}
+                x={mapProject(currentStop.lat, currentStop.lng).x}
+                y={mapProject(currentStop.lat, currentStop.lng).y}
+                scale={pixelFactor / s * 1.3}
+              />
+            )}
             {showSanta && (
               // Position updates share the route's SVG coordinates immediately.
               // A separate CSS tween lags behind the route at accelerated speeds.
