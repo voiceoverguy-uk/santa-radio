@@ -178,7 +178,7 @@ export default function SantaMap({ christmasPreviewSpeed, chimeSpeed = 1, chimeR
   const showArrivalDelivery = mode === "LIVE" && live && arrivalAgeMs >= 0 && arrivalAgeMs < 9000;
 
 
-  const [view, setView] = useState<View>("world");
+  const [view, setView] = useState<View>("follow");
   useEffect(() => {
     if (!autoCycleView) return;
     const timer = window.setInterval(() => {
