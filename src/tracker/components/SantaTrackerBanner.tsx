@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import HomepageSectionHeading from "../../components/HomepageSectionHeading.jsx";
 import trackerLogo from "../../assets/home/santa-tracker-logo.webp";
-import { getSeasonalTrackerMode, getCurrentStopId, getInterpolatedMapPosition, getJourneySleighDirection, getDashboardData, isHolidaySeason, isRouteResearchSeason, isDecemberVisitSeason, getRandomDecemberTrackerVisit, getRouteResearchCopy, isChristmasInJuly, getRandomHoliday, type DecemberTrackerVisit, type HolidayDestination } from "@/lib/santaRoute";
+import { getSeasonalTrackerMode, getCurrentStopId, getInterpolatedMapPosition, getJourneySleighDirection, getDashboardData, getVisitedStops, getChristmasEveYear, isHolidaySeason, isRouteResearchSeason, isDecemberVisitSeason, getRandomDecemberTrackerVisit, getRouteResearchCopy, isChristmasInJuly, getRandomHoliday, type DecemberTrackerVisit, type HolidayDestination } from "@/lib/santaRoute";
 import { getJumpTime } from "../lib/santaPreview";
 import { worldMapPaths } from "@/data/worldMapPaths";
 import itinerary from "../data/santaItinerary.json";
@@ -298,6 +298,37 @@ function MiniMap({ time, holiday, researching = false, northPoleVisitMessage, co
   const solarTime = new Date(solarMinute * 60_000);
   const nightPath = useMemo(() => getNightOverlayPath(solarTime), [solarMinute]);
   const solarPosition = useMemo(() => getSolarPosition(solarTime), [solarMinute]);
+  // The homepage used to show only delivery pins. Reuse the main tracker's
+  // visited-stop route, with dateline splits, so both maps tell the same story.
+  const routeSegments = useMemo(() => {
+    if (getSeasonalTrackerMode(mapTime) !== "LIVE") return [];
+    const visited = getVisitedStops(mapTime);
+    const year = getChristmasEveYear(mapTime);
+    const ordered = [...santaStops].sort((a, b) =>
+      getStopArrivalDate(a, year).getTime() - getStopArrivalDate(b, year).getTime(),
+    ).filter(stop => visited.has(stop.id));
+    const project = (stop: typeof santaStops[number]) => ({
+      x: ((stop.lng + 180) / 360) * 1000,
+      y: ((90 - stop.lat) / 180) * 500,
+    });
+    const segments: string[] = [];
+    for (let i = 1; i < ordered.length; i++) {
+      const a = project(ordered[i - 1]);
+      const b = project(ordered[i]);
+      if (Math.abs(b.x - a.x) > 500) {
+        const bx = b.x < a.x ? b.x + 1000 : b.x - 1000;
+        const edge = bx > a.x ? 1000 : 0;
+        const fraction = (edge - a.x) / (bx - a.x);
+        const y = a.y + (b.y - a.y) * fraction;
+        segments.push(`M${a.x},${a.y}L${edge},${y}`);
+        segments.push(`M${1000 - edge},${y}L${b.x},${b.y}`);
+      } else {
+        segments.push(`M${a.x},${a.y}L${b.x},${b.y}`);
+      }
+    }
+    return segments;
+  }, [Math.floor(mapTime.getTime() / 60000)]);
+
   const artwork = completedData
     ? getSantaMarkerArtwork(completedData.mode, previewPosition?.lng ?? 0, "left", mapTime)
     : previewTime && previewPosition
@@ -367,6 +398,12 @@ function MiniMap({ time, holiday, researching = false, northPoleVisitMessage, co
           pointerEvents="none"
         />
         <MapGeographyLabels scale={previewTime ? 0.28 : 1} />
+        {routeSegments.length > 0 && (
+          <g data-homepage-journey-route="" fill="none" pointerEvents="none">
+            <path d={routeSegments.join("")} stroke={MAP_PALETTE.routeOutline} strokeWidth={3.4} strokeDasharray="5 3" strokeLinecap="round" />
+            <path d={routeSegments.join("")} stroke={MAP_PALETTE.route} strokeWidth={1.7} strokeDasharray="5 3" strokeLinecap="round" />
+          </g>
+        )}
         <g data-route-stops="">
           {santaStops.map((stop) => {
             const x = ((stop.lng + 180) / 360) * 1000;
