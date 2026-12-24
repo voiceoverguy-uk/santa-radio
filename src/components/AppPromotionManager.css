@@ -37,3 +37,8 @@
 .banner-overview button.banner-match svg {color:inherit}
 .banner-overview button span:last-child {display:flex;align-items:center;gap:8px}
 .app-promotions .banner-overview > button:is(:hover,:focus-visible) {outline:2px solid #e7c24b;outline-offset:-2px}
+
+.banner-upload-layout {display:flex;flex-wrap:wrap;align-items:flex-start;gap:20px}
+.app-promotions .banner-upload-layout > form {flex:1 1 420px;min-width:0;width:100%;max-width:520px;margin:0}
+.banner-upload-layout > .app-promotions__preview {flex:1 1 300px;min-width:0;text-align:center;padding-top:16px}
+.banner-upload-layout .app-promotions__preview select {max-width:100%}

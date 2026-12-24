@@ -38,6 +38,10 @@ try {
   assert.equal(await page.locator('.app-promotions__library .live-tick').count(),1);
   for(const width of [390,1440]){
    await page.setViewportSize({width,height:950});
+   const upload=await page.locator('.banner-upload-layout form').boundingBox();
+   const preview=await page.locator('.app-promotions__phone').boundingBox();
+   assert.ok(width>660 ? preview.x>=upload.x+upload.width : preview.y>=upload.y+upload.height);
+   assert.ok(await page.getByLabel('Screen reader description').isVisible());
    const appsBox=await page.locator('.banner-editor > div').first().boundingBox();
    const datesBox=await page.locator('.banner-dates').boundingBox();
    console.log(width,appsBox,datesBox);
