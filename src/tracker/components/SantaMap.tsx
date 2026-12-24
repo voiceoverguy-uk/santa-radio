@@ -4,8 +4,8 @@ import { formatUtcDateTime } from '../../lib/ukDates.js';
 
 import { useId, useMemo, useState, useRef, useEffect } from "react";
 import { createPortal, flushSync } from "react-dom";
-import { santaStops, getStopArrivalDate } from "@/data/santaRouteStops";
-import { getDashboardData, formatNumber, getChristmasEveYear, getVisitedStops, getCurrentStopId, getCountdownToStart, getRouteResearchCopy, type HolidayDestination, type MapPosition } from "@/lib/santaRoute";
+import { santaStops, getStopArrivalDate, getStopDepartureDate } from "@/data/santaRouteStops";
+import { getDashboardData, formatNumber, getChristmasEveYear, getVisitedStops, getCurrentStopId, getInterpolatedMapPosition, getCountdownToStart, getRouteResearchCopy, type HolidayDestination, type MapPosition } from "@/lib/santaRoute";
 import { worldMapPaths } from "@/data/worldMapPaths";
 import { MAP_REGIONS, WORLD, positionCamera, project, regionCamera, stopRegion, type Camera } from "./trackerCamera";
 import { MAP_PALETTE, mapLandColor } from "./mapPalette";
@@ -176,6 +176,17 @@ export default function SantaMap({ christmasPreviewSpeed, chimeSpeed = 1, chimeR
     ? effectiveTime.getTime() - getStopArrivalDate(currentStop, year).getTime()
     : -1;
   const showArrivalDelivery = mode === "LIVE" && live && arrivalAgeMs >= 0 && arrivalAgeMs < 9000;
+  const inTransit = mode === "LIVE" && live && !!currentStop &&
+    effectiveTime.getTime() > getStopDepartureDate(currentStop, year).getTime();
+  // Sample the shared estimated route, never interpolate across arbitrary map points.
+  // Keep the trail short, lightweight and geographically attached to Santa.
+  const sparkleTrail = inTransit ? Array.from({ length: 7 }, (_, index) => {
+    const previous = getInterpolatedMapPosition(new Date(effectiveTime.getTime() - (index + 1) * 7000));
+    const xy = project(previous.lat, previous.lng);
+    const x = wrapPacific && xy.x < 500 ? xy.x + 1000 : xy.x;
+    const distance = Math.hypot(x - santaXY.x, xy.y - santaXY.y);
+    return { x, y: xy.y, distance, index };
+  }).filter(point => point.distance > 0.12 && point.distance < 100) : [];
 
 
   const [view, setView] = useState<View>("follow");
@@ -414,6 +425,16 @@ export default function SantaMap({ christmasPreviewSpeed, chimeSpeed = 1, chimeR
               );
             })}
 
+            {sparkleTrail.length > 0 && (
+              <g className="tj-sleigh-sparkles" data-sleigh-sparkles="" aria-hidden="true" pointerEvents="none">
+                {sparkleTrail.map(({ x, y, index }) => (
+                  <g key={index} className="tj-sleigh-sparkle" style={{ animationDelay: `${index * -0.23}s` }}>
+                    <circle cx={x} cy={y} r={(index % 3 === 0 ? 3.3 : 2) * k} fill={index % 2 === 0 ? "#ffe9a8" : "#fff8dc"} opacity={0.85 - index * 0.09} />
+                    {index % 3 === 0 && <path d={`M${x - 5 * k} ${y}h${10 * k}M${x} ${y - 5 * k}v${10 * k}`} stroke="#fff4cb" strokeWidth={0.8 * k} opacity=".8" />}
+                  </g>
+                ))}
+              </g>
+            )}
             {showArrivalDelivery && currentStop && (
               <SantaArrivalDelivery
                 key={currentStop.id}
@@ -459,6 +480,11 @@ export default function SantaMap({ christmasPreviewSpeed, chimeSpeed = 1, chimeR
           </g>
         </svg>
 
+        {showArrivalDelivery && currentStop && !artworkViewerOpen && (
+          <div className="tj-arrival-celebration" data-arrival-celebration="" role="status" aria-live="off">
+            <span aria-hidden="true">🎁</span> Santa has arrived in {currentStop.displayLabel}!
+          </div>
+        )}
         {infoVisible && !artworkViewerOpen && <div id={infoId} className="tj-santa-info" role="tooltip">
           <strong>{info.title}</strong>
           <p>{info.description}</p>
