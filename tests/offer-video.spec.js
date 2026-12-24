@@ -124,3 +124,36 @@ test('click through carries the referral to embedded checkout without pasting',a
   expect(referral).toBe('eve-popup');
   await expect(page.locator('.studio-checkout__price')).toContainText('£4.50');
 });
+
+for (const action of ['midnight','link','name']) {
+  test('Christmas Eve homepage offer · '+action,async ({page})=>{
+    await page.setViewportSize({width:action==='link'?1280:360,height:850});
+    await page.clock.install({time:new Date('2026-12-24T23:59:00Z')});
+    await page.route('**/api/studio-eve',route=>route.fulfill({json:{
+      active:true,code:'NICELIST10',percent:10,end:Date.parse('2026-12-25T00:00:00Z')
+    }}));
+    await page.route('**/names-data/*',route=>route.fulfill({json:['Arabella','Erin','Erica']}));
+    await page.goto('/',{waitUntil:'domcontentloaded'});
+    const checker=page.locator('.hero-name-checker').first();
+    const price=checker.locator('.hero-name-checker__price');
+    await expect(price).toContainText('10% OFF');
+    await expect(price).toContainText('£4.50');
+    const link=checker.locator('.hero-eve-link');
+    await expect(link).toBeVisible();
+    expect(await checker.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBeTruthy();
+    if(action==='midnight'){
+      await page.clock.runFor(61000);
+      await expect(price).toHaveText('ONLY £5');
+      await expect(link).toHaveCount(0);
+      return;
+    }
+    if(action==='link') await link.click();
+    else {
+      await checker.locator('input').first().fill('Arabella');
+      await checker.getByRole('option').first().click();
+      await checker.locator('.hero-name-checker__submit').click();
+    }
+    await expect(page).toHaveURL(/\/bespoke-santa-messages$/);
+    await expect(page.getByText(/NICELIST10 will be applied automatically/).first()).toBeVisible();
+  });
+}

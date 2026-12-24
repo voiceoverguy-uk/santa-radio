@@ -1,3 +1,5 @@
+import useChristmasEveDiscount from '../hooks/useChristmasEveDiscount.js';
+import { rememberEveOffer } from '../lib/eveCheckout.js';
 import HeardOn from './HeardOn.jsx';
 import { Link } from 'react-router-dom';
 import { BESPOKE_MESSAGES_PATH } from '../lib/messageMakerOffers.js';
@@ -10,6 +12,7 @@ import { BLOCKED_NAME_NOTE } from '../lib/nameLanguage.js';
 
 export default function HeroNameChecker({ blackFriday = false, promoteBespoke = false, searchFirst = false, onContinue, onSelectedNameChange, onCheckNaughtyNice }) {
   const id = useId();
+  const discounted = useChristmasEveDiscount(promoteBespoke && !blackFriday);
   const [name, setName] = useState('');
   const [selected, setSelected] = useState(null);
   useEffect(() => {
@@ -128,7 +131,9 @@ export default function HeroNameChecker({ blackFriday = false, promoteBespoke = 
       : <>START WITH A <span className="hero-name-checker__free-glow">FREE MESSAGE</span> <br />FROM SANTA</>}</h2>
     {promoteBespoke && !blackFriday && <>
       <div className="hero-name-checker__offer">
-        <strong className="hero-name-checker__price">ONLY £5</strong>
+        <strong className="hero-name-checker__price">
+          {discounted ? <span className="hero-eve-price"><small>10% OFF</small>£4.50</span> : 'ONLY £5'}
+        </strong>
         <span className="hero-name-checker__certificate">
           <svg viewBox="0 0 40 48" aria-hidden="true">
             <path fill="#b82329" stroke="#efb951" d="M10 25 5 46l8-5 4 6 4-19 4 19 4-6 7 5-6-21Z"/>
@@ -139,6 +144,9 @@ export default function HeroNameChecker({ blackFriday = false, promoteBespoke = 
           <span>Free <span className="nice-list-name">Nice List</span> certificate<small>Included for kids</small></span>
         </span>
       </div>
+      {discounted && <Link className="hero-eve-link" to={BESPOKE_MESSAGES_PATH} onClick={rememberEveOffer}>
+        Christmas Eve only · Get 10% off automatically →
+      </Link>}
       <HeardOn />
     </>}
     <form noValidate onSubmit={event => {
@@ -164,6 +172,7 @@ export default function HeroNameChecker({ blackFriday = false, promoteBespoke = 
         return;
       }
       setValidation('');
+      if (discounted) rememberEveOffer();
       onContinue(selected.name);
     }}>
       <label htmlFor={id}>{searchFirst ? 'First name' : 'Child’s first name'}</label>

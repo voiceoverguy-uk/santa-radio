@@ -1413,3 +1413,28 @@
   border: 1px solid #c4a15c55;
   border-radius: 12px;
 }
+
+.hero-eve-price {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  padding: 6px 0;
+  white-space: nowrap;
+}
+.hero-eve-price small {
+  font: 800 .68em/1.1 system-ui, sans-serif;
+  letter-spacing: .04em;
+  color: #8a1020;
+}
+.hero-name-checker .hero-eve-link {
+  display: block;
+  order: 3;
+  margin: 0 auto;
+  padding: 12px 4px;
+  color: #ffe29c;
+  font: 700 clamp(.86rem, 2vw, 1rem)/1.4 system-ui, sans-serif;
+  text-align: center;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.hero-name-checker .hero-eve-link:hover { color: white; }
