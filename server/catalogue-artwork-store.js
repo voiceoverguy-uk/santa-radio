@@ -1,3 +1,4 @@
+import { mobilePortraits } from './mobile-portraits.js';
 import { publishedSongs } from './music-library.js';
 import { artistGalleryImages } from '../src/data/artistGalleryImages.js';
 import { createHash } from 'node:crypto';
@@ -158,9 +159,19 @@ export function mergeArtworkFeed(base, overrides) {
   }
   const { version: oldVersion, ...content } = base;
   const artists = { ...base.artists }, recordings = { ...base.recordings };
-  for (const [key, path] of Object.entries(overrides.artists)) artists[key] = image(path);
+  for (const [key, path] of Object.entries(mobilePortraits(overrides))) {
+    if (Object.hasOwn(overrides.artists,key) || !artists[key]) artists[key] = image(path);
+  }
   for (const [id, { artist, title, path }] of Object.entries(overrides.recordings)) {
     recordings[id] = { artist, title, image: image(path) };
+  }
+  // Installed apps compare punctuation literally. Keep the website ID and
+  // straight title intact for cached catalogues and match the broadcast spelling too.
+  const choir = 'the hawkstone farmers choir';
+  const tracks = Object.values(recordings).filter(r => normalizeArtistName(r.artist) === choir);
+  const glass = tracks.find(r => r.title === "Let's Raise a Glass");
+  if (glass && !tracks.some(r => r.title === 'Let’s Raise a Glass')) {
+    recordings['hawkstone-glass-radio'] = { ...glass, title:'Let’s Raise a Glass' };
   }
   const merged = { ...content, artists, recordings };
   if (overrides.countdown) {

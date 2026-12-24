@@ -9,3 +9,9 @@
 .discount-status[data-state=Live]{background:#a5f4c2;color:#124429}
 .studio-discounts [role=alert]{color:#ffd0bf;font-weight:700}
 .santa-dashboard .discount-card button,.santa-dashboard .discount-head button{background:transparent;color:#ffe19a}
+.discount-sales{flex:1 0 100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;border-top:1px solid #e5cb8040;padding-top:10px}
+.discount-sales>div{display:grid;line-height:1.5}
+.discount-sales strong{font-size:clamp(15px,2vw,21px);font-variant-numeric:tabular-nums}
+.discount-sales>div:last-child{color:#ffe19a}
+.discount-sales span{font-size:13px}
+.discount-history summary{cursor:pointer;color:#ffe19a;padding:12px 0;font-weight:bold}

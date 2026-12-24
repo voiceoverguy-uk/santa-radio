@@ -1,3 +1,4 @@
+import { salesReport } from './studio-discount-sales.js';
 import { discountDashboard } from './studio-discounts.js';
 import {homeMessage} from './home-message.js';
 import {broadcastSettings,streamSettings,saveStreamSettings} from './stream-settings.js';
@@ -122,6 +123,7 @@ export function createStatisticsHandler({ allowed=validOwnerToken, youtube=youtu
       }
       if(req.method==='GET' && req.query?.view==='youtube-ticker') return res.json(await youtube.ticker());
       if(!allowed(req)) return res.status(401).json({error:'Enter your private Studio owner token to view this dashboard.'});
+      if(req.query?.view==='studio-discount-sales' && req.method==='GET') return res.json(await salesReport());
       if(req.query?.view==='studio-discounts') return await discountDashboard(req,res);
       if(req.query?.view==='youtube-choices'){if(req.method==='PATCH'&&retiredGraphicAction('youtube-choices',req.body?.action))return res.status(409).json({error:'Broadcast graphics are controlled from Playout Centre. Open /playout-centre.'});try{return res.json(req.method==='PATCH'?await choiceAction(req.body):await choiceReport({owner:true}));}catch(error){return res.status(400).json({error:error.message});}}
       if(req.query?.view==='youtube-ai') {

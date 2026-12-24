@@ -115,7 +115,12 @@ test('artwork replacement saves gallery selection atomically and reads it back',
   assert.deepEqual(data.gallery[37],{enabled:false,scope:'song'});
 });
 
-test('saving a main gallery picture preserves alternate choices in the same database statement', async () => {
+test('saving a main gallery picture preserves alternate choices in the same database statement', async t => {
+  // The former -4 alternate is no longer part of the public gallery.
+  const { artistGalleryImages } = await import('../src/data/artistGalleryImages.js');
+  const alternate = {songId:508,galleryId:-4};
+  artistGalleryImages.push(alternate);
+  t.after(()=>artistGalleryImages.splice(artistGalleryImages.indexOf(alternate),1));
   const { saveGallerySelection } = await import('../server/catalogue-artwork-store.js');
   const calls=[];
   await saveGallerySelection(artworkTarget(508,'song'),false,{query:async(sql,values)=>{calls.push({sql,values});return {rows:[]};}});
@@ -123,4 +128,34 @@ test('saving a main gallery picture preserves alternate choices in the same data
   assert.deepEqual(calls[0].values,[508,false,'song',[-4]]);
   assert.match(calls[0].sql,/NOT EXISTS/);
   assert.match(calls[0].sql,/ON CONFLICT \(song_id\) DO NOTHING/);
+});
+
+test('Hawkstone broadcast and catalogue apostrophes resolve to the same cover without overwriting artist art',()=>{
+  const path='/artist-artwork/upload-'+'c'.repeat(64)+'.webp';
+  const artist='The Hawkstone Farmers Choir';
+  const recording={artist,title:"Let's Raise a Glass",path};
+  const base={artists:{},recordings:{}};
+  const overrides={artists:{},recordings:{10000:recording},songs:[{artist,image:path}]};
+  const feed=mergeArtworkFeed(base,overrides);
+  for(const title of [recording.title,'Let’s Raise a Glass']){
+    const matches=Object.values(feed.recordings).filter(r=>r.artist===artist&&r.title===title);
+    assert.equal(matches.length,1);
+    assert.equal(matches[0].image.path,path);
+  }
+  assert.equal(feed.artists[artist.toLowerCase()].path,path);
+  base.artists[artist.toLowerCase()]={path:'custom.webp'};
+  assert.equal(mergeArtworkFeed(base,overrides).artists[artist.toLowerCase()].path,'custom.webp');
+  overrides.recordings[10001]={...recording,title:'Let’s Raise a Glass'};
+  assert.equal(Object.keys(mergeArtworkFeed(base,overrides).recordings).length,2);
+});
+
+test('single-song library additions get app portraits but multiple covers are never guessed',async()=>{
+  const {mobilePortraits}=await import('../server/mobile-portraits.js');
+  const songs=['Olivia Rodrigo','Lana Del Rey','The Hawkstone Farmers Choir'].map((artist,i)=>({artist,image:'cover'+i,artistArtwork:false}));
+  const overrides={artists:{},songs};
+  assert.deepEqual(mobilePortraits(overrides),{'olivia rodrigo':'cover0','lana del rey':'cover1','the hawkstone farmers choir':'cover2'});
+  songs.push({artist:'Lana Del Rey',image:'other'});
+  assert.equal(mobilePortraits(overrides)['lana del rey'],undefined);
+  overrides.artists['olivia rodrigo']='owner';
+  assert.equal(mobilePortraits(overrides)['olivia rodrigo'],'owner');
 });
