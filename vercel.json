@@ -335,8 +335,8 @@
       "dest": "/api/public-page?__sr_route=/christmas-contenders"
     },
     {
-      "src": "/quiz/?",
-      "dest": "/quiz/index.html"
+      "src": "/(quiz)(/)?",
+      "dest": "/api/public-page?__sr_route=/$1$2"
     },
     {
       "src": "/logo-quiz/?",

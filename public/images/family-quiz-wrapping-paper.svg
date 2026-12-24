@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">
+<defs>
+ <g id="flake" fill="none" stroke="#efd692" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity=".85">
+   <path d="M0-18V18M-15.6-9l31.2 18M-15.6 9l31.2-18M-5-13l5 5 5-5M-5 13l5-5 5 5M-14-2l7-2-2-7M14 2l-7 2 2 7M-14 2l7 2-2 7M14-2l-7-2 2-7"/><circle r="2.5" fill="#efd692"/>
+ </g>
+ <g id="tree" stroke-linejoin="round">
+  <path d="M0-20 12-7H6L19 7H11l12 14H-23l12-14h-8L-6-7h-6Z" fill="#1b4b38" stroke="#d8b46e" stroke-width="1.3"/>
+  <path d="M-3 21h6v5h-6z" fill="#ddbd76"/>
+  <g fill="#fae2a2"><circle cx="-3" cy="-6" r="1.6"/><circle cx="4" cy="6" r="1.6"/><circle cx="-7" cy="13" r="1.6"/></g>
+ </g>
+ <pattern id="paper" width="120" height="120" patternUnits="userSpaceOnUse">
+   <path fill="#811f2b" d="M0 0h120v120H0z"/>
+   <path stroke="#c65c55" opacity=".21" stroke-width="2" d="M-120 0 0 120M-60 0 60 120M0 0 120 120M60 0 180 120M120 0 240 120"/>
+   <use href="#flake" transform="translate(30 30) rotate(15)"/><use href="#flake" transform="translate(90 90) rotate(15)"/>
+   <use href="#tree" transform="translate(90 30) rotate(-12)"/><use href="#tree" transform="translate(30 90) rotate(12)"/>
+   <g fill="#f0d28b" opacity=".65"><path d="M60 52l2.5 5.5L68 60l-5.5 2.5L60 68l-2.5-5.5L52 60l5.5-2.5z"/><circle cx="6" cy="64" r="1.8"/><circle cx="64" cy="6" r="1.8"/><circle cx="116" cy="64" r="1.8"/><circle cx="64" cy="116" r="1.8"/></g>
+ </pattern>
+</defs><path fill="url(#paper)" d="M0 0h240v240H0z"/>
+</svg>

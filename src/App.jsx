@@ -10,6 +10,7 @@ import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-route
 import Navbar from './components/Navbar.jsx';
 import Footer from './components/Footer.jsx';
 import Home from './pages/Home.jsx';
+import FamilyQuizzes from './pages/FamilyQuizzes.jsx';
 import HeroNamePreview from './pages/HeroNamePreview.jsx';
 import Apps from './pages/Apps.jsx';
 import FunStuff from './pages/FunStuff.jsx';
@@ -79,6 +80,7 @@ function WebsiteLayout() {
       {!capture && <Snowfall />}
       <div id="page-content" tabIndex={-1}><Routes>
         <Route path="/" element={<Home />} />
+        <Route path="/quiz" element={<FamilyQuizzes />} />
         {messageMakerOffers.map(offer => <Route key={offer.id} path={messageOfferPath(offer)} element={<Home shareOffer={offer} />} />)}
         <Route path="/leave-a-review" element={<SantaReview />} />
         <Route path="/preview/hero-name-checker" element={<HeroNamePreview />} />
