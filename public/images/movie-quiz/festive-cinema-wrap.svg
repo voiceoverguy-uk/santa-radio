@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 400" width="480" height="400">
+<rect width="480" height="400" fill="#103b31"/>
+<path d="M-95 36L400 531M90 -100L585 395M-260 215L235 710" stroke="#a3283b" stroke-width="42" opacity=".83"/>
+<path d="M-95 36L400 531M90 -100L585 395M-260 215L235 710" stroke="#e4c47f" stroke-width="4"/>
+<!-- Cinema clapperboard with holly -->
+<g transform="translate(44 42) rotate(-12 57 49)">
+<rect x="0" y="32" width="110" height="78" rx="7" fill="#17304a" stroke="#f4d58c" stroke-width="4"/>
+<rect x="0" y="10" width="110" height="23" rx="4" fill="#f9edc9" stroke="#f4d58c" stroke-width="2"/>
+<path d="M8 11L29 32H45L24 11M59 11L80 32H95L74 11" fill="#28344b"/>
+<path d="M20 60H87M20 77H72" stroke="#eecb81" stroke-width="5" stroke-linecap="round"/>
+<path d="M69 2Q55 -12 52 3Q61 12 69 2M69 2Q82 -12 86 5Q75 12 69 2" fill="#79b985"/>
+<circle cx="68" cy="2" r="5" fill="#bf2940"/>
+</g>
+<!-- Film reel -->
+<g transform="translate(327 74)">
+<circle r="55" fill="#e7c780" stroke="#f7dea4" stroke-width="4"/>
+<circle r="43" fill="#183f3a"/>
+<circle r="11" fill="#e7c780"/>
+<g fill="#e9cc8d"><ellipse cx="0" cy="-28" rx="10" ry="13"/><ellipse cx="27" cy="-8" rx="10" ry="13" transform="rotate(72 27 -8)"/><ellipse cx="16" cy="23" rx="10" ry="13" transform="rotate(144 16 23)"/><ellipse cx="-16" cy="23" rx="10" ry="13" transform="rotate(216 -16 23)"/><ellipse cx="-27" cy="-8" rx="10" ry="13" transform="rotate(288 -27 -8)"/></g>
+</g>
+<!-- Popcorn cup, gold stars -->
+<g transform="translate(38 260) rotate(10 46 42)">
+<path d="M9 19H83L73 101H20Z" fill="#e2cb8c" stroke="#ffebbb" stroke-width="4"/>
+<path d="M19 19L27 101H40L36 19M55 19L51 101H64L73 19" fill="#ad2738"/>
+<g fill="#fff1c8" stroke="#e5ce93" stroke-width="2"><circle cx="18" cy="14" r="13"/><circle cx="38" cy="9" r="16"/><circle cx="59" cy="11" r="15"/><circle cx="79" cy="16" r="12"/></g>
+</g>
+<!-- Movie ticket -->
+<g transform="translate(220 268) rotate(-13 69 38)">
+<path d="M9 0H130V26Q115 36 130 47V75H9V47Q24 36 9 26Z" fill="#ac283d" stroke="#f9dd9c" stroke-width="4"/>
+<path d="M42 5V69" stroke="#f5d995" stroke-dasharray="5 6" stroke-width="3"/>
+<path d="M65 19h43M65 33h32M65 47h37" stroke="#ffe7b0" stroke-width="5" stroke-linecap="round"/>
+</g>
+<!-- Snowflake and festive stars -->
+<g stroke="#ffebad" stroke-width="4" stroke-linecap="round"><path d="M183 118v42M162 139h42M168 124l30 30M198 124l-30 30"/><path d="M429 202v39M410 221h38M416 208l27 27M443 208l-27 27"/></g>
+<g fill="#f6d785"><circle cx="202" cy="33" r="5"/><circle cx="474" cy="65" r="4"/><circle cx="137" cy="234" r="5"/><circle cx="398" cy="367" r="4"/><circle cx="263" cy="191" r="5"/></g>
+</svg>
