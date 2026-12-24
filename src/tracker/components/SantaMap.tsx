@@ -178,16 +178,6 @@ export default function SantaMap({ christmasPreviewSpeed, chimeSpeed = 1, chimeR
   const showArrivalDelivery = mode === "LIVE" && live && arrivalAgeMs >= 0 && arrivalAgeMs < 9000;
   const inTransit = mode === "LIVE" && live && !!currentStop &&
     effectiveTime.getTime() > getStopDepartureDate(currentStop, year).getTime();
-  // Sample the shared estimated route, never interpolate across arbitrary map points.
-  // Keep the trail short, lightweight and geographically attached to Santa.
-  const sparkleTrail = inTransit ? Array.from({ length: 7 }, (_, index) => {
-    const previous = getInterpolatedMapPosition(new Date(effectiveTime.getTime() - (index + 1) * 7000));
-    const xy = project(previous.lat, previous.lng);
-    const x = wrapPacific && xy.x < 500 ? xy.x + 1000 : xy.x;
-    const distance = Math.hypot(x - santaXY.x, xy.y - santaXY.y);
-    return { x, y: xy.y, distance, index };
-  }).filter(point => point.distance > 0.12 && point.distance < 100) : [];
-
 
   const [view, setView] = useState<View>("follow");
   useEffect(() => {
@@ -210,6 +200,17 @@ export default function SantaMap({ christmasPreviewSpeed, chimeSpeed = 1, chimeR
     return { x: wrapPacific && p.x < 500 ? p.x + 1000 : p.x, y: p.y };
   };
   const santaXY = mapProject(mapPosition.lat, mapPosition.lng);
+  // Sample the shared estimated route, never interpolate across arbitrary map points.
+  // Keep the trail short, lightweight and geographically attached to Santa.
+  const sparkleTrail = inTransit ? Array.from({ length: 7 }, (_, index) => {
+    const previous = getInterpolatedMapPosition(new Date(effectiveTime.getTime() - (index + 1) * 7000));
+    const xy = project(previous.lat, previous.lng);
+    const x = wrapPacific && xy.x < 500 ? xy.x + 1000 : xy.x;
+    const distance = Math.hypot(x - santaXY.x, xy.y - santaXY.y);
+    return { x, y: xy.y, distance, index };
+  }).filter(point => point.distance > 0.12 && point.distance < 100) : [];
+
+
   const showSanta = live || mapPosition.y < 95;
 
   let camera: Camera = WORLD;
