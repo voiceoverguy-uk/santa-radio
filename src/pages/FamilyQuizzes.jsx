@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
 import { BESPOKE_MESSAGES_PATH } from '../lib/messageMakerOffers.js';
 import './FamilyQuizzes.css';
 
@@ -11,6 +12,13 @@ const games = [
 ];
 
 export default function FamilyQuizzes() {
+  const [tvHelpOpen, setTvHelpOpen] = useState(false);
+  useEffect(() => {
+    if (!tvHelpOpen) return;
+    const onKeyDown = event => { if (event.key === 'Escape') setTvHelpOpen(false); };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [tvHelpOpen]);
   return (
     <main className="family-quiz-menu" aria-labelledby="family-quiz-heading">
       <div className="family-quiz-menu__inner">
@@ -19,8 +27,25 @@ export default function FamilyQuizzes() {
           <img className="family-quiz-menu__logo" src="/images/santa-radio-family-quizzes.svg" width="1000" height="370" alt="Santa Radio Family Quizzes" />
           <h1 id="family-quiz-heading">Choose your quiz!</h1>
           <p>Games you can play at Christmas</p>
-          <p className="family-quiz-menu__intro">Gather the family and let the festive fun begin!</p>
+          <p className="family-quiz-menu__intro">Gather the family, stream the quiz to your TV and let the festive fun begin!</p>
+          <button className="family-quiz-menu__tv-button" type="button" onClick={() => setTvHelpOpen(true)} aria-haspopup="dialog">📺 Play on your TV <span aria-hidden="true">→</span></button>
         </header>
+        {tvHelpOpen && (
+          <div className="family-quiz-menu__tv-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) setTvHelpOpen(false); }}>
+            <section className="family-quiz-menu__tv-dialog" role="dialog" aria-modal="true" aria-labelledby="family-quiz-tv-title" aria-describedby="family-quiz-tv-description">
+              <button className="family-quiz-menu__tv-close" type="button" aria-label="Close TV instructions" onClick={() => setTvHelpOpen(false)}>×</button>
+              <h2 id="family-quiz-tv-title">📺 Put the quiz on your TV</h2>
+              <p id="family-quiz-tv-description">Choose your TV method below. Keep your phone or computer handy for Next and Reveal Answer.</p>
+              <div className="family-quiz-menu__tv-options">
+                <div><h3>Apple TV or AirPlay TV</h3><p><strong>iPhone / iPad:</strong> Open Control Centre → Screen Mirroring → select your Apple TV.</p><p><strong>Mac:</strong> Open Control Centre → Screen Mirroring → select your TV.</p></div>
+                <div><h3>Chromecast or Google TV</h3><p>Open the quiz in <strong>Chrome on a computer</strong> → three-dot menu → Cast, save and share → Cast → select your TV. Cast this tab.</p></div>
+                <div><h3>Smart TV browser</h3><p>Open <strong>santaradio.co.uk/quiz</strong> directly in your TV’s web browser, if it supports one.</p></div>
+              </div>
+              <p className="family-quiz-menu__tv-note">Screen sharing is started from your device, not by this website. Your phone, Mac or computer and TV generally need to be on the same Wi-Fi network.</p>
+              <button className="family-quiz-menu__tv-done" type="button" onClick={() => setTvHelpOpen(false)}>Got it — choose a quiz</button>
+            </section>
+          </div>
+        )}
         <Link className="family-quiz-menu__santa-message" to={BESPOKE_MESSAGES_PATH}>
           <img src="/images/message-maker-both-share.jpg" width="1200" height="630" alt="" />
           <div className="family-quiz-menu__message-copy">
