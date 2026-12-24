@@ -21,3 +21,13 @@ export function freeSlots(bookings,start,end,now=Date.now()) {
   if(cursor<end)result.push({start:cursor,end});
   return result.filter(slot=>Date.parse(slot.end+'Z')>now);
 }
+
+// Only shorten a touching neighbour. Never erase a booking or move an unrelated slot.
+export function trimNeighbour(slot,original,start,end,now=Date.now()){
+  if(!original || start>=original.end || end<=original.start || end<=start)return null;
+  if(slot.end===original.start && slot.start<start && start<slot.end && Date.parse(start+'Z')>now)
+    return {...slot,end:start};
+  if(slot.start===original.end && slot.start<end && end<slot.end && Date.parse(slot.start+'Z')>now)
+    return {...slot,start:end};
+  return null;
+}

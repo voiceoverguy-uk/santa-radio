@@ -21,6 +21,10 @@ try {
    if(u.pathname==='/api/message-statistics')return r.fulfill({json:{names:[],requests:[],daily:[],allTime:{creations:0,downloads:0,listens:0,shares:0},votes:[],nameNotifications:[]}});
    if(u.pathname==='/api/app-promotions'){
     if(r.request().method()==='PATCH')saved=r.request().postDataJSON();
+    if(saved?.start==='2026-12-25T08:00')for(const key of keys)schedules[key]=[
+     {start:'2026-12-24T02:18',end:slot.start,banner:item},slot,
+     {start:slot.end,end:'2026-12-25T00:00',banner:item}
+    ];
     return r.fulfill({json:{items:[item,{...item,...slot.banner,builtIn:true}],live:{revision:1,apps,schedules}}});
    }
    return u.pathname.startsWith('/api/')?r.abort():r.continue();
@@ -72,14 +76,20 @@ try {
   const update=page.getByText('Update booking',{exact:true});
   assert.ok(await update.isDisabled());
   await dates.first().fill('2026-12-24T11:58');
-  await dates.last().fill('2026-12-24T14:03');
+  await dates.last().fill('2026-12-24T14:02');
   assert.equal(await page.getByText(/Turn off banners|Restore default|Select all three apps/).count(),0);
+  await page.getByText(/Update booking will shorten/).waitFor();
+  page.once('dialog',dialog=>dialog.dismiss());
+  await update.click();
+  assert.equal(saved.start,'2026-12-25T08:00');
+  page.once('dialog',dialog=>dialog.accept());
   await update.click();
   await page.getByText(/Booking updated for/).waitFor();
+  assert.equal(saved.adjustNeighbours,true);
   assert.deepEqual(saved.original,{start:slot.start,end:slot.end});
   assert.equal(saved.targets.length,3);
   assert.equal(saved.start,'2026-12-24T11:58');
-  assert.equal(saved.end,'2026-12-24T14:03');
+  assert.equal(saved.end,'2026-12-24T14:02');
   await page.locator('.banner-editor select').selectOption('new');
   await page.waitForFunction(()=>document.activeElement?.type==='file' && document.activeElement.getBoundingClientRect().top<innerHeight);
   assert.equal(await page.locator('.banner-target input:checked').count(),0);

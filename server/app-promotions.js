@@ -1,4 +1,4 @@
-import { freeSlots } from '../src/lib/bannerSlots.js';
+import { freeSlots, trimNeighbour } from '../src/lib/bannerSlots.js';
 import { readFile } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import sharp from 'sharp';
@@ -134,6 +134,12 @@ export async function publishPromotion(body,pool=databasePool()) {
      if(index<0)throw promotionError('The original booking was not found on every selected app. Reload and select it again.',409);
      // Moving a booking retains its published design, including any per-app snapshot.
      banner=list.splice(index,1)[0].banner;
+     if(body.adjustNeighbours===true){
+      for(const [i,slot] of list.entries()){
+       const shortened=trimNeighbour(slot,body.original,body.start,body.end,now);
+       if(shortened)list[i]=shortened;
+      }
+     }
     }
     if(body.workAround!==true && list.some(slot=>slot.start<body.end && body.start<slot.end))
      throw promotionError('Time clash. Cancel the existing booking first or choose another time.',409);

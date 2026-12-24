@@ -1,5 +1,5 @@
 import { CircleCheck, Clock } from 'lucide-react';
-import { freeSlots, slotWarning, slotTime } from '../lib/bannerSlots.js';
+import { freeSlots, trimNeighbour, slotWarning, slotTime } from '../lib/bannerSlots.js';
 import { useEffect, useRef, useState } from 'react';
 import './AppPromotionManager.css';
 const PROMPT = `Create a premium festive promotional banner for the Santa Radio, Christmas Radio and Fireplace Radio app welcome screens. Size 1920 × 800 pixels, landscape, 2.4:1. Deep emerald background, polished gold border, warm Christmas lights and rich red details, matching SantaRadio.co.uk. Use large, highly legible gold lettering for: “[HEADLINE]” and “[OFFER]”. Include “SantaRadio.co.uk” in elegant gold serif lettering on a traditional red ribbon with gold edges and folded tails. A cheerful Santa with headphones and a gold microphone can sit on the right. Keep all text inside generous safe margins and readable on a phone. No phone mockup, App Store badge or extra wording. Return only the finished banner.`;
@@ -35,6 +35,11 @@ export default function AppPromotionManager({ownerToken}) {
  async function run(action) {
   if(busy)return;
   if(action==='schedule' && reason){setError(reason);return;}
+  const adjustNeighbours=action==='schedule' && canAdjust;
+  if(adjustNeighbours && !window.confirm([
+   'Update '+item.title+' to '+slotTime({start,end})+' for '+audience+'?',
+   'These bookings will be shortened:',...adjustmentLines
+  ].join('\n')))return;
   const affected=bookings.filter(slot=>targets.includes(slot.app) &&
     (action==='cancel' ? matches(slot) : ['off','default','publish'].includes(action) && active(slot)));
   if(affected.length && !window.confirm('End these banner schedules?\n'+affected.map(slot=>APPS[slot.app]+' · '+slot.banner.title+' · '+slotTime(slot)).join('\n')))return;
@@ -44,7 +49,7 @@ export default function AppPromotionManager({ownerToken}) {
    if(action==='upload'){
     if(!file)throw Error('Choose a banner image first.');
     response=await fetch(`/api/app-promotions?${new URLSearchParams(fields)}`,{method:'POST',headers:{...headers,'Content-Type':file.type},body:file,signal:AbortSignal.timeout(30000)});
-   }else response=await fetch('/api/app-promotions',{method:'PATCH',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify({action,id:selected,revision:item?.revision,liveRevision:data?.live.revision,...fields,targets,start,end,original:action==='schedule' && original || undefined,workAround:action==='schedule' && workAround}),signal:AbortSignal.timeout(15000)});
+   }else response=await fetch('/api/app-promotions',{method:'PATCH',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify({action,id:selected,revision:item?.revision,liveRevision:data?.live.revision,...fields,targets,start,end,adjustNeighbours,original:action==='schedule' && original || undefined,workAround:action==='schedule' && workAround}),signal:AbortSignal.timeout(15000)});
    const result=await response.json();if(!response.ok)throw Error(result.error||'Could not save the banner.');
    if(runID!==generation.current)return;
    setData(result);
@@ -97,6 +102,15 @@ export default function AppPromotionManager({ownerToken}) {
  const matches=slot=>slot.banner.id===selected && slot.start===start && slot.end===end;
  const isOriginal=slot=>original && slot.banner.id===selected && slot.start===original.start && slot.end===original.end;
  const conflicts=bookings.filter(slot=>!isOriginal(slot)&&targets.includes(slot.app)&&slotWarning(slot,selected,start,end));
+ const changes=conflicts.map(slot=>trimNeighbour(slot,original,start,end));
+ const canAdjust=changes.length>0 && changes.every(Boolean);
+ const adjustments=new Map();
+ if(canAdjust)changes.forEach((next,i)=>{
+  const slot=conflicts[i];
+  const description=slot.banner.title+' · '+slotTime(slot)+' → '+slotTime(next);
+  adjustments.set(description,[...(adjustments.get(description)||[]),APPS[slot.app]]);
+ });
+ const adjustmentLines=Array.from(adjustments,([text,apps])=>text+' ('+(apps.length===keys.length?'All three apps':apps.join(', '))+')');
  const schedulePreview=workAround && start && end>start ? targets.map(app=>({
   app,gaps:freeSlots(bookings.filter(slot=>slot.app===app),start,end)
  })) : [];
@@ -105,9 +119,9 @@ export default function AppPromotionManager({ownerToken}) {
    end<=start?'End must be after start.':Date.parse(end+'Z')<=Date.now()?'End must be in the future.':
    original && targets.some(app=>!bookings.some(slot=>slot.app===app && isOriginal(slot)))?'Select only apps with this booking, or create a new booking.':
    original && start===original.start && end===original.end?'Change the start or end time to update this booking.':
-   original && conflicts.length?'Choose times that leave other bookings in place.':
+   original && !canAdjust && conflicts.length?'Choose times that leave other bookings in place.':
    schedulePreview.some(row=>!row.gaps.length)?'Choose another time or deselect fully booked apps.':
-   !workAround && conflicts.length?'Choose a free time or work around existing bookings.':'';
+   !workAround && !canAdjust && conflicts.length?'Choose a free time or work around existing bookings.':'';
  useEffect(()=>{
    if(!data)return;
    const next=Object.values(data.live.schedules||{}).flat().flatMap(slot=>[slot.start,slot.end])
@@ -191,7 +205,11 @@ export default function AppPromotionManager({ownerToken}) {
       {!gaps.length && <div>No free time</div>}
       {conflicts.filter(slot=>slot.app===app).map(slot=><div key={slot.start}>Keep · {slot.banner.title} · {slotTime(slot)}</div>)}
      </div>)}
-     {!workAround && conflicts.length>0 && <div role="alert" className="banner-warning">
+     {canAdjust && <div className="banner-warning" role="status">
+       <strong>Update booking will shorten the adjoining banners. You’ll be asked to confirm.</strong>
+       {adjustmentLines.map(line=><div key={line}>{line}</div>)}
+     </div>}
+     {!workAround && !canAdjust && conflicts.length>0 && <div role="alert" className="banner-warning">
        {conflicts.map(slot=><div key={slot.app+slot.start}><strong>{slotWarning(slot,selected,start,end)} · {APPS[slot.app]}</strong> — {slot.banner.title} · {slotTime(slot)}</div>)}
      </div>}
      <p role="status">{reason || 'Ready to schedule '+item.title+' for '+audience}</p>

@@ -117,7 +117,18 @@ if(process.env.PROMOTION_PGLITE_MODULE) test('library, publication snapshots, dr
    [eve.start,'2026-12-24T12:00'],['2026-12-24T12:00','2026-12-24T14:00'],
    ['2026-12-24T14:00',eve.end],[slot.start,slot.end]
   ]);
-  for(const time of ['11:59','14:00','23:59']){
+  now=Date.parse('2026-12-24T02:22Z');
+  const update={...move,liveRevision:slot.liveRevision,end:'2026-12-24T14:02'};
+  await assert.rejects(()=>publishPromotion(update,pool),/clash/);
+  await assert.rejects(()=>publishPromotion({...update,adjustNeighbours:true,end:eve.end},pool),/clash/);
+  await publishPromotion({...update,adjustNeighbours:true},pool);
+  slot.liveRevision++;
+  const adjusted=(await promotionLibrary(pool)).live.schedules;
+  for(const app of targets)assert.deepEqual(adjusted[app].map(s=>[s.start,s.end,s.banner.id]),[
+   [eve.start,update.start,b.id],[update.start,update.end,move.id],
+   [update.end,eve.end,b.id],[slot.start,slot.end,b.id]
+  ]);
+  for(const time of ['11:57','14:02','23:59']){
    now=Date.parse('2026-12-24T'+time+'Z');
    for(const app of targets)assert.ok((await publicPromotion(app,pool)).imageURL.endsWith(b.id));
   }
