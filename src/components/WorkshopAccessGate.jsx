@@ -26,8 +26,7 @@ const REQUEST_TIMEOUT = 15000;
 const ACCESS_RECHECK_INTERVAL = 60000;
 
 function accessMessage(status, data) {
-  if (status === 410) return 'This friends test has ended. Access is no longer available.';
-  if (status === 401 || status === 403 || data?.authorized === false) {
+  if ([401, 403, 410].includes(status) || data?.authorized === false) {
     return '';
   }
   return 'Workshop access could not be checked. Please try again.';
