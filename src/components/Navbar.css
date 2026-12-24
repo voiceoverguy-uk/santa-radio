@@ -208,3 +208,22 @@
   .navbar .navbar-logo-image {width:36vw}
   .navbar .nav-radio-pill {padding-inline:7px}
 }
+
+.navbar-links li.tracker-delivering > a:not(.nav-message) {
+  color: var(--gold-light);
+  font-weight: 700;
+}
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  @supports (background-clip: text) {
+    .navbar-links li.tracker-delivering > a:not(.nav-message) {
+      background: linear-gradient(110deg,#f5cd73 38%,#fff2ba 46%,white 50%,#fff2ba 54%,#f5cd73 62%) 100% center / 300% 100%;
+      background-clip: text;
+      color: transparent;
+      animation: tracker-nav-shine 4s ease-in-out infinite;
+    }
+  }
+}
+@keyframes tracker-nav-shine {
+  0%,18% { background-position: 100% center; }
+  50%,100% { background-position: 0% center; }
+}

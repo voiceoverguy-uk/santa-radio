@@ -1,3 +1,4 @@
+import { TRACKER_CONSTANTS } from './trackerConstants';
 import { formatUtcDateTime } from '../../lib/ukDates.js';
 import itinerary from "./santaItinerary.json";
 
@@ -18,15 +19,7 @@ export interface SantaStop {
   displayLabel: string;
 }
 
-export const TRACKER_CONSTANTS = {
-  totalEstimatedGifts: 2_500_000_000,
-  totalEstimatedDistanceKm: 510_000_000,
-  ukSpecialWindowHours: 2,
-  defaultDwellMinutes: 2,
-  defaultDwellFraction: 0.6,
-  journeyStartUtcHour: 10,
-  journeyEndUtcHour: 35 + 20 / 60,
-} as const;
+export { TRACKER_CONSTANTS };
 
 // Fictional Santa antics, not claims about local people or Christmas customs.
 const antics = [

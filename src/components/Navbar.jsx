@@ -1,3 +1,4 @@
+import { TRACKER_CONSTANTS } from '../tracker/data/trackerConstants';
 import {scrollToSantaMessageDesk} from '../lib/scrollToSantaMessageDesk.js';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
@@ -9,6 +10,27 @@ import { isStudioPath } from '../lib/studioRoute.js';
 
 import {useHomeLayout} from './HomeMessageProvider.jsx';
 export default function Navbar() {
+  const [delivering,setDelivering]=useState(false);
+  useEffect(()=>{
+    let timer;
+    function syncJourney(){
+      clearTimeout(timer);
+      const now=Date.now();
+      const year=new Date(now).getUTCFullYear();
+      const eve=Date.UTC(year,11,24);
+      const start=eve+TRACKER_CONSTANTS.journeyStartUtcHour*3600000;
+      const end=eve+TRACKER_CONSTANTS.journeyEndUtcHour*3600000;
+      setDelivering(now>=start && now<end);
+      const next=now<start ? start : now<end ? end : Date.UTC(year+1,11,24);
+      timer=setTimeout(syncJourney,Math.min(next-now,86400000));
+    }
+    syncJourney();
+    document.addEventListener('visibilitychange',syncJourney);
+    return ()=>{
+      clearTimeout(timer);
+      document.removeEventListener('visibilitychange',syncJourney);
+    };
+  },[]);
   const layout = useHomeLayout();
   const free = layout === 'free';
   const messagePath = free ? '/free-santa-message' : BESPOKE_MESSAGES_PATH;
@@ -97,7 +119,7 @@ export default function Navbar() {
     { to: '/christmas-music', label: 'Music' },
     { to: '/mugshots/all', label: searchFirst ? 'Celebrity Mugshots' : 'Mugshots' },
     { to: '/santa-radio-fun-stuff', label: searchFirst ? 'Fun Stuff' : 'Fun' },
-    { to: '/santa-tracker', label: 'Santa Tracker' },
+    { to: '/santa-tracker', label: delivering ? 'SANTA TRACKER' : 'Santa Tracker', shine: delivering },
     { to: '/naughty-or-nice-list-checker', label: 'Nice List?' },
     ...(searchFirst ? [{ to: BESPOKE_MESSAGES_PATH, label: 'Santa Message' }, { radio: true }] : []),
   ];
@@ -120,7 +142,7 @@ export default function Navbar() {
           data-interacting={highlight.target ? 'true' : undefined} className={`navbar-links ${menuOpen ? 'open' : ''}`}>
           {links.map(link => <li key={link.radio ? 'radio' : link.to} data-nav-key={link.radio ? 'radio' : link.to}
             data-highlighted={highlight.target === (link.radio ? 'radio' : link.to) ? 'true' : undefined}
-            className={link.radio ? 'nav-listen' : undefined}>{link.radio
+            className={link.radio ? 'nav-listen' : link.shine ? 'tracker-delivering' : undefined}>{link.radio
             ? <RadioButton className="nav-radio" />
             : link.external
             ? <a href={link.to} target="_blank" rel="noopener noreferrer" title={`${link.label} (opens in a new tab)`} onClick={() => setMenuOpen(false)}>{link.label}</a>
