@@ -335,6 +335,10 @@
       "dest": "/api/public-page?__sr_route=/christmas-contenders"
     },
     {
+      "src": "/quiz/?",
+      "dest": "/quiz/index.html"
+    },
+    {
       "src": "/logo-quiz/?",
       "dest": "/logo-quiz/index.html"
     },
