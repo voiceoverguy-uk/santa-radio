@@ -62,6 +62,18 @@ export default function AppPromotionManager({ownerToken}) {
   }catch(e){if(runID===generation.current)setError(e.name==='TimeoutError'?'The request timed out. Reload the library to check before retrying.':e.message);}
   finally{if(runID===generation.current)setBusy(false);}
  }
+ const uploadInput=useRef(null);
+ function addBanner(){
+  setTargets([]);setStart('');setEnd('');setOriginal(null);setWorkAround(false);
+  setSelected(null);setFile(null);setFields(EMPTY);setNotice('');setError('');
+  requestAnimationFrame(()=>{
+   const input=uploadInput.current;
+   if(!input)return;
+   input.value='';
+   input.focus({preventScroll:true});
+   input.scrollIntoView({block:'center',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+  });
+ }
  function choose(row,booking){
   setWorkAround(false);
   const list=scheduled(row.id);
@@ -140,7 +152,6 @@ export default function AppPromotionManager({ownerToken}) {
      {future(row.id)>0 && <span className="banner-state upcoming"><Clock size={16}/> Scheduled</span>}
 
     </button>)}
-    <button disabled={busy} onClick={()=>{setTargets([]);setStart('');setEnd('');setOriginal(null);setWorkAround(false);setSelected(null);setFile(null);setFields(EMPTY);setNotice('');}}>+ New banner</button>
    </div>
    {item && groups.filter(g=>g.slot.banner.id===selected).length>1 && <div className="app-promotions__actions">
      {groups.filter(g=>g.slot.banner.id===selected).map(({slot,apps})=>
@@ -152,11 +163,11 @@ export default function AppPromotionManager({ownerToken}) {
     <legend>Apps and schedule · GMT</legend>
     <div className="banner-editor">
     <div>
-    <label>Banner<select value={selected||''} disabled={dirty||!!file} onChange={e=>choose(data.items.find(row=>row.id===e.target.value))}>
+    <label>Banner<select value={selected||''} disabled={dirty||!!file} onChange={e=>e.target.value==="new"?addBanner():choose(data.items.find(row=>row.id===e.target.value))}>
       <option value="" disabled>Choose a saved design</option>
+      <option value="new">+ Add new banner</option>
       {data.items.map(row=><option key={row.id} value={row.id}>{row.title}</option>)}
     </select></label>
-    <button type="button" onClick={()=>setTargets(Object.keys(APPS))}>Select all three apps</button>
     {Object.entries(APPS).map(([key,name])=><label className="banner-target" key={key}>
      <input type="checkbox" checked={targets.includes(key)} onChange={e=>toggleApp(key,e.target.checked)}/> {name}
     </label>)}
@@ -192,16 +203,12 @@ export default function AppPromotionManager({ownerToken}) {
     <button disabled={item?.builtIn||!item||dirty||!!file||!targets.length} onClick={()=>void run('publish')}>
      {audience ? `Publish to ${audience}` : 'Publish saved design'}
     </button>
-    <div className="app-promotions__actions">
-     <button disabled={!targets.length} onClick={()=>void run('off')}>Turn off banners{audience && ` for ${audience}`}</button>
-     <button disabled={!targets.length} onClick={()=>void run('default')}>Restore default{audience && ` for ${audience}`}</button>
-    </div>
     </details>
    </fieldset>
    <form onSubmit={event=>{event.preventDefault();void run(file?'upload':'edit');}}>
     <fieldset disabled={busy||item?.builtIn}>
      <legend>{selected?'Saved banner details':'Add a banner to your library'}</legend>
-     <label>Banner image (PNG, JPEG or WebP, up to 4 MB)<input type="file" accept="image/png,image/jpeg,image/webp" onChange={event=>{const next=event.target.files?.[0];if(!next)return;if(next.size>4*1024*1024){setError('Choose an image under 4 MB.');return;}setTargets([]);setStart('');setEnd('');setOriginal(null);setWorkAround(false);setSelected(null);setFile(next);setError('');}}/></label>
+     <label>Banner image (PNG, JPEG or WebP, up to 4 MB)<input ref={uploadInput} type="file" accept="image/png,image/jpeg,image/webp" onChange={event=>{const next=event.target.files?.[0];if(!next)return;if(next.size>4*1024*1024){setError('Choose an image under 4 MB.');return;}setTargets([]);setStart('');setEnd('');setOriginal(null);setWorkAround(false);setSelected(null);setFile(next);setError('');}}/></label>
      <p><strong>Recommended size: 1920 × 800 pixels (2.4:1).</strong> Minimum 960 × 400. Keep text large and away from the edges.</p>
      <label>Library title<input value={fields.title} maxLength={100} required onChange={e=>setFields({...fields,title:e.target.value})} placeholder="Black Friday 50% off"/></label>
      <label>Link when tapped<input type="url" value={fields.linkURL} required onChange={e=>setFields({...fields,linkURL:e.target.value})}/></label>

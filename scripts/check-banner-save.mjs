@@ -42,7 +42,7 @@ try {
   }
   const save=page.getByText('Save schedule',{exact:true});
   assert.ok(await save.isDisabled());
-  await page.getByText('Select all three apps',{exact:true}).click();
+  for(const checkbox of await page.locator('.banner-target input').all())await checkbox.check();
   const dates=page.locator('.app-promotions input[type=datetime-local]');
   await dates.first().fill('2026-12-24T13:00');
   await dates.last().fill('2026-12-31T23:59');
@@ -61,7 +61,7 @@ try {
   await page.getByText(/Schedule saved for/).waitFor();
   assert.equal(saved.workAround,true);
   assert.equal(saved.targets.length,3);
-  await page.getByText('Select all three apps',{exact:true}).click();
+  for(const checkbox of await page.locator('.banner-target input').all())await checkbox.check();
   await dates.first().fill('2026-12-25T08:00');
   await dates.last().fill('2026-12-31T23:59');
   await save.click();
@@ -73,13 +73,17 @@ try {
   assert.ok(await update.isDisabled());
   await dates.first().fill('2026-12-24T11:58');
   await dates.last().fill('2026-12-24T14:03');
-  assert.ok(await page.getByText(/Turn off banners/).isHidden());
+  assert.equal(await page.getByText(/Turn off banners|Restore default|Select all three apps/).count(),0);
   await update.click();
   await page.getByText(/Booking updated for/).waitFor();
   assert.deepEqual(saved.original,{start:slot.start,end:slot.end});
   assert.equal(saved.targets.length,3);
   assert.equal(saved.start,'2026-12-24T11:58');
   assert.equal(saved.end,'2026-12-24T14:03');
+  await page.locator('.banner-editor select').selectOption('new');
+  await page.waitForFunction(()=>document.activeElement?.type==='file' && document.activeElement.getBoundingClientRect().top<innerHeight);
+  assert.equal(await page.locator('.banner-target input:checked').count(),0);
+  assert.equal(await dates.first().inputValue(),'');
   console.log('Dashboard passed: overlap blocked, later booking submitted for all three apps');
  } finally {await browser.close();}
 } finally {server.httpServer.close();}
