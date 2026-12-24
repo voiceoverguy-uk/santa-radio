@@ -54,7 +54,7 @@ export default function SantaTrackerBanner() {
 
   if (!now) {
     return (
-      <section className={`tracker-banner ${isLive ? "tracker-banner--live " : ""}relative overflow-hidden`} aria-label="Santa Tracker">
+      <section className="tracker-banner relative overflow-hidden" aria-label="Santa Tracker">
         <div className="absolute inset-0 star-field opacity-60" />
         <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
           <TrackerBannerHeading />
@@ -130,7 +130,7 @@ export default function SantaTrackerBanner() {
   );
 
   return (
-    <section className="tracker-banner relative overflow-hidden" aria-label="Santa Tracker">
+    <section className={`tracker-banner ${isLive ? "tracker-banner--live " : ""}relative overflow-hidden`} aria-label="Santa Tracker">
       <div className="absolute inset-0 star-field opacity-60" />
       <div className={`relative ${isLive ? "max-w-[1440px]" : "max-w-6xl"} mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14`}>
         <TrackerBannerHeading />
