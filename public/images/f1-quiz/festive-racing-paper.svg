@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="320" viewBox="0 0 480 320">
+<rect width="480" height="320" fill="#122c38"/>
+<g opacity=".28" stroke="#ddbd7c" stroke-width="3">
+<path d="M-55 35 170 260M230 -60 500 210M400 220 520 340" stroke-dasharray="22 19" fill="none"/>
+</g>
+<g transform="translate(38 28)">
+<path d="M0 0h64v48H0z" fill="#f2ebd9"/>
+<path d="M0 0h16v12H0zM32 0h16v12H32zM16 12h16v12H16zM48 12h16v12H48zM0 24h16v12H0zM32 24h16v12H32zM16 36h16v12H16zM48 36h16v12H48z" fill="#1b2737"/>
+<path d="M0 0v68" stroke="#c4a25f" stroke-width="4"/>
+</g>
+<g transform="translate(268 52)">
+<path d="M-14 25 5 4h44l20 21 23 5-2 18H-18l4-23z" fill="#b92c40" stroke="#f0cd80" stroke-width="3"/>
+<path d="M20 5 12 26h44L45 5" fill="#d1e6e5"/>
+<circle cx="7" cy="49" r="13" fill="#0b111b" stroke="#d7b36a" stroke-width="4"/><circle cx="68" cy="49" r="13" fill="#0b111b" stroke="#d7b36a" stroke-width="4"/>
+<path d="M33 -8h-11l-9 13h30z" fill="#f2e6d5"/><path d="M13 4Q33 -27 53 4" stroke="#fff2df" stroke-width="8" fill="none"/>
+</g>
+<g transform="translate(122 164)" stroke="#f8e0ac" stroke-width="3" stroke-linecap="round">
+<path d="M0 -22V22M-22 0H22M-16 -16 16 16M16 -16-16 16"/>
+<circle r="4" fill="#f8e0ac" stroke="none"/>
+</g>
+<g transform="translate(390 229)" stroke="#f8e0ac" stroke-width="3" stroke-linecap="round">
+<path d="M0 -24V24M-24 0H24M-17 -17 17 17M17 -17-17 17"/>
+</g>
+<g transform="translate(45 250)">
+<rect width="65" height="51" rx="4" fill="#9e2236" stroke="#e1b96d" stroke-width="3"/>
+<rect x="27" width="11" height="51" fill="#e4c481"/><rect y="18" width="65" height="10" fill="#e4c481"/>
+<path d="M32 0C-2 -14 5 -31 20 -25 26 -22 30 -10 32 0 36 -30 60 -31 62 -18 62 -8 48 -2 32 0" stroke="#e9ce91" stroke-width="5" fill="none"/>
+</g>
+<g transform="translate(192 212)">
+<circle cx="0" cy="0" r="35" fill="none" stroke="#dcbd7a" stroke-width="8"/>
+<circle cx="0" cy="0" r="21" fill="none" stroke="#dcbd7a" stroke-width="3"/>
+<path d="M-30 -9 30 9M-26 -23 26 23M-4 -34 4 34" stroke="#e0c68f" stroke-width="3"/>
+</g>
+<g fill="#fbe3ad" opacity=".8"><circle cx="218" cy="58" r="3"/><circle cx="446" cy="135" r="4"/><circle cx="420" cy="31" r="3"/><circle cx="250" cy="292" r="4"/><circle cx="26" cy="119" r="3"/></g>
+</svg>
