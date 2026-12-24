@@ -1,0 +1,57 @@
+import {test, expect} from '@playwright/test';
+import {CONSENT_KEY} from '../src/privacy/cookieConsent.js';
+
+test.beforeEach(async ({page}) => {
+  await page.addInitScript(key => localStorage.setItem(key, JSON.stringify({
+    version:2, analytics:false, marketing:false, media:false, savedAt:Date.now()
+  })), CONSENT_KEY);
+  await page.route('**/*', route => {
+    const req = route.request();
+    if (new URL(req.url()).pathname === '/api/santa-message-access') {
+      return route.fulfill({json:req.method()==='GET' ? {authorized:false,availableAt:0}
+        : {state:'verification',verificationId:'11111111-1111-1111-1111-111111111111'}});
+    }
+    return req.method()==='GET' ? route.continue() : route.abort();
+  });
+});
+
+async function open(page) {
+  await page.clock.install();
+  await page.goto('/apps',{waitUntil:'domcontentloaded'});
+  await expect(page.locator('.navbar')).toBeVisible();
+  await page.clock.runFor(18000);
+  const dialog = page.locator('dialog.santa-offer');
+  await expect(dialog).toBeVisible();
+  await expect(dialog.locator('summary')).toHaveCount(0);
+  return dialog;
+}
+
+test('video link opens the paid offers without submitting the free form',async ({page})=>{
+  await page.setViewportSize({width:375,height:720});
+  const dialog = await open(page);
+  const link=dialog.getByRole('link',{name:/personalised Santa video for £5/});
+  await expect(link).toBeVisible();
+  expect(await dialog.evaluate(d=>d.scrollWidth<=d.clientWidth+1)).toBeTruthy();
+  await link.click();
+  await expect(page).toHaveURL(/\/bespoke-santa-messages$/);
+  await expect(dialog).toBeHidden();
+  await expect(page.locator('#kids-santa-message')).toBeVisible();
+});
+
+test('free email verification remains available without another offer',async ({page})=>{
+  const dialog=await open(page);
+  for (const [field,value] of Object.entries({FIRSTNAME:'Sample',LASTNAME:'Parent',EMAIL:'parent@example.test'}))
+    await dialog.locator('[name='+field+']').fill(value);
+  await dialog.getByRole('button',{name:'Email my verification code'}).click();
+  await expect(dialog.locator('[name=code]')).toBeVisible();
+  await expect(dialog.locator('.santa-offer-video')).toHaveCount(0);
+});
+
+test.describe('tracker',()=>{
+  test.use({userAgent:'Mozilla/5.0 SantaTrackerNative'});
+  test('app reviewers retain the access code on the free message page',async ({page})=>{
+  await page.goto('/free-santa-message',{waitUntil:'domcontentloaded'});
+  await page.getByText('Have an access code?',{exact:true}).first().click();
+  await expect(page.locator('[name=accessCode]').first()).toBeVisible();
+});
+});

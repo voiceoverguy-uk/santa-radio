@@ -1,8 +1,9 @@
 import {useHomeLayout} from './HomeMessageProvider.jsx';
+import { kidsMessageAmount, priceLabel } from '../lib/kidsMessagePricing.js';
 import {BESPOKE_MESSAGES_PATH} from '../lib/messageMakerOffers.js';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useCookieConsent } from '../privacy/CookieConsentProvider.jsx';
 import { useSantaMessageAccess } from './SantaMessageAccessProvider.jsx';
 import SantaMessageAccessForm from './SantaMessageAccessForm.jsx';
@@ -119,7 +120,12 @@ function OfferDialog({ onClose }) {
       <p className="santa-offer-kicker">A gift from the North Pole</p>
       <h2 id="santa-offer-title">A <span className="santa-offer-free-word">FREE</span> personal message from Santa</h2>
       <p id="santa-offer-description">Make their Christmas magical with a recorded greeting featuring their name.</p>
-      <SantaMessageAccessForm variant="offer" onAccepted={close} onPrivacyNavigate={close} />
+      <SantaMessageAccessForm variant="offer" onAccepted={close} onPrivacyNavigate={close}>
+        <Link className="santa-offer-video" to={BESPOKE_MESSAGES_PATH} onClick={close}>
+          <strong>Get a personalised Santa video for {priceLabel(kidsMessageAmount())} →</strong>
+          <span>Santa celebrates their achievements, too. Includes a Nice List certificate.</span>
+        </Link>
+      </SantaMessageAccessForm>
       <button type="button" className="santa-offer-later" onClick={close}>Maybe later</button>
       <SantaOfferHolly className="santa-offer-holly santa-offer-holly--bottom" />
     </dialog>, document.body,

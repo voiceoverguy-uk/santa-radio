@@ -8,7 +8,7 @@ import { ACCESS_REQUEST_TIMEOUT_MS, MessageAccessError, submitMessageAccess, val
 
 const emptyFields = { FIRSTNAME: '', LASTNAME: '', EMAIL: '', studio_check: '' };
 
-export default function SantaMessageAccessForm({ variant = 'inline', onAccepted, onPrivacyNavigate, keepInPlace = false, selectedChildName = '', pulseSubmit = false }) {
+export default function SantaMessageAccessForm({ variant = 'inline', children, onAccepted, onPrivacyNavigate, keepInPlace = false, selectedChildName = '', pulseSubmit = false }) {
   const [fields, setFields] = useState(emptyFields);
   const [errors, setErrors] = useState({});
   const [error, setError] = useState('');
@@ -105,5 +105,9 @@ export default function SantaMessageAccessForm({ variant = 'inline', onAccepted,
     setVerification(null); setCode(''); setError(''); setErrors({});
     requestAnimationFrame(() => formRef.current?.elements.namedItem('EMAIL')?.focus());
   };
-  return <><SantaMessageAccessCard verification={verification} code={code} onCodeChange={setCode} onRestart={restart} {...{ fields, errors, error, pending, onChange, onSubmit, formRef, variant, onPrivacyNavigate, selectedChildName, pulseSubmit }} /><StoreReviewAccess onAccepted={onAccepted} /></>;
+  return <><SantaMessageAccessCard verification={verification} code={code} onCodeChange={setCode} onRestart={restart} {...{ fields, errors, error, pending, onChange, onSubmit, formRef, variant, onPrivacyNavigate, selectedChildName, pulseSubmit }} />
+    {variant === 'offer' && !(typeof navigator !== 'undefined' && isTrackerNative(navigator.userAgent))
+      ? (!verification && children)
+      : <StoreReviewAccess onAccepted={onAccepted} />}
+  </>;
 }

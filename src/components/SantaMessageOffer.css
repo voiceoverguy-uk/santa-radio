@@ -453,3 +453,21 @@
 @media (forced-colors: active) {
   .santa-offer-free-word { background: none; color: CanvasText; }
 }
+
+.santa-offer .santa-offer-video {
+  display: grid;
+  gap: 4px;
+  margin: 16px auto 0;
+  padding: 11px 14px;
+  border: 1px solid #d7b668;
+  border-radius: 10px;
+  background: #fff2cf;
+  color: #173d2e;
+  text-align: center;
+  text-decoration: none;
+  line-height: 1.35;
+  font-size: .875rem;
+}
+.santa-offer-video strong { font-size: 1rem; color: #851626; }
+.santa-offer-video:hover strong { text-decoration: underline; }
+.santa-offer-video:focus-visible { outline: 3px solid white; outline-offset: 3px; }
