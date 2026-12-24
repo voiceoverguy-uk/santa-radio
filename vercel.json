@@ -351,6 +351,10 @@
       "dest": "/hangman/index.html"
     },
     {
+      "src": "/f1-quiz/?",
+      "dest": "/f1-quiz/index.html"
+    },
+    {
       "handle": "filesystem"
     },
     {

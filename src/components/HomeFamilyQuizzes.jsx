@@ -21,7 +21,7 @@ export default function HomeFamilyQuizzes() {
             loading="lazy"
             decoding="async"
           />
-          <span className="family-quizzes-promo__games">Movies • Famous logos • Books • Hangman</span>
+          <span className="family-quizzes-promo__games">Movies • Famous logos • Books • Formula 1 • Hangman</span>
           <span className="family-quizzes-promo__button">Choose your quiz <span aria-hidden="true">→</span></span>
         </a>
       </div>
