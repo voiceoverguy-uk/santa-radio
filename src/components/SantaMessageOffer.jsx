@@ -56,7 +56,33 @@ function pageBusy(usedForms) {
 const eveStart = Date.parse('2026-12-24T00:00:00Z');
 const eveEnd = Date.parse('2026-12-25T00:00:00Z');
 
-function VideoOfferCopy() {
+function CopyEveCode() {
+  const [status, setStatus] = useState('idle');
+  useEffect(() => {
+    if (status !== 'copied') return;
+    const timer = setTimeout(() => setStatus('idle'), 3000);
+    return () => clearTimeout(timer);
+  }, [status]);
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText('NICELIST10');
+      setStatus('copied');
+    } catch {
+      setStatus('manual');
+    }
+  }
+  return <div className="santa-offer-discount">
+    <span>Christmas Eve only · 10% off at checkout</span>
+    <button type="button" onClick={copy} aria-label="Copy NICELIST10 to clipboard">
+      <b>NICELIST10</b> <span role="status">{status === 'copied' ? '✓ Copied!' : 'Tap to copy'}</span>
+    </button>
+    {status === 'manual' && <label>Select and copy the code manually
+      <input aria-label="Discount code" readOnly value="NICELIST10" onFocus={event => event.target.select()} />
+    </label>}
+  </div>;
+}
+
+function VideoOfferCopy({ close }) {
   const [discounted, setDiscounted] = useState(false);
   const amount = kidsMessageAmount();
   useEffect(() => {
@@ -85,10 +111,13 @@ function VideoOfferCopy() {
       window.removeEventListener('pageshow', checkOffer);
     };
   }, []);
-  return <>
-    <strong>Get a personalised Santa video for {priceLabel(discounted ? Math.round(amount * 0.9) : amount)} →</strong>
-    {discounted && <span>Christmas Eve only · 10% off with <b>NICELIST10</b> at checkout</span>}
-  </>;
+  return <div className="santa-offer-video">
+    <Link to={BESPOKE_MESSAGES_PATH} onClick={close}>
+      <strong>Get a personalised Santa video for {priceLabel(discounted ? Math.round(amount * 0.9) : amount)} →</strong>
+      <span>Santa celebrates their achievements, too. Includes a Nice List certificate.</span>
+    </Link>
+    {discounted && <CopyEveCode />}
+  </div>;
 }
 
 function OfferDialog({ onClose }) {
@@ -159,10 +188,7 @@ function OfferDialog({ onClose }) {
       <h2 id="santa-offer-title">A <span className="santa-offer-free-word">FREE</span> personal message from Santa</h2>
       <p id="santa-offer-description">Make their Christmas magical with a recorded greeting featuring their name.</p>
       <SantaMessageAccessForm variant="offer" onAccepted={close} onPrivacyNavigate={close}>
-        <Link className="santa-offer-video" to={BESPOKE_MESSAGES_PATH} onClick={close}>
-          <VideoOfferCopy />
-          <span>Santa celebrates their achievements, too. Includes a Nice List certificate.</span>
-        </Link>
+        <VideoOfferCopy close={close} />
       </SantaMessageAccessForm>
       <button type="button" className="santa-offer-later" onClick={close}>Maybe later</button>
       <SantaOfferHolly className="santa-offer-holly santa-offer-holly--bottom" />

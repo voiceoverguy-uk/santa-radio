@@ -32,7 +32,7 @@ export default function Countdown({ showBlackFriday = false, finalHoursOnly = fa
     if (!mounted || now.getMonth() !== 11 || now.getDate() > 25) return 'The North Pole';
     const days = timeUnits(new Date(now.getFullYear(), 11, 25) - now).days;
     const label = now.getDate() === 25 ? 'Merry Christmas!'
-      : now.getDate() === 24 ? 'Christmas is tomorrow!'
+      : now.getDate() === 24 ? 'LAST CHANCE FOR…'
       : days === 1 ? 'Just 1 day to go!' : `Just ${days} days to go!`;
     return <strong className="hero-name-preview__reminder">{label}</strong>;
   }

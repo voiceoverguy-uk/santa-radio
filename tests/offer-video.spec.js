@@ -61,10 +61,17 @@ test('Christmas Eve video price and code expire even while the popup stays open'
   await page.route('**/api/studio-eve',route=>route.fulfill({json:{
     active:true,code:'NICELIST10',percent:10,end:Date.parse('2026-12-25T00:00:00Z')
   }}));
+  await page.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{value:{
+    writeText:async text=>{window.copiedDiscount=text;}
+  }}));
   const dialog=await open(page,'2026-12-24T23:59:00Z');
   const link=dialog.locator('.santa-offer-video');
   await expect(link).toContainText('£4.50');
-  await expect(link).toContainText('10% off with NICELIST10 at checkout');
+  await expect(link).toContainText('10% off at checkout');
+  await dialog.getByRole('button',{name:'Copy NICELIST10 to clipboard'}).click();
+  await expect(dialog.getByText('✓ Copied!')).toBeVisible();
+  expect(await page.evaluate(()=>window.copiedDiscount)).toBe('NICELIST10');
+  await expect(page).toHaveURL(/\/apps$/);
   expect(await dialog.evaluate(d=>d.scrollWidth<=d.clientWidth+1)).toBeTruthy();
   await page.clock.runFor(45000);
   await expect(link).toContainText('£5');
@@ -77,4 +84,18 @@ test('an inactive Christmas Eve offer keeps the regular price',async ({page})=>{
   const dialog=await open(page,'2026-12-24T12:00:00Z');
   await expect(dialog.locator('.santa-offer-video')).toContainText('£5');
   await expect(dialog).not.toContainText('NICELIST10');
+});
+
+test('blocked clipboard offers a selectable code and separate video link',async ({page})=>{
+  await page.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{value:{
+    writeText:async ()=>{throw new Error('Blocked');}
+  }}));
+  await page.route('**/api/studio-eve',route=>route.fulfill({json:{
+    active:true,code:'NICELIST10',percent:10,end:Date.parse('2026-12-25T00:00:00Z')
+  }}));
+  const dialog=await open(page,'2026-12-24T12:00:00Z');
+  await dialog.getByRole('button',{name:'Copy NICELIST10 to clipboard'}).click();
+  await expect(dialog.getByRole('textbox',{name:'Discount code',exact:true})).toHaveValue('NICELIST10');
+  await dialog.getByRole('link',{name:/personalised Santa video for £4.50/}).click();
+  await expect(page).toHaveURL(/\/bespoke-santa-messages$/);
 });
