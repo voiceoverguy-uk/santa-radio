@@ -34,7 +34,7 @@ try {
   await page.getByText('Open dashboard',{exact:true}).click();
   await page.locator('a[href="#app-welcome-banners"]').first().click();
   await page.locator('.app-promotions__library button').first().click();
-  assert.equal(await page.locator('.banner-overview > div').count(),2);
+  assert.equal(await page.locator('.banner-overview > *').count(),2);
   assert.equal(await page.locator('.app-promotions__library .live-tick').count(),1);
   for(const width of [390,1440]){
    await page.setViewportSize({width,height:950});
@@ -72,7 +72,17 @@ try {
   await page.getByText(/Schedule saved for/).waitFor();
   assert.equal(saved.targets.length,3);
   assert.equal(saved.start,'2026-12-25T08:00');
-  await page.locator('.app-promotions__library button').nth(1).click();
+  await page.clock.setFixedTime(new Date('2026-12-24T02:31Z'));
+  await page.locator('.app-promotions__library button').first().click();
+  const rows=page.locator('.banner-overview button');
+  assert.equal(await rows.count(),3);
+  assert.equal(await page.getByText(/^Select 24 Dec/).count(),0);
+  for(const [i,time] of [[0,'02:18'],[2,'14:00'],[1,'12:00']]){
+   await rows.nth(i).click();
+   assert.equal(await dates.first().inputValue(),'2026-12-24T'+time);
+   assert.equal(await page.locator('.banner-target input:checked').count(),3);
+   assert.equal(await rows.nth(i).getAttribute('aria-pressed'),'true');
+  }
   const update=page.getByText('Update booking',{exact:true});
   assert.ok(await update.isDisabled());
   await dates.first().fill('2026-12-24T11:58');

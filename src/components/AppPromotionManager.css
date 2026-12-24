@@ -9,7 +9,7 @@
 
 .app-promotions {container-type:inline-size}
 .banner-overview {margin-bottom:16px;background:#0b3026;border-radius:8px;padding:6px}
-.banner-overview > div {display:grid;grid-template-columns:125px 1fr auto;gap:10px;align-items:center;padding:8px 12px;font-size:.94rem}
+.banner-overview > :is(div,button) {display:grid;grid-template-columns:125px 1fr auto;gap:10px;align-items:center;padding:8px 12px;font-size:.94rem}
 .banner-overview strong,.app-promotions .banner-state {display:inline-flex;align-items:center;gap:6px}
 .banner-overview svg {color:#eacb81}
 .app-promotions svg.live-tick {color:#09291d;fill:#76ed9b;stroke-width:2.5}
@@ -25,6 +25,15 @@
 .banner-dates p {font-size:.92rem}
 @container (max-width:660px) {
   .banner-editor {grid-template-columns:minmax(0,1fr);gap:16px}
-  .banner-overview > div {grid-template-columns:1fr auto;gap:4px}
-  .banner-overview > div span:first-of-type {grid-column:1/-1;grid-row:2}
+  .banner-overview > :is(div,button) {grid-template-columns:1fr auto;gap:4px}
+  .banner-overview > :is(div,button) span:first-of-type {grid-column:1/-1;grid-row:2}
 }
+
+.app-promotions .banner-overview > button {
+  width:100%; font-family:inherit; font-weight:inherit; text-align:left;
+  color:inherit; background:transparent; border:0; border-radius:6px; cursor:pointer;
+}
+.app-promotions .banner-overview > button.banner-match {background:#ffedb9;color:#092b20}
+.banner-overview button.banner-match svg {color:inherit}
+.banner-overview button span:last-child {display:flex;align-items:center;gap:8px}
+.app-promotions .banner-overview > button:is(:hover,:focus-visible) {outline:2px solid #e7c24b;outline-offset:-2px}

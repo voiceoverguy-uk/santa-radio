@@ -1,4 +1,4 @@
-import { CircleCheck, Clock } from 'lucide-react';
+import { CircleCheck, Clock, Pencil } from 'lucide-react';
 import { freeSlots, trimNeighbour, slotWarning, slotTime } from '../lib/bannerSlots.js';
 import { useEffect, useRef, useState } from 'react';
 import './AppPromotionManager.css';
@@ -67,6 +67,7 @@ export default function AppPromotionManager({ownerToken}) {
   }catch(e){if(runID===generation.current)setError(e.name==='TimeoutError'?'The request timed out. Reload the library to check before retrying.':e.message);}
   finally{if(runID===generation.current)setBusy(false);}
  }
+ const editor=useRef(null);
  const uploadInput=useRef(null);
  function addBanner(){
   setTargets([]);setStart('');setEnd('');setOriginal(null);setWorkAround(false);
@@ -133,6 +134,7 @@ export default function AppPromotionManager({ownerToken}) {
  const appNames=apps=>apps.length===keys.length?'All three apps':apps.map(k=>APPS[k]).join(', ');
  const liveGroups=[];
  if(live)for(const key of keys){
+   if(bookings.some(slot=>slot.app===key && active(slot)))continue;
    const banner=live[key]||{mode:'default'};
    const match=liveGroups.find(g=>g.banner.id===banner.id && g.banner.mode===banner.mode && g.banner.title===banner.title);
    if(match)match.apps.push(key);
@@ -152,11 +154,21 @@ export default function AppPromotionManager({ownerToken}) {
      <span>{banner.mode==='promotion'?banner.title:banner.mode==='off'?'No banner':'Default welcome screen'}</span>
      <span>{appNames(apps)}</span>
    </div>)}
-   {groups.map(({slot,apps})=><div key={slot.start+apps[0]} className={selected===slot.banner.id?'banner-match':''}>
+   {groups.map(({slot,apps})=>{
+    const row=data.items.find(entry=>entry.id===slot.banner.id);
+    const highlight=original ? isOriginal(slot) : selected===slot.banner.id;
+    return <button type="button" key={slot.start+apps[0]} disabled={busy||!row}
+      className={highlight?'banner-match':''} aria-pressed={!!isOriginal(slot)}
+      onClick={()=>{
+       choose(row,slot);
+       editor.current.focus({preventScroll:true});
+       editor.current.scrollIntoView({block:'center',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+      }}>
      <strong><Clock size={16}/> {active(slot)?'Active':'Scheduled'}</strong>
      <span>{slot.banner.builtIn?'Kammy':slot.banner.title} · {slotTime(slot)}</span>
-     <span>{appNames(apps)}</span>
-   </div>)}
+     <span>{appNames(apps)} <Pencil size={14} aria-hidden="true"/></span>
+    </button>;
+   })}
   </div>}
   {error&&<p role="alert">{error} <button disabled={busy} onClick={()=>{setError('');setReload(n=>n+1);}}>Reload library</button></p>}{notice&&<p role="status">{notice}</p>}
   {!data?<p>{error?'Library unavailable. Use Reload library to retry.':'Loading your library…'}</p>:<>
@@ -167,13 +179,7 @@ export default function AppPromotionManager({ownerToken}) {
 
     </button>)}
    </div>
-   {item && groups.filter(g=>g.slot.banner.id===selected).length>1 && <div className="app-promotions__actions">
-     {groups.filter(g=>g.slot.banner.id===selected).map(({slot,apps})=>
-       <button type="button" key={slot.start+apps[0]} disabled={busy} onClick={()=>choose(item,slot)}>
-         Select {slotTime(slot)} · {appNames(apps)}
-       </button>)}
-   </div>}
-   <fieldset disabled={busy}>
+   <fieldset ref={editor} tabIndex={-1} disabled={busy}>
     <legend>Apps and schedule · GMT</legend>
     <div className="banner-editor">
     <div>
