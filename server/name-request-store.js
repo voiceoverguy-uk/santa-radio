@@ -98,7 +98,10 @@ export async function listNameRequests(page, q, status = 'outstanding', all = fa
     ) batches GROUP BY request_key
   ) origins ON origins.source_key = santa_name_requests.request_key`;
   const result = await pool.query(`SELECT ${completed ? 'id::text' : 'request_key'} AS id,
-    ${completed ? '' : `CASE WHEN has_paid AND has_free THEN 'both'
+    ${completed ? `returning_requesters AS "returningRequesters", first_creation_at AS "firstCreationAt",
+      (SELECT count(*)::integer FROM santa_name_request_notifications n
+        WHERE n.completion_id=santa_name_request_history.id AND n.notification_kind='available'
+          AND n.created_at>now()-interval '90 days') AS "linkedRequesters",` : `CASE WHEN has_paid AND has_free THEN 'both'
       WHEN has_paid THEN 'paid' WHEN has_free THEN 'free'
       ELSE 'unknown' END AS "requestSource", COALESCE(rapid_batch,false) AS "rapidBatch",`}
     name, request_count AS count, first_requested_at AS "firstRequestedAt",
@@ -135,7 +138,9 @@ export async function recordNameRequest(key, now = new Date(), pool = databasePo
       [key, row.name, row.request_count, row.first_requested_at, row.last_requested_at, now]);
       await client.query('UPDATE santa_name_requests SET recorded_at=$2 WHERE request_key=$1', [key, now]);
     }
-    await client.query("UPDATE santa_name_request_notifications SET state='pending',next_attempt_at=now() WHERE request_key=$1 AND state='waiting'",[key]);
+    await client.query(`UPDATE santa_name_request_notifications SET state='pending',next_attempt_at=now(),
+      completion_id=(SELECT id FROM santa_name_request_history WHERE request_key=$1 ORDER BY recorded_at DESC,id DESC LIMIT 1)
+      WHERE request_key=$1 AND state='waiting' AND notification_kind='available'`,[key]);
     await client.query('COMMIT');
     return { recorded: true, duplicate: !!row.recorded_at };
   } catch (error) { await client.query('ROLLBACK').catch(() => {}); throw error; }

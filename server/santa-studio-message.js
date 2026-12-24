@@ -1,3 +1,4 @@
+import { prepareRequesterMatch, confirmRequesterMatch } from './name-request-returns.js';
 import { archiveRecording } from './message-account-store.js';
 import { blobWorkshopLibrary } from './blob-workshop-library.js';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
@@ -180,6 +181,7 @@ export function createStudioMessageHandler({
       controller.signal.throwIfAborted();
       directory = await mkdtemp(join(tmpdir(), 'santa-studio-'));
       stage = 'source';
+      const requesterMatch = identity?.expiresAt === null ? prepareRequesterMatch(req, recording.name, 'paid') : null;
       let name = join(localNames, `${recording.id}.wav`);
       if (recording.source === 'hosted') {
         name = join(directory, 'name.wav');
@@ -209,6 +211,7 @@ export function createStudioMessageHandler({
       if (reservation) await allowances.succeed(identity, reservation);
       if (archiveId) res.setHeader('X-Studio-Archive', archiveId);
       controller.signal.throwIfAborted();
+      if (requesterMatch) await confirmRequesterMatch(requesterMatch);
       audioResponse(audio, { record: {
         id: recording.id, name: recording.name || '', variant: recording.variant || '',
       }, choices: data, clipStarts, clipEnds });

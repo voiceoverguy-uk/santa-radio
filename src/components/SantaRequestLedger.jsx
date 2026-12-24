@@ -153,7 +153,9 @@ export default function SantaRequestLedger({ email, onSignOut, ownerToken, embed
           {view === 'outstanding' ? 'Outstanding names' : 'Completed history'}
         </button>)}
       </div>
-      {status === 'completed' && <p className="staff-lede">History preserves each completion’s request totals and dates.
+      {status === 'completed' && <p className="staff-lede"><strong>Message created</strong> means the same adult email was used to create a free or paid message
+        with the recorded name after completion. Each requester counts once. Matching starts on 24 December 2026
+        and is available for 90 days from the request. Earlier creations cannot be confirmed.
         A later new request reopens the name in Outstanding; its earlier history remains here. Duplicate retries do not reopen it.</p>}
       <div className="staff-toolbar">
         <div className="staff-search"><label htmlFor="request-ledger-search">Search requested names</label>
@@ -182,7 +184,7 @@ export default function SantaRequestLedger({ email, onSignOut, ownerToken, embed
         <div className="staff-table-wrap"><table className="staff-table">
           <caption className="sr-only">{result.total} entries in the {status} list</caption>
           <thead><tr><th scope="col">First name</th><th scope="col">Requests</th><th scope="col">First requested</th>
-            <th scope="col">Most recent</th><th scope="col">{status === 'completed' ? 'Recorded on' : 'Action'}</th></tr></thead>
+            <th scope="col">Most recent</th>{status === 'completed' && <><th scope="col">Recorded on</th><th scope="col">Requester returned</th></>}<th scope="col">Action</th></tr></thead>
           <tbody>{result.requests.map(item => <tr key={item.id}><td>
             <div><CopyRequestedName rapidBatch={item.rapidBatch} name={item.name} source={status === 'completed' ? undefined : item.requestSource || 'unknown'} /></div>
             {item.pronunciationNotes?.map(note => <p key={note}><strong>Pronunciation:</strong> {note}</p>)}
@@ -204,7 +206,15 @@ export default function SantaRequestLedger({ email, onSignOut, ownerToken, embed
           </td>
             <td className="staff-count">{item.count.toLocaleString('en-GB')}</td>
             <td>{formatUkDateTime(item.firstRequestedAt)}</td><td>{formatUkDateTime(item.lastRequestedAt)}</td>
-            <td>{status === 'completed' ? <div>{formatUkDateTime(item.recordedAt)} <button type="button" className="staff-button" disabled={tidying} onClick={()=>tidy(item)}>Delete from history</button></div> : <button className="staff-button" type="button"
+            {status === 'completed' && <>
+              <td>{formatUkDateTime(item.recordedAt)}</td>
+              <td>{item.returningRequesters > 0
+                ? <div className="staff-return"><strong>✓ Message created</strong>
+                    <small>{item.returningRequesters} {item.returningRequesters === 1 ? 'requester' : 'requesters'}</small>
+                    {item.firstCreationAt && <small>First · {formatUkDateTime(item.firstCreationAt)}</small>}</div>
+                : <span className="staff-no-return">{item.linkedRequesters ? 'No match yet' : 'Unavailable'}</span>}</td>
+            </>}
+            <td>{status === 'completed' ? <div><button type="button" className="staff-button" disabled={tidying} onClick={()=>tidy(item)}>Delete from history</button></div> : <button className="staff-button" type="button"
               aria-label={`Mark ${item.name} recorded`} disabled={pending.includes(item.name)} onClick={() => record(item.name)}>
               {pending.includes(item.name) ? 'Saving…' : 'Send email'}</button>}</td></tr>)}</tbody>
         </table></div>

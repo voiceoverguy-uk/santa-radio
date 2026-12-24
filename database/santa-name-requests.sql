@@ -64,3 +64,20 @@ CREATE TABLE IF NOT EXISTS santa_dashboard_todos (
   id uuid PRIMARY KEY, title text NOT NULL CHECK (char_length(title) BETWEEN 1 AND 300),
   created_at timestamptz NOT NULL DEFAULT now(), completed_at timestamptz
 );
+
+-- The short-lived notification owns the recipient key. History keeps only
+-- aggregate outcomes, which survive normal 90-day notification cleanup.
+ALTER TABLE santa_name_request_notifications ADD COLUMN IF NOT EXISTS completion_id bigint;
+ALTER TABLE santa_name_request_notifications ADD COLUMN IF NOT EXISTS matched_creation boolean NOT NULL DEFAULT false;
+ALTER TABLE santa_name_request_history ADD COLUMN IF NOT EXISTS returning_requesters integer NOT NULL DEFAULT 0;
+ALTER TABLE santa_name_request_history ADD COLUMN IF NOT EXISTS first_creation_at timestamptz;
+CREATE INDEX IF NOT EXISTS santa_name_completion_lookup ON santa_name_request_history(request_key,recorded_at,id);
+CREATE INDEX IF NOT EXISTS santa_name_notification_completion ON santa_name_request_notifications(completion_id);
+
+-- Existing recipients can still return after rollout. Never infer a creation
+-- from the anonymous name totals or attach a recipient to a later reopening.
+UPDATE santa_name_request_notifications n SET completion_id=(
+  SELECT h.id FROM santa_name_request_history h
+  WHERE h.request_key=n.request_key AND h.recorded_at>=n.created_at
+  ORDER BY h.recorded_at,h.id LIMIT 1
+) WHERE n.completion_id IS NULL AND n.notification_kind='available' AND n.state<>'waiting';

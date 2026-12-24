@@ -68,3 +68,6 @@
   .staff-pagination { align-items: flex-start; flex-direction: column; }
 }
 @media(prefers-reduced-motion: reduce) { .staff-loading-row { animation: none; } }
+.staff-return {display:grid;gap:4px;min-width:136px}
+.staff-return strong {color:#a6f4c4}
+.staff-return small,.staff-no-return {color:#d0d9cc;font-size:13px}

@@ -127,10 +127,11 @@ export function createNameRequestHandler({ checkAdmin = authorize, save = saveNa
         const rows = result.requests.map(item => [item.name, item.count, date(item.firstRequestedAt),
           date(item.lastRequestedAt), date(item.recordedAt), (item.pronunciationNotes || []).join(' | '),
           (item.recordingSuggestions || []).map(suggestion =>
-            `${suggestion.name} [${suggestion.file}; ${suggestion.id}] (${suggestion.count})`).join(' | ')].join('\t'));
+            `${suggestion.name} [${suggestion.file}; ${suggestion.id}] (${suggestion.count})`).join(' | '),
+          ...(status === 'completed' ? [item.returningRequesters || (item.linkedRequesters ? 0 : 'Unavailable'), date(item.firstCreationAt)] : [])].join('\t'));
         return res.set('Content-Type', 'text/plain; charset=utf-8')
           .set('Content-Disposition', `attachment; filename="santa-name-requests-${status}.txt"`)
-          .send(['First name\tRequests\tFirst requested (UTC)\tLatest request (UTC)\tRecorded (UTC)\tPronunciation notes\tSuggested source recordings (counts)', ...rows].join('\r\n') + '\r\n');
+          .send(['First name\tRequests\tFirst requested (UTC)\tLatest request (UTC)\tRecorded (UTC)\tPronunciation notes\tSuggested source recordings (counts)' + (status === 'completed' ? '\tReturning requesters\tFirst matching creation (UTC)' : ''), ...rows].join('\r\n') + '\r\n');
       }
       return res.set('Allow', 'GET, POST, PATCH').status(405).json({ error: 'Method not allowed.' });
     } catch (error) {

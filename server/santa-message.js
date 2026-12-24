@@ -1,3 +1,4 @@
+import { prepareRequesterMatch, confirmRequesterMatch } from './name-request-returns.js';
 import { safeRecordCreation } from './message-statistics-store.js';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
@@ -70,6 +71,7 @@ return async function santaMessage(req, res) {
     const recording = await library.resolve(data?.name);
     if (!recording) return fail(400, 'That name is not available yet. Choose a suggested name.');
     lease = await reserve(session);
+    const requesterMatch = prepareRequesterMatch(req, recording.name, 'free');
     // Resolve once at generation time, not module load or browser-page load.
     const outro = resolveEnding(data.outro, now());
     let prepared;
@@ -103,6 +105,7 @@ return async function santaMessage(req, res) {
     const asciiFilename = downloadName.normalize('NFKD').replace(/\p{M}/gu, '').replace(/[^\x20-\x7e]/g, '_');
     await finish(lease, true);
     allowanceFinished = true;
+    await confirmRequesterMatch(requesterMatch);
     const statisticsReceipt = await trackCreation(recording.name);
     if (statisticsReceipt) res.setHeader('X-Message-Receipt', statisticsReceipt);
     res.writeHead(200, {
