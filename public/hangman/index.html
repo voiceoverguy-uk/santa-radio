@@ -8,7 +8,7 @@
 </style></head><body><main>
 <header><div class="quiz-home-row"><a class="quiz-home-button" href="/quiz" aria-label="Quiz Home – choose another quiz"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3 2 11l1.4 1.7L5 11.4V21h5v-6h4v6h5v-9.6l1.6 1.3L22 11Z"/></svg> Quiz Home</a><div class="brand">SANTA RADIO · FAMILY GAME NIGHT</div></div><h1>Family Hangman</h1><p>Guess the word or phrase before you run out of attempts.</p></header>
 <div class="board">
-<section class="drawing" aria-label="Hangman drawing and attempts"><svg viewBox="0 0 260 235" role="img" aria-label="Classic cartoon hangman progress"><path class="scaffold" d="M20 218H138M51 218V18H183V40M51 52L83 18"/><g class="figure"><circle class="part" data-part="1" cx="183" cy="66" r="22"/><path class="part" data-part="2" d="M183 88V153"/><path class="part" data-part="3" d="M183 102L146 127"/><path class="part" data-part="4" d="M183 102L220 127"/><path class="part" data-part="5" d="M183 153L151 190"/><path class="part" data-part="6" d="M183 153L215 190"/></g></svg><div id="attempts" class="wrong">0 of 6 wrong</div><div class="progress" id="progress" aria-hidden="true"></div></section>
+<section class="drawing" aria-label="Hangman drawing and attempts"><svg viewBox="0 0 260 235" role="img" aria-label="Classic cartoon hangman progress"><path class="scaffold" d="M20 218H138M51 218V18H183V40M51 52L83 18"/><g class="figure"><circle class="part" data-part="1" cx="183" cy="66" r="22"/><path class="part" data-part="2" d="M183 88V153"/><path class="part" data-part="3" d="M183 153L151 190"/><path class="part" data-part="4" d="M183 153L215 190"/><path class="part" data-part="5" d="M183 103L146 127"/><path class="part" data-part="6" d="M183 103L220 127"/><path class="part" data-part="7" d="M151 190L133 190"/><path class="part" data-part="8" d="M215 190L233 190"/><g class="part" data-part="9"><circle cx="175" cy="63" r="3.5" fill="#f8e6b4" stroke="none"/><circle cx="191" cy="63" r="3.5" fill="#f8e6b4" stroke="none"/></g><path class="part" data-part="10" d="M174 81Q183 69 192 81" stroke-width="4"/></g></svg><div id="attempts" class="wrong">0 of 10 wrong</div><div class="progress" id="progress" aria-hidden="true"></div></section>
 <section class="puzzle" aria-label="Current word"><div class="category" id="category"></div><div class="word" id="word" aria-label="Hidden word"></div><div id="status" class="status" role="status" aria-live="polite"></div></section>
 </div>
 <section class="keyboard" id="keyboard" aria-label="Choose a letter"></section>
@@ -864,13 +864,13 @@ function playLetter(s,c){
  if(s.result||!letter(c)||s.used.has(c))return s;
  const used=new Set(s.used);used.add(c);
  const hit=s.answer.includes(c),wrong=s.wrong+(hit?0:1),next={...s,used,wrong,message:hit?c+' is in the answer!':c+' is not in the answer.'};
- if(resolved(next)){next.result='win';next.message='Well done! You guessed it!'}else if(wrong>=6){next.result='lose';next.message='Out of attempts! The answer was:'}
+ if(resolved(next)){next.result='win';next.message='Well done! You guessed it!'}else if(wrong>=10){next.result='lose';next.message='Out of attempts! The answer was:'}
  return next;
 }
 function playWhole(s,guess){
  if(s.result||!normalize(guess))return s;
  if(normalize(guess)===normalize(s.answer))return {...s,result:'win',fullWin:true,message:'Amazing! You guessed it!'};
- const wrong=s.wrong+1;return {...s,wrong,result:wrong>=6?'lose':'',message:wrong>=6?'Out of attempts! The answer was:':'Not quite — that uses one attempt.'};
+ const wrong=s.wrong+1;return {...s,wrong,result:wrong>=10?'lose':'',message:wrong>=10?'Out of attempts! The answer was:':'Not quite — that uses one attempt.'};
 }
 function shuffled(list){const a=[...list];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a;}
 const $=id=>document.getElementById(id);const buttons=new Map(),dots=[];const parts=[...document.querySelectorAll('[data-part]')];
@@ -911,7 +911,7 @@ try{storage=window.localStorage}catch(_){}
 const advance= createRotationReader(storage);
 let entry=null,state=null;
 for(const c of alphabet){const b=document.createElement('button');b.type='button';b.textContent=c;b.className='key';b.setAttribute('aria-label','Guess '+c);b.addEventListener('click',()=>guessLetter(c));buttons.set(c,b);$('keyboard').append(b)}
-for(let i=0;i<6;i++){const dot=document.createElement('i');dots.push(dot);$('progress').append(dot)}
+for(let i=0;i<10;i++){const dot=document.createElement('i');dots.push(dot);$('progress').append(dot)}
 function nextWord(){entry=advance();restart()}
 function restart(){state=initial(entry[1]);$('fullguess').value='';render()}
 function guessLetter(c){const n=playLetter(state,c);if(n!==state){state=n;render()}}
@@ -922,7 +922,7 @@ function render(){
  for(const c of word){const t=document.createElement('span');t.className='slot';if(!letter(c)){t.classList.add('punctuation');t.textContent=c}else if(state.used.has(c)||state.result){t.textContent=c;if(state.result==='lose'&&!state.used.has(c))t.classList.add('missed')}else t.textContent='';group.append(t)}$('word').append(group)}
  const spoken=state.answer.split(' ').map(w=>[...w].map(c=>!letter(c)||state.used.has(c)||state.result?c:'blank').join(' ')).join(', next word: ');
  $('word').setAttribute('aria-label',spoken);
- $('attempts').textContent=state.wrong+' of 6 wrong';dots.forEach((d,i)=>d.classList.toggle('used',i<state.wrong));parts.forEach((p,i)=>p.classList.toggle('show',i<state.wrong));
+ $('attempts').textContent=state.wrong+' of 10 wrong';dots.forEach((d,i)=>d.classList.toggle('used',i<state.wrong));parts.forEach((p,i)=>p.classList.toggle('show',i<state.wrong));
  $('status').textContent=state.message+(state.result==='lose'?' '+state.answer:'');$('status').className='status '+state.result;
  for(const [c,b] of buttons){b.disabled=state.used.has(c)||!!state.result;b.className='key'+(state.used.has(c)?(state.answer.includes(c)?' good':' bad'):'')}
  $('fullguess').disabled=!!state.result;$('guessbutton').disabled=!!state.result;
