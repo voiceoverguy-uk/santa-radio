@@ -220,3 +220,41 @@
   .tj-arrival-delivery, .tj-arrival-gift, .tj-arrival-sparkle { animation: none !important; }
   .tj-arrival-gift { opacity: 0; }
 }
+
+
+/* Christmas Eve polish: small trail lights and a transient destination toast. */
+.tj-sleigh-sparkle { animation: tj-sleigh-twinkle 1.8s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
+@keyframes tj-sleigh-twinkle {
+  from { opacity: .35; transform: scale(.75); }
+  to { opacity: .95; transform: scale(1.12); }
+}
+.tj-arrival-celebration {
+  position: absolute;
+  z-index: 4;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: calc(100% - 120px);
+  padding: 9px 16px;
+  text-align: center;
+  border: 1px solid #e6ce86;
+  border-radius: 999px;
+  background: #092b21ed;
+  color: #fff7dc;
+  font: 600 clamp(11px, 1.4vw, 15px)/1.4 inherit;
+  font-size: clamp(11px, 1.4vw, 15px);
+  box-shadow: 0 4px 20px #0005, 0 0 16px #d4af3730;
+  pointer-events: none;
+  animation: tj-arrival-toast 8.5s ease-in-out both;
+}
+@keyframes tj-arrival-toast {
+  0% { opacity: 0; translate: 0 -10px; }
+  9%, 78% { opacity: 1; translate: 0 0; }
+  100% { opacity: 0; translate: 0 -7px; }
+}
+@media (max-width: 520px) {
+  .tj-arrival-celebration { top: 55px; max-width: calc(100% - 24px); padding: 7px 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tj-sleigh-sparkle, .tj-arrival-celebration { animation: none !important; }
+}
