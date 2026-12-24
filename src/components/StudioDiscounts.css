@@ -1,0 +1,11 @@
+.santa-dashboard .studio-discounts form {max-width:none;margin-bottom:0;background:#0a2c22}
+.discount-fields {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:0 16px;align-items:center}
+.discount-fields label,.discount-fields input {min-width:0;box-sizing:border-box;font-size:16px}
+.discount-card,.discount-head {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.discount-card {border-left:4px solid #d6b963;border-radius:9px;background:#08291f;padding:15px 18px;margin:12px 0;line-height:1.85;overflow-wrap:anywhere}
+.discount-card b,.discount-preview {color:#ffe19a;letter-spacing:.05em}
+.discount-preview {font-size:1.35rem;font-weight:700}
+.discount-status {display:inline-block;background:#f8e7ba;color:#3d330e;font-weight:700;padding:1px 10px;border-radius:20px;margin-right:6px;font-size:.85rem}
+.discount-status[data-state=Live]{background:#a5f4c2;color:#124429}
+.studio-discounts [role=alert]{color:#ffd0bf;font-weight:700}
+.santa-dashboard .discount-card button,.santa-dashboard .discount-head button{background:transparent;color:#ffe19a}

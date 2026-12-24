@@ -21,6 +21,7 @@ const sections = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard, anchors: ['stats-overview', 'website-visitors-title'] },
   { id: 'homepage-messages', label: 'HomePage Layout', icon: LayoutDashboard, anchors: [] },
   { id: 'message-maker', label: 'Message Maker', icon: Mail, anchors: messageTools.map(([id]) => id) },
+  { id: 'studio-discounts', label: 'Studio Discounts', icon: Tags, anchors: [] },
   { id: 'vouchers', label: 'Dads & Kids Vouchers', icon: Ticket, anchors: ['voucher-heading'] },
   { id: 'video-stitcher', label: 'Video stitcher', icon: Film, anchors: [] },
   { id: 'demo-videos', label: 'Message demo videos', icon: Film, anchors: ['message-demos'] },
@@ -104,6 +105,7 @@ export function DashboardPane({ id, active, children }) {
 
 export function MessageMakerShortcuts() {
   return <nav className="dashboard-sections__shortcuts" aria-label="Message Maker tools">
+    <a href="#studio-discounts">Discounts</a>
     <a href="#vouchers">Vouchers</a>
     <a href="#demo-videos">Demo videos</a>
     <a href="#video-stitcher">Video stitcher</a>

@@ -6,7 +6,7 @@
   "crons": [
     {
       "path": "/api/studio-eve",
-      "schedule": "*/5 0,20-23 23,24 12 *"
+      "schedule": "* * * * *"
     },
     {
       "path": "/api/santa-studio-email-retry",

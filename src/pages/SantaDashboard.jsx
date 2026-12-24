@@ -1,3 +1,4 @@
+import StudioDiscounts from '../components/StudioDiscounts.jsx';
 import { filteredRequest } from '../lib/requestReview.js';
 import HomeMessageSettings from "../components/HomeMessageSettings.jsx";
 import PlayoutDashboardLauncher from '../components/PlayoutDashboardLauncher.jsx';
@@ -115,6 +116,7 @@ export default function SantaDashboard() {
           <BigStitcher />
           <DadRecordingSupport ownerToken={token.current} />
         </DashboardPanel>
+        <DashboardPanel id="studio-discounts"><StudioDiscounts ownerToken={token.current} /></DashboardPanel>
         <DashboardPanel id="vouchers">
           <FriendVouchers ownerToken={token.current} />
         </DashboardPanel>

@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react';
 
-const code = 'NICELIST10';
-const start = Date.parse('2026-12-24T00:00:00Z');
-const end = Date.parse('2026-12-25T00:00:00Z');
+import { discountPrice, ukTime } from '../lib/studioDiscounts.js';
 
 export default function ChristmasEveOffer() {
-  const [active, setActive] = useState(false);
+  const [offer, setOffer] = useState(null);
+  const code = offer?.code;
   const [copyState, setCopyState] = useState('idle');
   async function copyCode() {
     try {
@@ -22,36 +21,38 @@ export default function ChristmasEveOffer() {
   }, [copyState]);
 
   useEffect(() => {
-    let timer, disposed = false;
+    let timer, expiry, version = 0;
     async function refresh() {
+      const request = ++version;
       clearTimeout(timer);
+      const result = await fetch('/api/studio-eve', {cache:'no-store'})
+        .then(r => r.ok ? r.json() : null).catch(() => null);
+      if (version !== request) return;
       const now = Date.now();
-      if (now >= end) return setActive(false);
-      if (now < start) {
-        if (start - now < 2147483647) timer = setTimeout(refresh, start - now);
-        return;
+      if (result?.active && result.code && result.end > now) {
+        clearTimeout(expiry);
+        setOffer(result);
+        expiry = setTimeout(() => { setOffer(null); refresh(); }, Math.min(result.end-now,2147483647));
+      } else {
+        if (result) setOffer(null);
+        const delay = !result || result.next && result.next <= now ? 15000 : 60000;
+        timer = setTimeout(refresh, Math.min(delay, result?.next > now ? result.next-now : delay));
       }
-      const result = await fetch('/api/studio-eve').then(r => r.json()).catch(() => null);
-      if (disposed) return;
-      clearTimeout(timer);
-      const remaining = end - Date.now();
-      const enabled = result?.active === true && remaining > 0;
-      setActive(enabled);
-      if (remaining > 0) timer = setTimeout(refresh, enabled ? remaining : Math.min(15000, remaining));
     }
     refresh();
     window.addEventListener('pageshow', refresh);
     document.addEventListener('visibilitychange', refresh);
     return () => {
-      disposed = true;
+      version++;
+      clearTimeout(expiry);
       clearTimeout(timer);
       window.removeEventListener('pageshow', refresh);
       document.removeEventListener('visibilitychange', refresh);
     };
   }, []);
-  if (!active) return null;
+  if (!offer) return null;
   return <aside style={{gridColumn:'1 / -1', background:'linear-gradient(110deg,#76112a,#ae1931,#76112a)', color:'#fffaf0', border:'2px solid #eec679', borderRadius:14, padding:'12px 14px', margin:'8px 0 14px', textAlign:'center', font:'600 15px/1.5 system-ui'}}>
-    <div style={{color:'#ffe3a0',fontSize:18}}>❄ Christmas Eve · 10% off ❄</div>
+    <div style={{color:'#ffe3a0',fontSize:18}}>❄ {offer.title} · {offer.percent}% off ❄</div>
     <button type="button" onClick={copyCode} aria-label={`Copy ${code} to clipboard`}
       style={{display:'inline-flex',alignItems:'center',justifyContent:'center',flexWrap:'wrap',gap:10,
         minHeight:44,maxWidth:'100%',margin:'6px auto',padding:'6px 14px',border:0,borderRadius:9,
@@ -63,7 +64,7 @@ export default function ChristmasEveOffer() {
       <input readOnly aria-label="Discount code" value={code} onFocus={event => event.target.select()}
         style={{display:'block',margin:'4px auto',width:'12ch',textAlign:'center',fontSize:16,userSelect:'text'}} />
     </div>}
-    <div>Use at checkout to pay £4.50 instead of £5.</div>
-    <div style={{fontSize:13}}>Ends at midnight UK time on 24 December.</div>
+    <div>Use at checkout to pay {discountPrice(offer.percent)} instead of £5.</div>
+    <div style={{fontSize:13}}>Ends {ukTime(offer.end)} UK time.</div>
   </aside>;
 }
