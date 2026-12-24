@@ -74,7 +74,7 @@
 }
 
 /* TV-screen-sharing help: the button explains native AirPlay and Chrome Cast controls. */
-.family-quiz-menu__tv-button{display:inline-flex;align-items:center;justify-content:center;gap:9px;margin:15px auto 0;padding:11px 22px;border:2px solid #e7cd89;border-radius:999px;background:linear-gradient(180deg,#b1323c,#7d1b29);color:#fff8dd;font:700 1rem/1.3 inherit;cursor:pointer;box-shadow:0 5px 18px #0005}
+.family-quiz-menu__tv-button{display:inline-flex;align-items:center;justify-content:center;gap:9px;margin:15px auto 0;padding:11px 22px;border:2px solid #e7cd89;border-radius:999px;background:linear-gradient(180deg,#b1323c,#7d1b29);color:#fff8dd;font-weight:700;font-size:1rem;line-height:1.3;font-family:inherit;cursor:pointer;box-shadow:0 5px 18px #0005}
 .family-quiz-menu__tv-button:hover,.family-quiz-menu__tv-button:focus-visible{background:#cb3c48;outline-offset:3px}
 .family-quiz-menu__tv-backdrop{position:fixed;inset:0;z-index:2000;display:flex;justify-content:center;align-items:center;padding:20px;background:#06120cce}
 .family-quiz-menu__tv-dialog{position:relative;width:min(690px,100%);max-height:min(88vh,800px);overflow-y:auto;padding:clamp(20px,4vw,34px);border:2px solid #e7ca7d;border-radius:20px;background:#103629;color:#fff8e0;text-align:left;box-shadow:0 25px 80px #000b}
