@@ -98,7 +98,8 @@ export async function listNameRequests(page, q, status = 'outstanding', all = fa
     ) batches GROUP BY request_key
   ) origins ON origins.source_key = santa_name_requests.request_key`;
   const result = await pool.query(`SELECT ${completed ? 'id::text' : 'request_key'} AS id,
-    ${completed ? `returning_requesters AS "returningRequesters", first_creation_at AS "firstCreationAt",
+    ${completed ? `free_requesters AS "freeRequesters", paid_requesters AS "paidRequesters",
+      returning_requesters AS "returningRequesters", first_creation_at AS "firstCreationAt",
       (SELECT count(*)::integer FROM santa_name_request_notifications n
         WHERE n.completion_id=santa_name_request_history.id AND n.notification_kind='available'
           AND n.created_at>now()-interval '90 days') AS "linkedRequesters",` : `CASE WHEN has_paid AND has_free THEN 'both'
@@ -115,7 +116,21 @@ export async function listNameRequests(page, q, status = 'outstanding', all = fa
     FROM ${table} ${sources} WHERE ${where}
     ORDER BY ${completed ? 'recorded_at DESC,id DESC' : 'COALESCE(has_paid,false) DESC,request_count DESC,last_requested_at DESC,request_key'}
     ${all ? '' : 'LIMIT 100 OFFSET $2'}`, all ? [q] : [q, (page - 1) * 100]);
-  return { requests: result.rows, total, page, pageSize: 100, status };
+  const data = { requests: result.rows, total, page, pageSize: 100, status };
+  if (completed && !all) {
+    // Count adults, not names, across the full filtered history. Only active
+    // notification records retain an identity that can be deduplicated.
+    const summary = await pool.query(`SELECT
+      count(DISTINCT n.recipient_key)::int AS linked,
+      (count(DISTINCT n.recipient_key) FILTER (WHERE n.matched_creation))::int AS returned,
+      (count(DISTINCT n.recipient_key) FILTER (WHERE n.matched_free))::int AS free,
+      (count(DISTINCT n.recipient_key) FILTER (WHERE n.matched_paid))::int AS paid
+      FROM santa_name_request_notifications n JOIN santa_name_request_history h ON h.id=n.completion_id
+      WHERE h.deleted_at IS NULL AND strpos(h.request_key,$1)>0
+        AND n.notification_kind='available' AND n.created_at>now()-interval '90 days'`,params);
+    data.returnSummary = summary.rows[0];
+  }
+  return data;
 }
 
 export async function recordNameRequest(key, now = new Date(), pool = databasePool()) {

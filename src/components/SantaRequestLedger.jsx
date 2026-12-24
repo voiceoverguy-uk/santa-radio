@@ -5,6 +5,18 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import '../pages/SantaStaffBrowser.css';
 
+function ReturnSummary({summary}) {
+  if (!summary) return null;
+  const {linked,returned,free,paid} = summary;
+  const rate = linked ? (returned/linked).toLocaleString('en-GB',{style:'percent',maximumFractionDigits:1}) : '—';
+  return <div className="staff-return-summary" role="status">
+    <div><strong>{rate}</strong><span>Requester return rate</span></div>
+    <div><strong>{returned} of {linked}</strong><span>Linked requesters returned</span></div>
+    <div><strong>{free}</strong><span>Created free</span></div>
+    <div><strong>{paid}</strong><span>Created paid</span></div>
+  </div>;
+}
+
 async function checkResponse(response) {
   if (response.ok) return;
   const data = await response.json().catch(() => ({}));
@@ -153,10 +165,14 @@ export default function SantaRequestLedger({ email, onSignOut, ownerToken, embed
           {view === 'outstanding' ? 'Outstanding names' : 'Completed history'}
         </button>)}
       </div>
-      {status === 'completed' && <p className="staff-lede"><strong>Message created</strong> means the same adult email was used to create a free or paid message
-        with the recorded name after completion. Each requester counts once. Matching starts on 24 December 2026
-        and is available for 90 days from the request. Earlier creations cannot be confirmed.
-        A later new request reopens the name in Outstanding; its earlier history remains here. Duplicate retries do not reopen it.</p>}
+      {status === 'completed' && <>
+        {!loading && !error && <ReturnSummary summary={result?.returnSummary} />}
+        <p className="staff-lede">Across all matching pages, each linked adult counts once if they created a message
+          with a requested name after it was recorded. They can appear in both Free and Paid.
+          Only requests from the last 90 days with a linked email count towards the rate.
+          Tracking began on 24 December 2026. Earlier matches may have no type recorded.</p>
+        <p className="staff-lede">Hide from history removes the row from this list and its totals. The recording and emails stay unchanged.</p>
+      </>}
       <div className="staff-toolbar">
         <div className="staff-search"><label htmlFor="request-ledger-search">Search requested names</label>
           <input id="request-ledger-search" type="search" value={query} onChange={event => { setQuery(event.target.value); setPage(1); }}
@@ -166,7 +182,7 @@ export default function SantaRequestLedger({ email, onSignOut, ownerToken, embed
         <button type="button" className="staff-button" onClick={download} disabled={loading || !!error || !result || downloading}>
           {downloading ? 'Downloading…' : 'Download TXT'}</button>
       </div>
-      {notice && <p className="staff-feedback" role="status">{notice} {deleted && <button type="button" disabled={tidying} onClick={()=>tidy(deleted,true)}>Undo deletion</button>}</p>}
+      {notice && <p className="staff-feedback" role="status">{notice} {deleted && <button type="button" disabled={tidying} onClick={()=>tidy(deleted,true)}>Undo hide</button>}</p>}
       {actionError && <p className="staff-error" role="alert">{actionError}</p>}
       {loading && <div className="staff-skeleton" role="status" aria-label="Loading name requests"><div className="staff-loading-row" /></div>}
       {!loading && error && <div className="staff-error" role="alert"><p>{error.message}</p>
@@ -184,7 +200,7 @@ export default function SantaRequestLedger({ email, onSignOut, ownerToken, embed
         <div className="staff-table-wrap"><table className="staff-table">
           <caption className="sr-only">{result.total} entries in the {status} list</caption>
           <thead><tr><th scope="col">First name</th><th scope="col">Requests</th><th scope="col">First requested</th>
-            <th scope="col">Most recent</th>{status === 'completed' && <><th scope="col">Recorded on</th><th scope="col">Requester returned</th></>}<th scope="col">Action</th></tr></thead>
+            {status === 'completed' && <><th scope="col">Recorded on</th><th scope="col">Requester returned</th></>}<th scope="col">Action</th></tr></thead>
           <tbody>{result.requests.map(item => <tr key={item.id}><td>
             <div><CopyRequestedName rapidBatch={item.rapidBatch} name={item.name} source={status === 'completed' ? undefined : item.requestSource || 'unknown'} /></div>
             {item.pronunciationNotes?.map(note => <p key={note}><strong>Pronunciation:</strong> {note}</p>)}
@@ -205,16 +221,21 @@ export default function SantaRequestLedger({ email, onSignOut, ownerToken, embed
             )}
           </td>
             <td className="staff-count">{item.count.toLocaleString('en-GB')}</td>
-            <td>{formatUkDateTime(item.firstRequestedAt)}</td><td>{formatUkDateTime(item.lastRequestedAt)}</td>
+            <td>{formatUkDateTime(item.firstRequestedAt)}</td>
             {status === 'completed' && <>
               <td>{formatUkDateTime(item.recordedAt)}</td>
               <td>{item.returningRequesters > 0
                 ? <div className="staff-return"><strong>✓ Message created</strong>
                     <small>{item.returningRequesters} {item.returningRequesters === 1 ? 'requester' : 'requesters'}</small>
+                    <small className="staff-return-types">
+                      {item.freeRequesters > 0 && <span>Free · {item.freeRequesters}</span>}
+                      {item.paidRequesters > 0 && <span>Paid · {item.paidRequesters}</span>}
+                      {!item.freeRequesters && !item.paidRequesters && 'Type unavailable'}
+                    </small>
                     {item.firstCreationAt && <small>First · {formatUkDateTime(item.firstCreationAt)}</small>}</div>
                 : <span className="staff-no-return">{item.linkedRequesters ? 'No match yet' : 'Unavailable'}</span>}</td>
             </>}
-            <td>{status === 'completed' ? <div><button type="button" className="staff-button" disabled={tidying} onClick={()=>tidy(item)}>Delete from history</button></div> : <button className="staff-button" type="button"
+            <td>{status === 'completed' ? <div><button type="button" className="staff-button" disabled={tidying} onClick={()=>tidy(item)}>Hide from history</button></div> : <button className="staff-button" type="button"
               aria-label={`Mark ${item.name} recorded`} disabled={pending.includes(item.name)} onClick={() => record(item.name)}>
               {pending.includes(item.name) ? 'Saving…' : 'Send email'}</button>}</td></tr>)}</tbody>
         </table></div>

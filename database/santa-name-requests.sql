@@ -81,3 +81,9 @@ UPDATE santa_name_request_notifications n SET completion_id=(
   WHERE h.request_key=n.request_key AND h.recorded_at>=n.created_at
   ORDER BY h.recorded_at,h.id LIMIT 1
 ) WHERE n.completion_id IS NULL AND n.notification_kind='available' AND n.state<>'waiting';
+
+-- Creation type comes from the successful renderer, not the request source.
+ALTER TABLE santa_name_request_notifications ADD COLUMN IF NOT EXISTS matched_free boolean NOT NULL DEFAULT false;
+ALTER TABLE santa_name_request_notifications ADD COLUMN IF NOT EXISTS matched_paid boolean NOT NULL DEFAULT false;
+ALTER TABLE santa_name_request_history ADD COLUMN IF NOT EXISTS free_requesters integer NOT NULL DEFAULT 0;
+ALTER TABLE santa_name_request_history ADD COLUMN IF NOT EXISTS paid_requesters integer NOT NULL DEFAULT 0;
