@@ -8,6 +8,7 @@ const EMPTY={title:'',label:'',linkURL:'https://www.santaradio.co.uk/'};
 export default function AppPromotionManager({ownerToken}) {
  const [data,setData]=useState(null),[selected,setSelected]=useState(null),[fields,setFields]=useState(EMPTY);
  const [file,setFile]=useState(null),[preview,setPreview]=useState(''),[busy,setBusy]=useState(false),[notice,setNotice]=useState(''),[error,setError]=useState('');
+ const [original,setOriginal]=useState(null);
  const [workAround,setWorkAround]=useState(false);
  const [start,setStart]=useState('');
  const [end,setEnd]=useState('');
@@ -43,14 +44,15 @@ export default function AppPromotionManager({ownerToken}) {
    if(action==='upload'){
     if(!file)throw Error('Choose a banner image first.');
     response=await fetch(`/api/app-promotions?${new URLSearchParams(fields)}`,{method:'POST',headers:{...headers,'Content-Type':file.type},body:file,signal:AbortSignal.timeout(30000)});
-   }else response=await fetch('/api/app-promotions',{method:'PATCH',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify({action,id:selected,revision:item?.revision,liveRevision:data?.live.revision,...fields,targets,start,end,workAround:action==='schedule' && workAround}),signal:AbortSignal.timeout(15000)});
+   }else response=await fetch('/api/app-promotions',{method:'PATCH',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify({action,id:selected,revision:item?.revision,liveRevision:data?.live.revision,...fields,targets,start,end,original:action==='schedule' && original || undefined,workAround:action==='schedule' && workAround}),signal:AbortSignal.timeout(15000)});
    const result=await response.json();if(!response.ok)throw Error(result.error||'Could not save the banner.');
    if(runID!==generation.current)return;
    setData(result);
+   if(action!=='edit')setOriginal(null);
    if(action==='upload'){const saved=result.items[0];setSelected(saved.id);setFields({title:saved.title,label:saved.label,linkURL:saved.linkURL});setFile(null);}
    if(action==='schedule'||action==='cancel'){
     setWorkAround(false);
-    setNotice((action==='schedule'?'Schedule saved for ':'Schedule cancelled for ')+audience);
+    setNotice((action==='schedule'?(original?'Booking updated for ':'Schedule saved for '):'Schedule cancelled for ')+audience);
     setTargets([]);
    } else if (['publish','off','default'].includes(action)) {
     const message={publish:'Banner published',off:'Promotions turned off',default:'Welcome design restored'};
@@ -66,6 +68,7 @@ export default function AppPromotionManager({ownerToken}) {
   const first=booking||list[0];
   const group=list.filter(slot=>slot.start===first.start && slot.end===first.end);
   const load=booking || group.length===list.length;
+  setOriginal(load && first ? {start:first.start,end:first.end} : null);
   setStart(load && first ? first.start : '');
   setEnd(load && first ? first.end : '');
   setTargets(load?group.map(slot=>slot.app):[]);
@@ -80,13 +83,17 @@ export default function AppPromotionManager({ownerToken}) {
  const future=id=>new Set(scheduled(id).filter(slot=>!active(slot)).map(slot=>slot.app)).size;
  const current=id=>keys.filter(key=>live?.[key]?.id===id);
  const matches=slot=>slot.banner.id===selected && slot.start===start && slot.end===end;
- const conflicts=bookings.filter(slot=>targets.includes(slot.app)&&slotWarning(slot,selected,start,end));
+ const isOriginal=slot=>original && slot.banner.id===selected && slot.start===original.start && slot.end===original.end;
+ const conflicts=bookings.filter(slot=>!isOriginal(slot)&&targets.includes(slot.app)&&slotWarning(slot,selected,start,end));
  const schedulePreview=workAround && start && end>start ? targets.map(app=>({
   app,gaps:freeSlots(bookings.filter(slot=>slot.app===app),start,end)
  })) : [];
  const reason=!item||file?'Choose a saved banner.':dirty?'Save the banner details first.':
    !targets.length?'Select at least one app.':!start||!end?'Enter a start and end time.':
    end<=start?'End must be after start.':Date.parse(end+'Z')<=Date.now()?'End must be in the future.':
+   original && targets.some(app=>!bookings.some(slot=>slot.app===app && isOriginal(slot)))?'Select only apps with this booking, or create a new booking.':
+   original && start===original.start && end===original.end?'Change the start or end time to update this booking.':
+   original && conflicts.length?'Choose times that leave other bookings in place.':
    schedulePreview.some(row=>!row.gaps.length)?'Choose another time or deselect fully booked apps.':
    !workAround && conflicts.length?'Choose a free time or work around existing bookings.':'';
  useEffect(()=>{
@@ -133,7 +140,7 @@ export default function AppPromotionManager({ownerToken}) {
      {future(row.id)>0 && <span className="banner-state upcoming"><Clock size={16}/> Scheduled</span>}
 
     </button>)}
-    <button disabled={busy} onClick={()=>{setTargets([]);setStart('');setEnd('');setSelected(null);setFile(null);setFields(EMPTY);setNotice('');}}>+ New banner</button>
+    <button disabled={busy} onClick={()=>{setTargets([]);setStart('');setEnd('');setOriginal(null);setWorkAround(false);setSelected(null);setFile(null);setFields(EMPTY);setNotice('');}}>+ New banner</button>
    </div>
    {item && groups.filter(g=>g.slot.banner.id===selected).length>1 && <div className="app-promotions__actions">
      {groups.filter(g=>g.slot.banner.id===selected).map(({slot,apps})=>
@@ -160,10 +167,13 @@ export default function AppPromotionManager({ownerToken}) {
      <label>Start<input type="datetime-local" value={start} onChange={e=>setStart(e.target.value)}/></label>
      <label>End<input type="datetime-local" value={end} onChange={e=>setEnd(e.target.value)}/></label>
      </div>
-     <label style={{display:'flex',alignItems:'center',gap:8}}>
+     {original ? <div>
+      <strong>Editing · {slotTime(original)}</strong>{' '}
+      <button type="button" onClick={()=>{setOriginal(null);setStart('');setEnd('');}}>New booking</button>
+     </div> : <label style={{display:'flex',alignItems:'center',gap:8}}>
       <input type="checkbox" style={{width:'auto'}} checked={workAround} onChange={e=>setWorkAround(e.target.checked)}/>
       Work around existing bookings
-     </label>
+     </label>}
      {schedulePreview.map(({app,gaps})=><div key={app}>
       <strong>{APPS[app]}</strong>
       {gaps.map(gap=><div key={gap.start}>Add · {slotTime(gap)}</div>)}
@@ -174,9 +184,10 @@ export default function AppPromotionManager({ownerToken}) {
        {conflicts.map(slot=><div key={slot.app+slot.start}><strong>{slotWarning(slot,selected,start,end)} · {APPS[slot.app]}</strong> — {slot.banner.title} · {slotTime(slot)}</div>)}
      </div>}
      <p role="status">{reason || 'Ready to schedule '+item.title+' for '+audience}</p>
-     <button type="button" disabled={!!reason} onClick={()=>void run('schedule')}>Save schedule</button>
+     <button type="button" disabled={!!reason} onClick={()=>void run('schedule')}>{original?'Update booking':'Save schedule'}</button>
      <button type="button" disabled={!targets.length||targets.some(key=>!bookings.some(slot=>slot.app===key&&matches(slot)))} onClick={()=>void run('cancel')}>Cancel selected booking</button>
     </div></div>
+    <details><summary>More options</summary>
     <p>Immediate changes end an active schedule. Future schedules stay in place.</p>
     <button disabled={item?.builtIn||!item||dirty||!!file||!targets.length} onClick={()=>void run('publish')}>
      {audience ? `Publish to ${audience}` : 'Publish saved design'}
@@ -185,11 +196,12 @@ export default function AppPromotionManager({ownerToken}) {
      <button disabled={!targets.length} onClick={()=>void run('off')}>Turn off banners{audience && ` for ${audience}`}</button>
      <button disabled={!targets.length} onClick={()=>void run('default')}>Restore default{audience && ` for ${audience}`}</button>
     </div>
+    </details>
    </fieldset>
    <form onSubmit={event=>{event.preventDefault();void run(file?'upload':'edit');}}>
     <fieldset disabled={busy||item?.builtIn}>
      <legend>{selected?'Saved banner details':'Add a banner to your library'}</legend>
-     <label>Banner image (PNG, JPEG or WebP, up to 4 MB)<input type="file" accept="image/png,image/jpeg,image/webp" onChange={event=>{const next=event.target.files?.[0];if(!next)return;if(next.size>4*1024*1024){setError('Choose an image under 4 MB.');return;}setTargets([]);setStart('');setEnd('');setSelected(null);setFile(next);setError('');}}/></label>
+     <label>Banner image (PNG, JPEG or WebP, up to 4 MB)<input type="file" accept="image/png,image/jpeg,image/webp" onChange={event=>{const next=event.target.files?.[0];if(!next)return;if(next.size>4*1024*1024){setError('Choose an image under 4 MB.');return;}setTargets([]);setStart('');setEnd('');setOriginal(null);setWorkAround(false);setSelected(null);setFile(next);setError('');}}/></label>
      <p><strong>Recommended size: 1920 × 800 pixels (2.4:1).</strong> Minimum 960 × 400. Keep text large and away from the edges.</p>
      <label>Library title<input value={fields.title} maxLength={100} required onChange={e=>setFields({...fields,title:e.target.value})} placeholder="Black Friday 50% off"/></label>
      <label>Link when tapped<input type="url" value={fields.linkURL} required onChange={e=>setFields({...fields,linkURL:e.target.value})}/></label>

@@ -127,11 +127,19 @@ export async function publishPromotion(body,pool=databasePool()) {
   for (const app of new Set(targets)) {
    const list=schedules[app].filter(slot=>Date.parse(slot.end+'Z')>now);
    if(body.action==='schedule'){
+    let banner=campaign;
+    if(body.original!==undefined){
+     if(body.workAround===true)throw promotionError('Edit a booking or create a new schedule separately.');
+     const index=list.findIndex(slot=>slot.banner.id===body.id && slot.start===body.original?.start && slot.end===body.original?.end);
+     if(index<0)throw promotionError('The original booking was not found on every selected app. Reload and select it again.',409);
+     // Moving a booking retains its published design, including any per-app snapshot.
+     banner=list.splice(index,1)[0].banner;
+    }
     if(body.workAround!==true && list.some(slot=>slot.start<body.end && body.start<slot.end))
      throw promotionError('Time clash. Cancel the existing booking first or choose another time.',409);
     const gaps=freeSlots(list,body.start,body.end,now);
     if(!gaps.length)throw promotionError('No free time on a selected app. Review the schedule.',409);
-    for(const gap of gaps)list.push({...gap,banner:campaign});
+    for(const gap of gaps)list.push({...gap,banner});
     schedules[app]=list.sort((a,b)=>a.start.localeCompare(b.start));
    }else if(body.action==='cancel'){
     const index=list.findIndex(slot=>slot.start===body.start && slot.end===body.end && slot.banner.id===body.id);

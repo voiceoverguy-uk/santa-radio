@@ -21,7 +21,7 @@ try {
    if(u.pathname==='/api/message-statistics')return r.fulfill({json:{names:[],requests:[],daily:[],allTime:{creations:0,downloads:0,listens:0,shares:0},votes:[],nameNotifications:[]}});
    if(u.pathname==='/api/app-promotions'){
     if(r.request().method()==='PATCH')saved=r.request().postDataJSON();
-    return r.fulfill({json:{items:[item],live:{revision:1,apps,schedules}}});
+    return r.fulfill({json:{items:[item,{...item,...slot.banner,builtIn:true}],live:{revision:1,apps,schedules}}});
    }
    return u.pathname.startsWith('/api/')?r.abort():r.continue();
   });
@@ -68,6 +68,18 @@ try {
   await page.getByText(/Schedule saved for/).waitFor();
   assert.equal(saved.targets.length,3);
   assert.equal(saved.start,'2026-12-25T08:00');
+  await page.locator('.app-promotions__library button').nth(1).click();
+  const update=page.getByText('Update booking',{exact:true});
+  assert.ok(await update.isDisabled());
+  await dates.first().fill('2026-12-24T11:58');
+  await dates.last().fill('2026-12-24T14:03');
+  assert.ok(await page.getByText(/Turn off banners/).isHidden());
+  await update.click();
+  await page.getByText(/Booking updated for/).waitFor();
+  assert.deepEqual(saved.original,{start:slot.start,end:slot.end});
+  assert.equal(saved.targets.length,3);
+  assert.equal(saved.start,'2026-12-24T11:58');
+  assert.equal(saved.end,'2026-12-24T14:03');
   console.log('Dashboard passed: overlap blocked, later booking submitted for all three apps');
  } finally {await browser.close();}
 } finally {server.httpServer.close();}

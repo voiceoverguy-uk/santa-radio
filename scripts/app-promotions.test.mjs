@@ -91,6 +91,22 @@ if(process.env.PROMOTION_PGLITE_MODULE) test('library, publication snapshots, dr
   slot.liveRevision++;
   await assert.rejects(()=>publishPromotion({...slot,start:'2026-12-24T13:00'},pool),/clash/);
   for(const app of targets)assert.equal((await promotionLibrary(pool)).live.schedules[app].length,2);
+  const original={start:'2026-12-24T12:00',end:'2026-12-24T14:00'};
+  const extended={start:'2026-12-24T11:58',end:'2026-12-24T14:03'};
+  const move={...slot,id:'bb202612-2400-4000-8000-000000000026',original,...extended};
+  await assert.rejects(()=>publishPromotion({...move,end:slot.end},pool),/clash/);
+  await assert.rejects(()=>publishPromotion({...move,original:extended},pool),/original booking/);
+  await publishPromotion(move,pool);
+  slot.liveRevision++;
+  const moved=(await promotionLibrary(pool)).live.schedules;
+  for(const app of targets){
+   assert.equal(moved[app].length,2);
+   assert.equal(moved[app][0].start,extended.start);
+   assert.equal(moved[app][0].end,extended.end);
+   assert.equal(moved[app][0].banner.id,move.id);
+  }
+  await publishPromotion({...move,original:extended,...original,liveRevision:slot.liveRevision},pool);
+  slot.liveRevision++;
   const eve={...slot,workAround:true,start:'2026-12-24T02:00',end:'2026-12-25T00:00'};
   await publishPromotion(eve,pool);
   await assert.rejects(()=>publishPromotion(eve,pool),/changed/);
