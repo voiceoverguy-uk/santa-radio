@@ -53,6 +53,44 @@ function pageBusy(usedForms) {
   });
 }
 
+const eveStart = Date.parse('2026-12-24T00:00:00Z');
+const eveEnd = Date.parse('2026-12-25T00:00:00Z');
+
+function VideoOfferCopy() {
+  const [discounted, setDiscounted] = useState(false);
+  const amount = kidsMessageAmount();
+  useEffect(() => {
+    let timer, version = 0;
+    async function checkOffer() {
+      const id = ++version;
+      clearTimeout(timer);
+      setDiscounted(false);
+      if (Date.now() < eveStart || Date.now() >= eveEnd || document.hidden) return;
+      const offer = await fetch('/api/studio-eve', { cache: 'no-store' })
+        .then(response => response.ok ? response.json() : null).catch(() => null);
+      if (id !== version || !offer?.active || offer.code !== 'NICELIST10' || offer.percent !== 10) return;
+      const remaining = Math.min(eveEnd, offer.end) - Date.now();
+      if (remaining > 0) {
+        setDiscounted(true);
+        timer = setTimeout(() => setDiscounted(false), remaining);
+      }
+    }
+    checkOffer();
+    document.addEventListener('visibilitychange', checkOffer);
+    window.addEventListener('pageshow', checkOffer);
+    return () => {
+      version++;
+      clearTimeout(timer);
+      document.removeEventListener('visibilitychange', checkOffer);
+      window.removeEventListener('pageshow', checkOffer);
+    };
+  }, []);
+  return <>
+    <strong>Get a personalised Santa video for {priceLabel(discounted ? Math.round(amount * 0.9) : amount)} →</strong>
+    {discounted && <span>Christmas Eve only · 10% off with <b>NICELIST10</b> at checkout</span>}
+  </>;
+}
+
 function OfferDialog({ onClose }) {
   const dialog = useRef(null);
   const close = () => {
@@ -122,7 +160,7 @@ function OfferDialog({ onClose }) {
       <p id="santa-offer-description">Make their Christmas magical with a recorded greeting featuring their name.</p>
       <SantaMessageAccessForm variant="offer" onAccepted={close} onPrivacyNavigate={close}>
         <Link className="santa-offer-video" to={BESPOKE_MESSAGES_PATH} onClick={close}>
-          <strong>Get a personalised Santa video for {priceLabel(kidsMessageAmount())} →</strong>
+          <VideoOfferCopy />
           <span>Santa celebrates their achievements, too. Includes a Nice List certificate.</span>
         </Link>
       </SantaMessageAccessForm>

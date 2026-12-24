@@ -15,8 +15,8 @@ test.beforeEach(async ({page}) => {
   });
 });
 
-async function open(page) {
-  await page.clock.install();
+async function open(page, time) {
+  await page.clock.install(time ? {time:new Date(time)} : {});
   await page.goto('/apps',{waitUntil:'domcontentloaded'});
   await expect(page.locator('.navbar')).toBeVisible();
   await page.clock.runFor(18000);
@@ -28,7 +28,7 @@ async function open(page) {
 
 test('video link opens the paid offers without submitting the free form',async ({page})=>{
   await page.setViewportSize({width:375,height:720});
-  const dialog = await open(page);
+  const dialog = await open(page, '2026-12-25T00:01:00Z');
   const link=dialog.getByRole('link',{name:/personalised Santa video for £5/});
   await expect(link).toBeVisible();
   expect(await dialog.evaluate(d=>d.scrollWidth<=d.clientWidth+1)).toBeTruthy();
@@ -54,4 +54,27 @@ test.describe('tracker',()=>{
   await page.getByText('Have an access code?',{exact:true}).first().click();
   await expect(page.locator('[name=accessCode]').first()).toBeVisible();
 });
+});
+
+test('Christmas Eve video price and code expire even while the popup stays open',async ({page})=>{
+  await page.setViewportSize({width:375,height:720});
+  await page.route('**/api/studio-eve',route=>route.fulfill({json:{
+    active:true,code:'NICELIST10',percent:10,end:Date.parse('2026-12-25T00:00:00Z')
+  }}));
+  const dialog=await open(page,'2026-12-24T23:59:00Z');
+  const link=dialog.locator('.santa-offer-video');
+  await expect(link).toContainText('£4.50');
+  await expect(link).toContainText('10% off with NICELIST10 at checkout');
+  expect(await dialog.evaluate(d=>d.scrollWidth<=d.clientWidth+1)).toBeTruthy();
+  await page.clock.runFor(45000);
+  await expect(link).toContainText('£5');
+  await expect(link).not.toContainText('NICELIST10');
+  await expect(dialog).toBeVisible();
+});
+
+test('an inactive Christmas Eve offer keeps the regular price',async ({page})=>{
+  await page.route('**/api/studio-eve',route=>route.fulfill({json:{active:false}}));
+  const dialog=await open(page,'2026-12-24T12:00:00Z');
+  await expect(dialog.locator('.santa-offer-video')).toContainText('£5');
+  await expect(dialog).not.toContainText('NICELIST10');
 });
