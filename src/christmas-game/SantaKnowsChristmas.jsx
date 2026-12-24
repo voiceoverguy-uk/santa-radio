@@ -10,6 +10,31 @@ import { films } from './films.js';
 import { questionWording } from './question-wording.js';
 import './santa-knows-christmas.css';
 
+// Matches the existing Stripe promotion code and coupon expiry (UK winter time).
+const PRIZE_EXPIRES_AT = Date.parse('2026-12-25T23:59:00Z');
+
+function usePrizeAvailable() {
+  const [prizeAvailable, setPrizeAvailable] = useState(() => Date.now() < PRIZE_EXPIRES_AT);
+  useEffect(() => {
+    let timer;
+    function refresh() {
+      window.clearTimeout(timer);
+      const remaining = PRIZE_EXPIRES_AT - Date.now();
+      setPrizeAvailable(remaining > 0);
+      if (remaining > 0) timer = window.setTimeout(refresh, Math.min(remaining, 2147483647));
+    }
+    refresh();
+    window.addEventListener('focus', refresh);
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('focus', refresh);
+      document.removeEventListener('visibilitychange', refresh);
+    };
+  }, []);
+  return prizeAvailable && Date.now() < PRIZE_EXPIRES_AT;
+}
+
 async function trackRound(action, eventId, title) {
   await fetch('/api/message-statistics', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -45,6 +70,7 @@ function MoviesWatched() {
 }
 
 export default function SantaKnowsChristmas() {
+  const prizeAvailable = usePrizeAvailable();
   const [arrival] = useState(() => vaultTransfer.current);
   const [category, setCategory] = useState(arrival?.category ?? 'film');
   const game = peopleGames[category];
@@ -235,7 +261,7 @@ export default function SantaKnowsChristmas() {
 
         {(phase === 'ready' || sealing) && <>
           <h2 ref={heading} tabIndex={-1}>{round === 1 ? 'Can you stump Santa?' : round === 3 ? 'One apiece! Time for the decider.' : winner === 'player' ? 'Nice win! Right, my turn to try for a point…' : 'Got that one! Can you stump me this time?'}</h2>
-          {round === 1 && <p className="christmas-study__challenge">{MAX_QUESTIONS} questions. One guess. Beat Santa twice to win a discount code for 20% off a bespoke Santa&nbsp;message.</p>}
+          {round === 1 && <p className="christmas-study__challenge">{MAX_QUESTIONS} questions. One guess. {prizeAvailable ? <>Beat Santa twice to win a discount code for 20% off a bespoke Santa&nbsp;message. Offer ends 11:59pm GMT on Christmas Day; first-time transaction eligibility applies.</> : <>Beat Santa twice to win the match.</>}</p>}
           <form onSubmit={event => { event.preventDefault(); startRound(); }}>
             <GameCategory value={category} disabled={sealed || pending} onChange={value => { setCategory(value); setSecret(''); }} />
             <label htmlFor="christmas-secret">{category === 'film' ? 'Which Christmas film are you thinking of?' : category === 'actor' ? 'Which Christmas film actor are you thinking of?' : 'Which Christmas film character are you thinking of?'}</label>
@@ -301,11 +327,12 @@ export default function SantaKnowsChristmas() {
         {phase === 'result' && <>
           <h2 ref={heading} tabIndex={-1}>{matchWinner === 'player' ? 'You beat Santa!' : matchWinner === 'santa' ? 'Santa wins the match!' : winner === 'player' ? 'You stumped Santa!' : 'Santa got it!'}</h2>
           {guess && <p>Santa guessed <strong>{describe(guess)}</strong>.</p>}
-          {matchWinner === 'player' && <div className="christmas-study__reward">
-            <p>Use your code at checkout for 20% off a bespoke Santa&nbsp;message.</p>
+          {matchWinner === 'player' && prizeAvailable && <div className="christmas-study__reward">
+            <p>Use your code at checkout for 20% off a bespoke Santa&nbsp;message. Offer ends 11:59pm GMT on Christmas Day; first-time transaction eligibility applies.</p>
             <strong className="christmas-study__voucher-code">ELFDISCOUNT20</strong>
             <a href="/#bespoke-santa-messages">Choose a message for the kids or Dad →</a>
           </div>}
+          {matchWinner === 'player' && !prizeAvailable && <p>You’ve earned bragging rights at the North Pole!</p>}
           {winner === 'player' && !matchWinner && <p>{reaction}</p>}
           <button type="button" className="christmas-study__next" onClick={() => resetRound(Boolean(matchWinner))}>
             {matchWinner ? 'Play a new match' : 'Next round'}
