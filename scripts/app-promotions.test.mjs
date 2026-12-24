@@ -91,6 +91,22 @@ if(process.env.PROMOTION_PGLITE_MODULE) test('library, publication snapshots, dr
   slot.liveRevision++;
   await assert.rejects(()=>publishPromotion({...slot,start:'2026-12-24T13:00'},pool),/clash/);
   for(const app of targets)assert.equal((await promotionLibrary(pool)).live.schedules[app].length,2);
+  const eve={...slot,workAround:true,start:'2026-12-24T02:00',end:'2026-12-25T00:00'};
+  await publishPromotion(eve,pool);
+  await assert.rejects(()=>publishPromotion(eve,pool),/changed/);
+  slot.liveRevision++;
+  await assert.rejects(()=>publishPromotion({...eve,liveRevision:slot.liveRevision},pool),/No free time/);
+  const saved=(await promotionLibrary(pool)).live.schedules;
+  for(const app of targets)assert.deepEqual(saved[app].map(s=>[s.start,s.end]),[
+   [eve.start,'2026-12-24T12:00'],['2026-12-24T12:00','2026-12-24T14:00'],
+   ['2026-12-24T14:00',eve.end],[slot.start,slot.end]
+  ]);
+  for(const time of ['11:59','14:00','23:59']){
+   now=Date.parse('2026-12-24T'+time+'Z');
+   for(const app of targets)assert.ok((await publicPromotion(app,pool)).imageURL.endsWith(b.id));
+  }
+  now=Date.parse(eve.end+'Z');
+  assert.equal((await publicPromotion('christmasRadio',pool)).label,'Changed draft');
   now=Date.parse('2026-12-24T12:00Z');
   for(const app of targets)assert.match((await publicPromotion(app,pool)).label,/Kamara/);
   now=Date.parse('2026-12-25T08:00Z');
