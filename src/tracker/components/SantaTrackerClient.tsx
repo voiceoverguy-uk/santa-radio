@@ -12,6 +12,7 @@ import {
   getDefaultPreviewState,
 } from "@/lib/santaPreview";
 import SantaMap from "./SantaMap";
+import { loadTrackerStages } from "../lib/trackerStageSettings";
 import SantaStats from "./SantaStats";
 import SantaStory from "./SantaStory";
 import SantaTimeline from "./SantaTimeline";
@@ -65,6 +66,7 @@ function SantaTrackerInner({ showPreview = false, heading, introCopy, mapOnly = 
 
   useEffect(() => {
     setMounted(true);
+    void loadTrackerStages().then(() => setEffectiveTime(current => current ? new Date(current.getTime()) : current));
     const postcardPreview = showPreview && new URLSearchParams(window.location.search).get("postcards") === "1";
     const initialPreview = postcardPreview ? activatePreview("route-start", 0) : showPreview ? loadPreviewState() : getDefaultPreviewState();
     setPreviewState(initialPreview);
