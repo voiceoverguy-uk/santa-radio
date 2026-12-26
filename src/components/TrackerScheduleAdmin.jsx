@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { getPostcardSeason } from '../tracker/lib/postcardSeason';
 import { getCumulativeRestActivities } from '../tracker/lib/seasonalStats';
+import { getSantaStops } from '../tracker/data/santaRouteStops';
 import { DEFAULT_TRACKER_STAGES, applyTrackerStages } from '../tracker/lib/trackerStageSettings';
 
 const ukFormat = new Intl.DateTimeFormat('en-GB', {
@@ -102,12 +103,13 @@ export default function TrackerScheduleAdmin({ownerToken}) {
     : currentStage === 'rest' ? 'New Year celebrations'
     : currentStage === 'party' ? 'New Year recovery' : 'Holiday adventures';
 
+  const plannedStopCount = getSantaStops(year).length;
   const end = utcTime(year, 12, 25, 11, 20);
   const stages = [
     ['Holiday adventures', `2 Jan – ${settings.researchDay-1} Nov`, 'Off-season trips. Christmas in July is included.'],
     ['Route research', `${settings.researchDay} Nov – ${settings.preparationDay-1} Dec`, 'Random research destinations; December may include a return to the North Pole.'],
     ['Final preparations', `${settings.preparationDay} Dec – 24 Dec, 10:00 UTC`, 'The sleigh is prepared at the North Pole.'],
-    ['Christmas deliveries', '24 Dec, 10:00 – 25 Dec, 11:20 UTC', 'Fixed annual window — 290 estimated destinations.'],
+    ['Christmas deliveries', '24 Dec, 10:00 – 25 Dec, 11:20 UTC', `Fixed annual window — ${plannedStopCount} estimated destinations.`],
     ['Back at the grotto', `25 Dec, 11:20 UTC – 31 Dec, ${pad(settings.newYearStartHour)}:00 local`, 'Resting activities continue to accumulate globally from the fixed completion time.'],
     ['New Year celebrations', `31 Dec, ${pad(settings.newYearStartHour)}:00 – 1 Jan, ${pad(settings.newYearEndHour)}:00 local`, 'Changes according to the visitor’s local device timezone.'],
     ['New Year recovery', `1 Jan, ${pad(settings.newYearEndHour)}:00 – end of day local`, 'Recovering before the next off-season begins on 2 January.'],
@@ -123,7 +125,7 @@ export default function TrackerScheduleAdmin({ownerToken}) {
       <p>SANTA TRACKER OPERATIONS</p>
       <h2 id="tracker-calendar-heading">Annual stage calendar</h2>
     </header>
-    <p>This calendar reflects the actual seasonal logic. Christmas delivery times and the 290-stop route are permanently locked. New Year celebrations use the viewer’s local clock.</p>
+    <p>This calendar reflects the actual seasonal logic. Christmas delivery times and the delivery route is permanently locked. New Year celebrations use the viewer’s local clock.</p>
     <div role="status" aria-live="off" style={{padding:'18px',border:'1px solid #c59e4d',borderRadius:14,background:'#0d2d24',color:'#fff9e7',margin:'16px 0 24px'}}>
       <div style={{fontSize:12,textTransform:'uppercase',letterSpacing:'0.1em',color:'#e6ce86'}}>Current tracker stage</div>
       <h3 style={{margin:'8px 0',color:'#fff9e7'}}>{stageInfo[currentStage]?.[0] || 'Santa Tracker'}</h3>
@@ -138,7 +140,7 @@ export default function TrackerScheduleAdmin({ownerToken}) {
     </label>
     <div style={{overflowX:'auto'}}>
       <table><thead><tr><th scope="col">Stage</th><th scope="col">When</th><th scope="col">What happens</th></tr></thead>
-        <tbody>{stages.map(([name,when,description])=><tr key={name}><th scope="row">{name === 'Christmas deliveries' ? <>🔒 {name}<small style={{display:'block'}}>Locked · 290 stops</small></> : name}</th><td>{when}</td><td>{description}</td></tr>)}</tbody>
+        <tbody>{stages.map(([name,when,description])=><tr key={name}><th scope="row">{name === 'Christmas deliveries' ? <>🔒 {name}<small style={{display:'block'}}>Locked · {plannedStopCount} stops for {year}</small></> : name}</th><td>{when}</td><td>{description}</td></tr>)}</tbody>
       </table>
     </div>
     <h3>Post-Christmas activity projections</h3>
@@ -151,7 +153,7 @@ export default function TrackerScheduleAdmin({ownerToken}) {
     <p>Annual fixed delivery start: <strong>24 December at 10:00 UTC</strong>. Estimated finish: <strong>25 December at 11:20 UTC</strong>. Both are locked in code and cannot be accidentally altered.</p>
     <section style={{border:'1px solid #b89350',borderRadius:12,padding:16,margin:'20px 0'}}>
       <h3>Seasonal schedule settings</h3>
-      <p>Only non-delivery dates can be changed. The Christmas delivery window and 290-stop route are locked. Changes are global and apply annually to the website; app builds may need a corresponding update.</p>
+      <p>Only non-delivery dates can be changed. The Christmas delivery window and annual itinerary are locked. Changes are global and apply annually to the website; app builds may need a corresponding update.</p>
       {failure&&<p role="alert">{failure}</p>}{message&&<p role="status">{message}</p>}
       {!storageReady&&<p>Editing is unavailable until the tracker-stage-settings database table has been installed. No changes can be saved yet.</p>}
       {!editing ? <button type="button" disabled={busy||!storageReady||!ownerToken} onClick={()=>{setDraft({...settings});setEditing(true);}}>Edit unlocked stages</button> :
