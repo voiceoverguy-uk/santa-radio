@@ -4,7 +4,7 @@ import { formatUtcDateTime } from '../../lib/ukDates.js';
 
 import { useState, useCallback, useId } from "react";
 import { Play, Pause, SkipForward, RotateCcw, Eye, EyeOff } from "lucide-react";
-import { santaStops } from "@/data/santaRouteStops";
+import { getSantaStops } from "@/data/santaRouteStops";
 import {
   type PreviewState,
   type JumpTarget,
@@ -178,8 +178,8 @@ export default function SantaPreviewPanel({
                       value={previewState.jumpTarget?.startsWith("city:") ? previewState.jumpTarget : ""}
                       onChange={event => { if (event.target.value) handleJump(event.target.value as JumpTarget); }}
                     >
-                      <option value="">Choose one of {santaStops.length} stops</option>
-                      {santaStops.map(stop => <option key={stop.id} value={`city:${stop.id}`}>{stop.name}</option>)}
+                      <option value="">Choose one of {getSantaStops(new Date().getUTCFullYear()).length} stops</option>
+                      {getSantaStops(new Date().getUTCFullYear()).map(stop => <option key={stop.id} value={`city:${stop.id}`}>{stop.name}</option>)}
                     </select>
                   </label>
                 </div>
