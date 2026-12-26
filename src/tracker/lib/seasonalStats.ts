@@ -37,7 +37,7 @@ const metrics = {
 const REST_RATES_PER_HOUR = {
   thanks: 160,
   specials: 0.22,
-  naps: 0.043,
+  naps: 0.1,
   biscuits: 2.5,
   cocoa: 1.6,
 } as const;
