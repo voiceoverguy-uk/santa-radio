@@ -1,4 +1,5 @@
 import { getDeviceDateParts, getNewYearCity, getRestCaption, getPreparationCaption, getNewYearCaption, isNewYearCelebration } from "./postChristmas";
+import { readTrackerStages } from "./trackerStageSettings";
 import {
   santaStops,
   TRACKER_CONSTANTS,
@@ -87,11 +88,12 @@ export function isHolidaySeason(now: Date): boolean {
 export function isRouteResearchSeason(now: Date): boolean {
   const month = now.getUTCMonth();
   const day = now.getUTCDate();
-  return (month === 10 && day >= 10) || (month === 11 && day <= 22);
+  const stages = readTrackerStages();
+  return (month === 10 && day >= stages.researchDay) || (month === 11 && day < stages.preparationDay);
 }
 
 export function isDecemberVisitSeason(now: Date): boolean {
-  return now.getUTCMonth() === 11 && now.getUTCDate() >= 1 && now.getUTCDate() <= 23;
+  return now.getUTCMonth() === 11 && now.getUTCDate() >= 1 && now.getUTCDate() < readTrackerStages().preparationDay;
 }
 
 /** Make one stable per-page choice, with an optional random source for deterministic tests. */
@@ -114,7 +116,7 @@ export function getRouteResearchCopy(destination: HolidayDestination): string {
 export function isDecemberPrep(now: Date): boolean {
   const month = now.getUTCMonth();
   const day = now.getUTCDate();
-  return month === 11 && day === 23;
+  return month === 11 && day === readTrackerStages().preparationDay;
 }
 
 export function isChristmasInJuly(now: Date): boolean {
@@ -162,7 +164,7 @@ export function getSeasonalTrackerMode(now: Date): SeasonalMode {
   const journeyStart = getJourneyStartTime(year);
   const journeyEnd = getJourneyEndTime(year);
 
-  const prepStart = new Date(Date.UTC(year, 11, 23, 0, 0, 0));
+  const prepStart = new Date(Date.UTC(year, 11, readTrackerStages().preparationDay, 0, 0, 0));
 
   if (now >= journeyStart && now < journeyEnd) return "LIVE";
   if (now >= prepStart && now < journeyStart) return "PREPARING";
