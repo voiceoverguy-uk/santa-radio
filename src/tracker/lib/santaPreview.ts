@@ -59,8 +59,7 @@ const JUMP_TARGETS: Record<JumpTarget, { month: number; day: number; hour: numbe
   complete: { month: 11, day: 25, hour: 11, minute: 20 },
 };
 
-export function getJumpTime(target: JumpTarget): Date {
-  const year = new Date().getUTCFullYear();
+export function getJumpTime(target: JumpTarget, year: number = new Date().getUTCFullYear()): Date {
   const cities: Partial<Record<JumpTarget, string>> = {
     australia: "sydney", asia: "tokyo", "middle-east": "dubai",
     "uk-arrival": "london", usa: "newyork", hawaii: "honolulu", kathmandu: "kathmandu",
@@ -141,12 +140,13 @@ export function getEffectiveTime(preview: PreviewState): Date {
 
 export function activatePreview(
   target: JumpTarget = "route-start",
-  speed: number = 1
+  speed: number = 1,
+  year: number = new Date().getUTCFullYear()
 ): PreviewState {
   const state: PreviewState = {
     enabled: true,
     activatedAtRealMs: Date.now(),
-    simulatedStartMs: getJumpTime(target).getTime(),
+    simulatedStartMs: getJumpTime(target, year).getTime(),
     speedMultiplier: speed,
     jumpTarget: target,
   };
