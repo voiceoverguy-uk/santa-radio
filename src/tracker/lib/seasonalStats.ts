@@ -1,4 +1,5 @@
 import { getDeviceDateParts } from "./postChristmas";
+import { readTrackerStages } from "./trackerStageSettings";
 import { getJourneyEndTime } from "./santaRoute";
 
 const metrics = {
@@ -75,8 +76,10 @@ export function getSeasonalStats(date: Date, phase: "preparation" | "holiday" | 
   if (phase === "party") {
     const celebrationYear = local.month === 1 ? local.year - 1 : local.year;
     day = Math.floor(Date.UTC(celebrationYear, 11, 31) / 86400000);
-    const elapsed = local.month === 1 ? secondsToday + 6 * 3600 : secondsToday - 18 * 3600;
-    progress = elapsed / (9 * 3600);
+    const stages = readTrackerStages();
+    const partyHours = 24 - stages.newYearStartHour + stages.newYearEndHour;
+    const elapsed = local.month === 1 ? secondsToday + (24 - stages.newYearStartHour) * 3600 : secondsToday - stages.newYearStartHour * 3600;
+    progress = elapsed / (partyHours * 3600);
   } else {
     // Small activities finish occasionally during Santa's waking day, rather than racing upwards.
     const start = (phase === "holiday" ? 8 : 7) * 3600;
