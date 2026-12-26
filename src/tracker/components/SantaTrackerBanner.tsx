@@ -13,6 +13,7 @@ import { MAP_PALETTE, mapLandColor } from "./mapPalette";
 import { getSantaMarkerArtwork } from "../lib/santaMarker";
 import SantaMarker from "./SantaMarker";
 import SantaMap from "./SantaMap";
+import { loadTrackerStages } from "../lib/trackerStageSettings";
 import MapGeographyLabels from "./MapGeographyLabels";
 import MapPlaceTooltip, { useMapPlaceTooltip } from "./MapPlaceTooltip";
 import { getNightOverlayPath, getSolarPosition } from "./solarLighting";
@@ -29,6 +30,7 @@ export default function SantaTrackerBanner() {
 
   useEffect(() => {
     setNow(new Date());
+    void loadTrackerStages().then(() => setNow(new Date()));
     const interval = setInterval(() => setNow(new Date()), 1000);
     return () => clearInterval(interval);
   }, []);
