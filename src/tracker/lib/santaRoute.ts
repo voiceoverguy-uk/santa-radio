@@ -401,7 +401,7 @@ function formatNumber(n: number): string {
   return String(Math.round(n));
 }
 
-function getStatusTexts(state: TrackerState, current: SantaStop | null, next: SantaStop | null): { headline: string; subtext: string } {
+function getStatusTexts(state: TrackerState, current: SantaStop | null, next: SantaStop | null, count: number = 290): { headline: string; subtext: string } {
   switch (state) {
     case "ROUTE_RESEARCH":
       return {
@@ -444,7 +444,7 @@ function getStatusTexts(state: TrackerState, current: SantaStop | null, next: Sa
     case "COMPLETE":
       return {
         headline: "Journey Complete!",
-        subtext: "Santa has finished his estimated 290-stop route in Honolulu, Hawaii. Merry Christmas!",
+        subtext: `Santa has finished his estimated ${count}-stop route in Honolulu, Hawaii. Merry Christmas!`,
       };
   }
 }
@@ -459,7 +459,7 @@ export function getDashboardData(now: Date): DashboardData {
   const mapPosition = getInterpolatedMapPosition(now);
   const countdownToStart = getCountdownToStart(now);
   const countdownToUK = getCountdownToUK(now);
-  const { headline, subtext } = getStatusTexts(state, current, next);
+  const { headline, subtext } = getStatusTexts(state, current, next, getSantaStops(getChristmasEveYear(now)).length);
 
   const year = getChristmasEveYear(now);
   const arrivals = getStopArrivals(year);
