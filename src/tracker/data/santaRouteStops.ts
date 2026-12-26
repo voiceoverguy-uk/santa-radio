@@ -50,7 +50,7 @@ export const santaStops: SantaStop[] = itinerary.map((place, index) => ({
   timeZone: place.timeZone,
   utcOffset: 0,
   dwellMinutes: 2,
-  funFact: `${place.name} is one of the 290 destinations on this estimated itinerary. Its local clock uses the ${place.timeZone} time zone.`,
+  funFact: `${place.name} is on Santa’s estimated Christmas Eve route. Its local clock uses the ${place.timeZone} time zone.`,
   activity: antics[index % antics.length],
   milestoneType: place.id === "kiritimati" ? "start" : place.id === "london" ? "uk" : place.id === "honolulu" ? "end" : "major",
 }));
