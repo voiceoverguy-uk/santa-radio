@@ -4,7 +4,7 @@ import { formatUtcDateTime } from '../../lib/ukDates.js';
 
 import { useId, useMemo, useState, useRef, useEffect } from "react";
 import { createPortal, flushSync } from "react-dom";
-import { santaStops, getStopArrivalDate, getStopDepartureDate } from "@/data/santaRouteStops";
+import { santaStops, getSantaStops, getStopArrivalDate, getStopDepartureDate } from "@/data/santaRouteStops";
 import { getDashboardData, formatNumber, getChristmasEveYear, getVisitedStops, getCurrentStopId, getInterpolatedMapPosition, getCountdownToStart, getRouteResearchCopy, type HolidayDestination, type MapPosition } from "@/lib/santaRoute";
 import { worldMapPaths } from "@/data/worldMapPaths";
 import { MAP_REGIONS, WORLD, positionCamera, project, regionCamera, stopRegion, type Camera } from "./trackerCamera";
@@ -40,16 +40,18 @@ type View = "follow" | "world" | string;
 export default function SantaMap({ christmasPreviewSpeed, chimeSpeed = 1, chimeResetKey = 0, effectiveTime, mapPosition, onHoliday, researchDestination, northPoleVisitMessage, liveStatusLabel, santaInfo, autoCycleView = false, initiallyExpanded = false, onExpandedClose }: SantaMapProps) {
   const chime = useArrivalChime(effectiveTime, chimeSpeed, chimeResetKey);
   const places = useMapPlaceTooltip();
+  const year = getChristmasEveYear(effectiveTime);
+  const stops = getSantaStops(year);
   // Keep enlarged targets from covering the centres of neighbouring places.
-  const placeClearance = useMemo(() => new Map(santaStops.map(stop => {
+  const placeClearance = useMemo(() => new Map(stops.map(stop => {
     const point = project(stop.lat, stop.lng);
-    const nearest = Math.min(...santaStops.filter(other => other.id !== stop.id).map(other => {
+    const nearest = Math.min(...stops.filter(other => other.id !== stop.id).map(other => {
       const next = project(other.lat, other.lng);
       const dx = Math.abs(point.x - next.x);
       return Math.hypot(Math.min(dx, 1000 - dx), point.y - next.y);
     }));
     return [stop.id, nearest * 0.48];
-  })), []);
+  })), [stops]);
   const titleId = useId();
   const infoId = useId();
   const [infoVisible, setInfoVisible] = useState(false);
@@ -113,7 +115,6 @@ export default function SantaMap({ christmasPreviewSpeed, chimeSpeed = 1, chimeR
     observer.observe(element);
     return () => observer.disconnect();
   }, [expanded]);
-  const year = getChristmasEveYear(effectiveTime);
   const solarMinute = Math.floor(effectiveTime.getTime() / 60_000);
   const solarTime = new Date(solarMinute * 60_000);
   const nightPath = useMemo(() => getNightOverlayPath(solarTime), [solarMinute]);
@@ -164,8 +165,8 @@ export default function SantaMap({ christmasPreviewSpeed, chimeSpeed = 1, chimeR
   }, [artwork, artworkViewerOpen]);
 
   const ordered = useMemo(
-    () => [...santaStops].sort((a, b) => getStopArrivalDate(a, year).getTime() - getStopArrivalDate(b, year).getTime()),
-    [year],
+    () => [...stops].sort((a, b) => getStopArrivalDate(a, year).getTime() - getStopArrivalDate(b, year).getTime()),
+    [year, stops],
   );
   const currentIdx = ordered.findIndex((s) => s.id === currentId);
   const currentStop = currentIdx >= 0 ? ordered[currentIdx] : undefined;
@@ -275,7 +276,7 @@ export default function SantaMap({ christmasPreviewSpeed, chimeSpeed = 1, chimeR
 
   const regionLabel = effectiveView === "follow"
     ? live && currentStop ? `Following Santa · ${stopRegion(currentStop)}` : "Santa's position"
-    : effectiveView === "world" ? `World · ${santaStops.length} stops` : effectiveView;
+    : effectiveView === "world" ? `World · ${stops.length} stops` : effectiveView;
 
   useEffect(() => places.hide(), [effectiveView, expanded, places.hide]);
 
@@ -578,7 +579,7 @@ export default function SantaMap({ christmasPreviewSpeed, chimeSpeed = 1, chimeR
         >
           <option value="">Browse region…</option>
           {MAP_REGIONS.map((r) => {
-            const n = santaStops.filter((st) => stopRegion(st) === r.name).length;
+            const n = stops.filter((st) => stopRegion(st) === r.name).length;
             return <option key={r.name} value={r.name}>{r.name} ({n})</option>;
           })}
         </select>
