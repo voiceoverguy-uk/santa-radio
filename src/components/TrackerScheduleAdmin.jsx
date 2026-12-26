@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { getPostcardSeason } from '../tracker/lib/postcardSeason';
 import { getCumulativeRestActivities } from '../tracker/lib/seasonalStats';
+import { DEFAULT_TRACKER_STAGES, applyTrackerStages } from '../tracker/lib/trackerStageSettings';
 
 const ukFormat = new Intl.DateTimeFormat('en-GB', {
   timeZone: 'Europe/London', day: 'numeric', month: 'short', year: 'numeric',
@@ -24,18 +25,18 @@ function localToUtc(year, month, day, hour = 0) {
   // for New Year celebrations in the public tracker.
   return new Date(year, month - 1, day, hour);
 }
-function nextStageBoundary(now, phase) {
+function nextStageBoundary(now, phase, settings) {
   const y = now.getUTCFullYear();
   const localYear = now.getFullYear();
   if (phase === 'holiday') {
     // Jan–Nov off-season; after New Year recovery, the next research starts in November.
-    return utcTime(y, 11, 10);
+    return utcTime(y, 11, settings.researchDay);
   }
-  if (phase === 'planning') return utcTime(y, 12, 23);
+  if (phase === 'planning') return utcTime(y, 12, settings.preparationDay);
   if (phase === 'workshop') return utcTime(y, 12, 24, 10);
   if (phase === 'delivery') return utcTime(y, 12, 25, 11, 20);
-  if (phase === 'rest') return localToUtc(localYear, 12, 31, 18);
-  if (phase === 'party') return localToUtc(localYear + 1, 1, 1, 3);
+  if (phase === 'rest') return localToUtc(localYear, 12, 31, settings.newYearStartHour);
+  if (phase === 'party') return localToUtc(localYear + 1, 1, 1, settings.newYearEndHour);
   return localToUtc(localYear, 1, 2, 0);
 }
 function formatCountdown(ms) {
@@ -47,7 +48,45 @@ function formatCountdown(ms) {
   return `${days ? `${days}d ` : ''}${pad(hours)}h ${pad(minutes)}m ${pad(secs)}s`;
 }
 
-export default function TrackerScheduleAdmin() {
+export default function TrackerScheduleAdmin({ownerToken}) {
+  const [settings,setSettings]=useState({...DEFAULT_TRACKER_STAGES});
+  const [draft,setDraft]=useState({...DEFAULT_TRACKER_STAGES});
+  const [revision,setRevision]=useState(0);
+  const [storageReady,setStorageReady]=useState(false);
+  const [editing,setEditing]=useState(false);
+  const [busy,setBusy]=useState(false);
+  const [message,setMessage]=useState('');
+  const [failure,setFailure]=useState('');
+  async function loadSchedule() {
+    setBusy(true);setFailure('');
+    try {
+      const response=await fetch('/api/message-statistics?view=tracker-schedule',{cache:'no-store',signal:AbortSignal.timeout(15000)});
+      if(!response.ok)throw new Error('Could not load tracker schedule.');
+      const result=await response.json();
+      const next={...DEFAULT_TRACKER_STAGES,...result.settings};
+      setSettings(next);setDraft(next);setRevision(result.revision||0);
+      setStorageReady(!result.unconfigured);
+      applyTrackerStages(next);
+    }catch(error){setFailure(error.message);}finally{setBusy(false);}
+  }
+  useEffect(()=>{void loadSchedule();},[]);
+  async function saveSchedule(event) {
+    event.preventDefault();if(!storageReady||!ownerToken)return;
+    setBusy(true);setFailure('');setMessage('');
+    try {
+      const response=await fetch('/api/message-statistics?view=tracker-schedule',{
+        method:'PATCH',
+        headers:{Authorization:`Bearer studio-owner.${ownerToken}`,'Content-Type':'application/json'},
+        body:JSON.stringify({settings:draft,revision}),cache:'no-store',signal:AbortSignal.timeout(15000)
+      });
+      const result=await response.json();
+      if(!response.ok)throw new Error(result.error||'Could not save schedule.');
+      const next={...DEFAULT_TRACKER_STAGES,...result.settings};
+      setSettings(next);setDraft(next);setRevision(result.revision);setEditing(false);
+      applyTrackerStages(next);
+      setMessage('Saved. The website will use these dates when visitors open or refresh the tracker.');
+    }catch(error){setFailure(error.message);}finally{setBusy(false);}
+  }
   const [year, setYear] = useState(() => new Date().getUTCFullYear());
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
@@ -55,7 +94,7 @@ export default function TrackerScheduleAdmin() {
     return () => window.clearInterval(timer);
   }, []);
   const currentStage = getPostcardSeason(now);
-  const boundary = nextStageBoundary(now, currentStage);
+  const boundary = nextStageBoundary(now, currentStage, settings);
   const nextStage = currentStage === 'holiday' ? 'Route research'
     : currentStage === 'planning' ? 'Final preparations'
     : currentStage === 'workshop' ? 'Christmas deliveries'
@@ -65,13 +104,13 @@ export default function TrackerScheduleAdmin() {
 
   const end = utcTime(year, 12, 25, 11, 20);
   const stages = [
-    ['Holiday adventures', '2 Jan – 9 Nov', 'Off-season trips. Christmas in July is included.'],
-    ['Route research', '10 Nov – 22 Dec', 'Random research destinations; December may include a return to the North Pole.'],
-    ['Final preparations', '23 Dec – 24 Dec, 10:00 UTC', 'The sleigh is prepared at the North Pole.'],
+    ['Holiday adventures', `2 Jan – ${settings.researchDay-1} Nov`, 'Off-season trips. Christmas in July is included.'],
+    ['Route research', `${settings.researchDay} Nov – ${settings.preparationDay-1} Dec`, 'Random research destinations; December may include a return to the North Pole.'],
+    ['Final preparations', `${settings.preparationDay} Dec – 24 Dec, 10:00 UTC`, 'The sleigh is prepared at the North Pole.'],
     ['Christmas deliveries', '24 Dec, 10:00 – 25 Dec, 11:20 UTC', 'Fixed annual window — 290 estimated destinations.'],
-    ['Back at the grotto', '25 Dec, 11:20 UTC – 31 Dec, 18:00 local', 'Resting activities continue to accumulate globally from the fixed completion time.'],
-    ['New Year celebrations', '31 Dec, 18:00 – 1 Jan, 03:00 local', 'Changes according to the visitor’s local device timezone.'],
-    ['New Year recovery', '1 Jan, 03:00 – end of day local', 'Recovering before the next off-season begins on 2 January.'],
+    ['Back at the grotto', `25 Dec, 11:20 UTC – 31 Dec, ${pad(settings.newYearStartHour)}:00 local`, 'Resting activities continue to accumulate globally from the fixed completion time.'],
+    ['New Year celebrations', `31 Dec, ${pad(settings.newYearStartHour)}:00 – 1 Jan, ${pad(settings.newYearEndHour)}:00 local`, 'Changes according to the visitor’s local device timezone.'],
+    ['New Year recovery', `1 Jan, ${pad(settings.newYearEndHour)}:00 – end of day local`, 'Recovering before the next off-season begins on 2 January.'],
   ];
   const examples = [
     ['Journey complete', end],
@@ -110,7 +149,28 @@ export default function TrackerScheduleAdmin() {
       </table>
     </div>
     <p>Annual fixed delivery start: <strong>24 December at 10:00 UTC</strong>. Estimated finish: <strong>25 December at 11:20 UTC</strong>. Both are locked in code and cannot be accidentally altered.</p>
-    <p><strong>Editing seasonal dates:</strong> These dates currently control live tracker behaviour. To make them safely editable for everyone, they need a persistent, authenticated schedule and shared runtime rules for the website and apps. The calendar stays read-only until that connection is implemented; changing a displayed date alone would be misleading.</p>
+    <section style={{border:'1px solid #b89350',borderRadius:12,padding:16,margin:'20px 0'}}>
+      <h3>Seasonal schedule settings</h3>
+      <p>Only non-delivery dates can be changed. The Christmas delivery window and 290-stop route are locked. Changes are global and apply annually to the website; app builds may need a corresponding update.</p>
+      {failure&&<p role="alert">{failure}</p>}{message&&<p role="status">{message}</p>}
+      {!storageReady&&<p>Editing is unavailable until the tracker-stage-settings database table has been installed. No changes can be saved yet.</p>}
+      {!editing ? <button type="button" disabled={busy||!storageReady||!ownerToken} onClick={()=>{setDraft({...settings});setEditing(true);}}>Edit unlocked stages</button> :
+        <form onSubmit={saveSchedule}>
+          {[
+            ['researchDay','Route research starts · November',1,30],
+            ['preparationDay','Final preparations start · December',1,23],
+            ['newYearStartHour','New Year celebration starts · 31 December (local hour)',12,23],
+            ['newYearEndHour','New Year celebration ends · 1 January (local hour)',1,6],
+          ].map(([key,label,min,max])=><label key={key} style={{display:'block',margin:'10px 0'}}>{label}
+            <input type="number" min={min} max={max} value={draft[key]} disabled={busy}
+              onChange={event=>setDraft(old=>({...old,[key]:Number(event.target.value)}))}
+              style={{display:'block',width:110,padding:6}} required/>
+          </label>)}
+          <p>🔒 Christmas deliveries: 24 December 10:00 UTC → 25 December 11:20 UTC. Uneditable.</p>
+          <button disabled={busy||!storageReady}>Save seasonal settings</button>{' '}
+          <button type="button" disabled={busy} onClick={()=>{setEditing(false);setDraft({...settings});setFailure('');}}>Cancel</button>
+        </form>}
+    </section>
     <p><a href="/santa-tracker" target="_blank" rel="noopener noreferrer">Open the public Santa Tracker ↗</a></p>
   </section>;
 }
