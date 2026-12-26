@@ -2,6 +2,7 @@ import { getDeviceDateParts, getNewYearCity, getRestCaption, getPreparationCapti
 import { readTrackerStages } from "./trackerStageSettings";
 import {
   santaStops,
+  getSantaStops,
   TRACKER_CONSTANTS,
   getStopArrivalDate,
   getStopUtcOffset,
@@ -216,13 +217,13 @@ export function getCurrentStop(now: Date): SantaStop | null {
     }
   }
 
-  return santaStops[0];
+  return getSantaStops(year)[0];
 }
 
 export function getNextStop(now: Date): SantaStop | null {
   const mode = getSeasonalTrackerMode(now);
   if (mode === "COMPLETE") return null;
-  if (mode !== "LIVE") return santaStops[0];
+  if (mode !== "LIVE") return getSantaStops(getChristmasEveYear(now))[0];
 
   const year = getChristmasEveYear(now);
   const arrivals = getStopArrivals(year);
@@ -295,7 +296,7 @@ export function getInterpolatedMapPosition(now: Date): MapPosition {
   }
 
   if (currentIdx >= arrivals.length - 1) {
-    const last = santaStops[santaStops.length - 1];
+    const last = arrivals[arrivals.length - 1].stop;
     return { lat: last.lat, lng: last.lng, ...latLngToXY(last.lat, last.lng) };
   }
 
@@ -369,7 +370,7 @@ export function getCountdownToStart(now: Date): CountdownValues {
 
 export function getCountdownToUK(now: Date): CountdownValues {
   const year = getChristmasEveYear(now);
-  const ukStop = santaStops.find((s) => s.milestoneType === "uk");
+  const ukStop = getSantaStops(year).find((s) => s.milestoneType === "uk");
   if (!ukStop) return msToCountdown(0);
   const ukArrival = getStopArrivalDate(ukStop, year);
   return msToCountdown(Math.max(0, ukArrival.getTime() - now.getTime()));
@@ -463,8 +464,8 @@ export function getDashboardData(now: Date): DashboardData {
   const year = getChristmasEveYear(now);
   const arrivals = getStopArrivals(year);
   const nowMs = now.getTime();
-  const visitedCount = mode === "COMPLETE" ? santaStops.length : mode === "LIVE" ? arrivals.filter((a) => nowMs >= a.arrival.getTime()).length : 0;
-  const remainingCount = santaStops.length - visitedCount;
+  const visitedCount = mode === "COMPLETE" ? arrivals.length : mode === "LIVE" ? arrivals.filter((a) => nowMs >= a.arrival.getTime()).length : 0;
+  const remainingCount = arrivals.length - visitedCount;
 
   const progressFraction = progress / 100;
   const estimatedGifts = Math.round(TRACKER_CONSTANTS.totalEstimatedGifts * progressFraction);
@@ -481,7 +482,7 @@ export function getDashboardData(now: Date): DashboardData {
     }
   }
 
-  const ukStop = santaStops.find((s) => s.milestoneType === "uk");
+  const ukStop = getSantaStops(year).find((s) => s.milestoneType === "uk");
   const ukArrival = ukStop ? getStopArrivalDate(ukStop, year) : null;
   const approachingUK =
     mode === "LIVE" &&
@@ -505,7 +506,7 @@ export function getDashboardData(now: Date): DashboardData {
     etaMs,
     progressPercent: Math.round(progress * 10) / 10,
     visitedCount,
-    totalStops: santaStops.length,
+    totalStops: arrivals.length,
     remainingCount,
     estimatedGifts,
     estimatedDistanceKm,
@@ -525,7 +526,7 @@ export function getDashboardData(now: Date): DashboardData {
 
 export function getVisitedStops(now: Date): Set<string> {
   const mode = getSeasonalTrackerMode(now);
-  if (mode === "COMPLETE") return new Set(santaStops.map(stop => stop.id));
+  if (mode === "COMPLETE") return new Set(getSantaStops(getChristmasEveYear(now)).map(stop => stop.id));
   if (mode !== "LIVE") return new Set();
 
   const year = getChristmasEveYear(now);
