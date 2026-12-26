@@ -131,7 +131,7 @@ export function createStatisticsHandler({ allowed=validOwnerToken, youtube=youtu
           // Public clients retain the canonical code schedule if the optional database table
           // has not been provisioned; never silently claim an admin save succeeded.
           if (req.method==='GET') return res.json({settings:TRACKER_STAGE_DEFAULTS,revision:0,unconfigured:true,
-            locked:{deliveryStart:'12-24T10:00:00Z',deliveryEnd:'12-25T11:20:00Z',routeStops:290}});
+            locked:{deliveryStart:'12-24T10:00:00Z',deliveryEnd:'12-25T11:20:00Z',routeStops:new Date().getUTCFullYear() >= 2027 ? 350 : 290}});
           return res.status(error.status || 503).json({error:error.status ? error.message : 'Schedule storage is not configured. Apply the tracker-stage-settings migration first.'});
         }
       }
