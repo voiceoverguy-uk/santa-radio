@@ -8,7 +8,7 @@ import { getSeasonalTrackerMode, getCurrentStopId, getInterpolatedMapPosition, g
 import { getJumpTime } from "../lib/santaPreview";
 import { worldMapPaths } from "@/data/worldMapPaths";
 import itinerary from "../data/santaItinerary.json";
-import { santaStops, getStopArrivalDate } from "@/data/santaRouteStops";
+import { santaStops, getSantaStops, getStopArrivalDate } from "@/data/santaRouteStops";
 import { MAP_PALETTE, mapLandColor } from "./mapPalette";
 import { getSantaMarkerArtwork } from "../lib/santaMarker";
 import SantaMarker from "./SantaMarker";
@@ -66,6 +66,7 @@ export default function SantaTrackerBanner() {
   }
 
   const data = getDashboardData(now);
+  const stops = getSantaStops(getChristmasEveYear(now));
   const isLive = data.mode === "LIVE";
   const isComplete = data.mode === "COMPLETE";
   const northPoleVisit = decemberVisitSeason && decemberVisit?.kind === "NORTH_POLE";
@@ -154,7 +155,7 @@ export default function SantaTrackerBanner() {
 
             <p className="mt-3 text-gray-300 text-sm sm:text-base leading-relaxed max-w-lg mx-auto lg:mx-0">
               {isLive
-                ? `Follow Santa's estimated ${santaStops.length}-stop Christmas Eve journey, from Kiritimati to Honolulu, Hawaii, including Antarctic research stations. The estimated journey finishes at 11:20 UTC on Christmas Day.`
+                ? `Follow Santa's estimated ${stops.length}-stop Christmas Eve journey, from Kiritimati to Honolulu, Hawaii, including Antarctic research stations. The estimated journey finishes at 11:20 UTC on Christmas Day.`
                 : isComplete
                 ? data.statusSubtext
                 : northPoleVisit
@@ -296,6 +297,7 @@ function MiniMap({ time, holiday, researching = false, northPoleVisitMessage, co
   }, [Boolean(completedData)]);
   const previewPosition = completedData ? completedData.mapPosition : previewTime ? getInterpolatedMapPosition(previewTime) : null;
   const mapTime = previewTime ?? time;
+  const stops = getSantaStops(getChristmasEveYear(mapTime));
   const solarMinute = Math.floor(mapTime.getTime() / 60_000);
   const solarTime = new Date(solarMinute * 60_000);
   const nightPath = useMemo(() => getNightOverlayPath(solarTime), [solarMinute]);
@@ -306,7 +308,7 @@ function MiniMap({ time, holiday, researching = false, northPoleVisitMessage, co
     if (getSeasonalTrackerMode(mapTime) !== "LIVE") return [];
     const visited = getVisitedStops(mapTime);
     const year = getChristmasEveYear(mapTime);
-    const ordered = [...santaStops].sort((a, b) =>
+    const ordered = [...getSantaStops(year)].sort((a, b) =>
       getStopArrivalDate(a, year).getTime() - getStopArrivalDate(b, year).getTime(),
     ).filter(stop => visited.has(stop.id));
     const project = (stop: typeof santaStops[number]) => ({
@@ -349,11 +351,11 @@ function MiniMap({ time, holiday, researching = false, northPoleVisitMessage, co
     if (previewSecond === null) return '';
     const date = new Date(previewSecond * 1000);
     const dashboard = getDashboardData(date);
-    const schedule = [...santaStops].sort((a, b) => getStopArrivalDate(a, date.getUTCFullYear()).getTime() - getStopArrivalDate(b, date.getUTCFullYear()).getTime());
+    const schedule = [...getSantaStops(getChristmasEveYear(date))].sort((a, b) => getStopArrivalDate(a, getChristmasEveYear(date)).getTime() - getStopArrivalDate(b, date.getUTCFullYear()).getTime());
     const currentId = getCurrentStopId(date);
     const index = schedule.findIndex(stop => stop.id === currentId);
-    const from = itinerary.find(stop => stop.id === schedule[index]?.id)?.country;
-    const to = itinerary.find(stop => stop.id === schedule[index + 1]?.id)?.country;
+    const from = schedule[index]?.region;
+    const to = schedule[index + 1]?.region;
     const countries = from === to ? from : [from, to].filter(Boolean).join(' → ');
     return `${countries ?? dashboard.currentStopRegion} · ${dashboard.currentStopName}`;
   }, [previewSecond]);
@@ -407,7 +409,7 @@ function MiniMap({ time, holiday, researching = false, northPoleVisitMessage, co
           </g>
         )}
         <g data-route-stops="">
-          {santaStops.map((stop) => {
+          {stops.map((stop) => {
             const x = ((stop.lng + 180) / 360) * 1000;
             const y = ((90 - stop.lat) / 180) * 500;
             const size = previewTime ? 1.5 : 6;
