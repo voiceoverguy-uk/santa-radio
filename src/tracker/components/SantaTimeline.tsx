@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useEffect, useMemo, useState, useId } from "react";
-import { santaStops, formatStopOffset, formatStopArrival, getStopArrivalDate } from "@/data/santaRouteStops";
+import { getSantaStops, formatStopOffset, formatStopArrival, getStopArrivalDate } from "@/data/santaRouteStops";
 import { getChristmasEveYear, getVisitedStops, getCurrentStopId } from "@/lib/santaRoute";
 import { MAP_REGIONS, stopRegion } from "./trackerCamera";
 import "../tracker-journey.css";
@@ -16,7 +16,7 @@ export default function SantaTimeline({ effectiveTime }: SantaTimelineProps) {
   const year = getChristmasEveYear(effectiveTime);
   const uid = useId();
   const routeStops = useMemo(
-    () => [...santaStops].sort((a, b) => getStopArrivalDate(a, year).getTime() - getStopArrivalDate(b, year).getTime()),
+    () => [...getSantaStops(year)].sort((a, b) => getStopArrivalDate(a, year).getTime() - getStopArrivalDate(b, year).getTime()),
     [year],
   );
   const visited = getVisitedStops(effectiveTime);
