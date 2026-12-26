@@ -35,9 +35,9 @@ const metrics = {
  * produces the same numbers for every visitor, across refreshes and timezones.
  */
 const REST_RATES_PER_HOUR = {
-  thanks: 160,
-  specials: 0.22,
-  naps: 0.1,
+  thanks: 280,
+  specials: 0.72,
+  naps: 0.36,
   biscuits: 2.5,
   cocoa: 1.6,
 } as const;
@@ -48,7 +48,8 @@ export function getCumulativeRestActivities(date: Date) {
   const elapsedMs = Math.max(0, date.getTime() - getJourneyEndTime(year).getTime());
   const elapsedHours = Math.min(elapsedMs / 3_600_000, 24 * 8);
   return {
-    thanks: Math.floor(elapsedHours * REST_RATES_PER_HOUR.thanks),
+    // Add a new bundle of cards each completed hour, not every page refresh.
+    thanks: Math.floor(elapsedHours) * REST_RATES_PER_HOUR.thanks,
     specials: Math.floor(elapsedHours * REST_RATES_PER_HOUR.specials),
     naps: Math.floor(elapsedHours * REST_RATES_PER_HOUR.naps),
     biscuits: Math.floor(elapsedHours * REST_RATES_PER_HOUR.biscuits),
