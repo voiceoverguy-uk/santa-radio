@@ -21,5 +21,5 @@ export function getDeliveryPostcards(now: Date) {
     if (local[i]) messages.push(local[i]);
     if (general[i]) messages.push(general[i]);
   }
-  return { key: `${place.countryCode}:${place.mapRegion}`, messages };
+  return { key: year >= 2027 ? `${place.id}:${place.countryCode}:${place.mapRegion}` : `${place.countryCode}:${place.mapRegion}`, messages };
 }
