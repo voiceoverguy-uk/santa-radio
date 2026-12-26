@@ -59,8 +59,8 @@ function boxCamera(x0: number, y0: number, x1: number, y1: number, pad = 0.18): 
   return { cx, cy, w };
 }
 
-export function regionCamera(name: string): Camera {
-  const stops = santaStops.filter(stop => stopRegion(stop) === name);
+export function regionCamera(name: string, routeStops: readonly SantaStop[] = santaStops): Camera {
+  const stops = routeStops.filter(stop => stopRegion(stop) === name);
   if (stops.length) {
     const points = stops.map(stop => project(stop.lat, stop.lng));
     if (name === "Pacific") {
