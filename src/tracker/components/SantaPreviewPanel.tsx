@@ -20,12 +20,14 @@ interface SantaPreviewPanelProps {
   previewState: PreviewState;
   onPreviewChange: (state: PreviewState) => void;
   effectiveTime: Date;
+  previewYear?: number;
 }
 
 export default function SantaPreviewPanel({
   previewState,
   onPreviewChange,
   effectiveTime,
+  previewYear,
 }: SantaPreviewPanelProps) {
   const [expanded, setExpanded] = useState(true);
   const controlsId = useId();
@@ -34,16 +36,16 @@ export default function SantaPreviewPanel({
     if (previewState.enabled) {
       onPreviewChange(deactivatePreview());
     } else {
-      onPreviewChange(activatePreview("route-start", 1));
+      onPreviewChange(activatePreview("route-start", 1, previewYear));
     }
-  }, [previewState.enabled, onPreviewChange]);
+  }, [previewState.enabled, onPreviewChange, previewYear]);
 
   const handleJump = useCallback(
     (target: JumpTarget) => {
-      const state = activatePreview(target, previewState.speedMultiplier);
+      const state = activatePreview(target, previewState.speedMultiplier, previewYear);
       onPreviewChange(state);
     },
-    [previewState.speedMultiplier, onPreviewChange]
+    [previewState.speedMultiplier, onPreviewChange, previewYear]
   );
 
   const handleSpeedChange = useCallback(
@@ -67,14 +69,14 @@ export default function SantaPreviewPanel({
       const state: PreviewState = {
         enabled: true,
         activatedAtRealMs: Date.now(),
-        simulatedStartMs: getJumpTime("route-start").getTime(),
+        simulatedStartMs: getJumpTime("route-start", previewYear).getTime(),
         speedMultiplier: speed,
         jumpTarget: "route-start",
       };
       savePreviewState(state);
       onPreviewChange(state);
     },
-    [onPreviewChange]
+    [onPreviewChange, previewYear]
   );
 
   const handleReset = useCallback(() => {
@@ -178,7 +180,7 @@ export default function SantaPreviewPanel({
                       value={previewState.jumpTarget?.startsWith("city:") ? previewState.jumpTarget : ""}
                       onChange={event => { if (event.target.value) handleJump(event.target.value as JumpTarget); }}
                     >
-                      <option value="">Choose one of {getSantaStops(new Date().getUTCFullYear()).length} stops</option>
+                      <option value="">Choose one of {getSantaStops(previewYear ?? effectiveTime.getUTCFullYear()).length} stops</option>
                       {getSantaStops(new Date().getUTCFullYear()).map(stop => <option key={stop.id} value={`city:${stop.id}`}>{stop.name}</option>)}
                     </select>
                   </label>
