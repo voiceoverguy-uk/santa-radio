@@ -36,6 +36,7 @@ const sections = [
   { id: 'apps', label: 'Apps & downloads', icon: Smartphone, anchors: ['app-store-reports'] },
   { id: 'app-welcome-banners', label: 'App welcome banners', icon: Megaphone, anchors: ['banner-library'] },
   { id: 'games', label: 'Games & certificates', icon: Gamepad2, anchors: ['checker-downloads', 'game-figures'] },
+  { id: 'santa-tracker-admin', label: 'Santa Tracker', icon: CalendarDays, anchors: [] },
   { id: 'dashboard-todos', label: 'To-do list', icon: ClipboardList, anchors: [] },
   { id: 'admin', label: 'Links & admin', icon: Link2, anchors: ['dashboard-links-title', 'website-email-totals'] },
 ];
