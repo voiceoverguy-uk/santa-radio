@@ -95,3 +95,16 @@ test('published 2027 app manifest exactly matches the website schedule', () => {
     assert.equal(publicStop.departureUtc,entry.departure.toISOString());
   });
 });
+
+
+test('new UK and US destination postcards are selected at their arrival time',()=>{
+  const delivery = load('lib/deliveryPostcards.ts');
+  for(const id of ['wakefield','york','tampa','sacramento','galway','dubrovnik']) {
+    const scheduled=stops.getScheduledStops(2027).find(entry=>entry.stop.id===id);
+    assert.ok(scheduled,id);
+    const postcard=delivery.getDeliveryPostcards(new Date(scheduled.arrival.getTime()+1000));
+    const expected=cityPostcards.find(entry=>entry.stopId===id).message;
+    assert.equal(postcard.messages[0],expected,id);
+    assert.ok(postcard.key.startsWith(id+':'),id);
+  }
+});
