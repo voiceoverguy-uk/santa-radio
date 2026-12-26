@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback, useRef, Suspense, type ReactNode } from "react";
 import { getDashboardData, isHolidaySeason, isRouteResearchSeason, isDecemberVisitSeason, getRandomDecemberTrackerVisit, getRouteResearchCopy, isChristmasInJuly, getRandomHoliday, type DecemberTrackerVisit, type HolidayDestination } from "@/lib/santaRoute";
-import { santaStops } from "@/data/santaRouteStops";
+
 import { additionalChristmasFacts } from "@/data/christmasFacts";
 import {
   type PreviewState,
@@ -269,7 +269,7 @@ function SantaTrackerInner({ showPreview = false, heading, introCopy, mapOnly = 
               <div className="w-px h-8 bg-white/10" />
               <div className="text-center">
                 <div className="text-2xl font-bold text-santa-gold tabular-nums">
-                  {data.visitedCount}/{santaStops.length}
+                  {data.visitedCount}/{data.totalStops}
                 </div>
                 <div className="tracker-countdown-label text-[10px] uppercase tracking-wider">
                   Destinations Visited
