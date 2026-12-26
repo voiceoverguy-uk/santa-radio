@@ -151,6 +151,11 @@ export default function SantaTrackerBanner() {
             />
             </Link>
             {(isLive || isComplete) && <div className="mb-4">{statusBadge}</div>}
+            {now.getUTCFullYear() === 2027 && !isComplete && (
+              <p className="text-xs font-semibold uppercase tracking-wider text-santa-gold mt-2">
+                New for Christmas 2027 · 350 destinations · 60 new stops
+              </p>
+            )}
 
             <p className="mt-3 text-gray-300 text-sm sm:text-base leading-relaxed max-w-lg mx-auto lg:mx-0">
               {isLive
