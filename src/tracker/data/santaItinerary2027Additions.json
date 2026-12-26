@@ -1,0 +1,602 @@
+[
+  {
+    "id": "wakefield",
+    "name": "Wakefield, UK",
+    "country": "United Kingdom",
+    "countryCode": "GB",
+    "mapRegion": "Europe",
+    "lat": 53.68297,
+    "lng": -1.49768,
+    "timeZone": "Europe/London"
+  },
+  {
+    "id": "leeds",
+    "name": "Leeds, UK",
+    "country": "United Kingdom",
+    "countryCode": "GB",
+    "mapRegion": "Europe",
+    "lat": 53.80076,
+    "lng": -1.54908,
+    "timeZone": "Europe/London"
+  },
+  {
+    "id": "york",
+    "name": "York, UK",
+    "country": "United Kingdom",
+    "countryCode": "GB",
+    "mapRegion": "Europe",
+    "lat": 53.95997,
+    "lng": -1.0873,
+    "timeZone": "Europe/London"
+  },
+  {
+    "id": "sheffield",
+    "name": "Sheffield, UK",
+    "country": "United Kingdom",
+    "countryCode": "GB",
+    "mapRegion": "Europe",
+    "lat": 53.38113,
+    "lng": -1.47009,
+    "timeZone": "Europe/London"
+  },
+  {
+    "id": "liverpool",
+    "name": "Liverpool, UK",
+    "country": "United Kingdom",
+    "countryCode": "GB",
+    "mapRegion": "Europe",
+    "lat": 53.40837,
+    "lng": -2.99157,
+    "timeZone": "Europe/London"
+  },
+  {
+    "id": "newcastleuk",
+    "name": "Newcastle upon Tyne, UK",
+    "country": "United Kingdom",
+    "countryCode": "GB",
+    "mapRegion": "Europe",
+    "lat": 54.97825,
+    "lng": -1.61778,
+    "timeZone": "Europe/London"
+  },
+  {
+    "id": "bristol",
+    "name": "Bristol, UK",
+    "country": "United Kingdom",
+    "countryCode": "GB",
+    "mapRegion": "Europe",
+    "lat": 51.45451,
+    "lng": -2.58791,
+    "timeZone": "Europe/London"
+  },
+  {
+    "id": "nottingham",
+    "name": "Nottingham, UK",
+    "country": "United Kingdom",
+    "countryCode": "GB",
+    "mapRegion": "Europe",
+    "lat": 52.95478,
+    "lng": -1.15811,
+    "timeZone": "Europe/London"
+  },
+  {
+    "id": "leicester",
+    "name": "Leicester, UK",
+    "country": "United Kingdom",
+    "countryCode": "GB",
+    "mapRegion": "Europe",
+    "lat": 52.63688,
+    "lng": -1.13976,
+    "timeZone": "Europe/London"
+  },
+  {
+    "id": "belfast",
+    "name": "Belfast, UK",
+    "country": "United Kingdom",
+    "countryCode": "GB",
+    "mapRegion": "Europe",
+    "lat": 54.59729,
+    "lng": -5.93012,
+    "timeZone": "Europe/London"
+  },
+  {
+    "id": "oxford",
+    "name": "Oxford, UK",
+    "country": "United Kingdom",
+    "countryCode": "GB",
+    "mapRegion": "Europe",
+    "lat": 51.75202,
+    "lng": -1.25773,
+    "timeZone": "Europe/London"
+  },
+  {
+    "id": "cambridge",
+    "name": "Cambridge, UK",
+    "country": "United Kingdom",
+    "countryCode": "GB",
+    "mapRegion": "Europe",
+    "lat": 52.20534,
+    "lng": 0.12182,
+    "timeZone": "Europe/London"
+  },
+  {
+    "id": "sanantonio",
+    "name": "San Antonio, USA",
+    "country": "United States",
+    "countryCode": "US",
+    "mapRegion": "North America",
+    "lat": 29.42412,
+    "lng": -98.49363,
+    "timeZone": "America/Chicago"
+  },
+  {
+    "id": "austin",
+    "name": "Austin, USA",
+    "country": "United States",
+    "countryCode": "US",
+    "mapRegion": "North America",
+    "lat": 30.26715,
+    "lng": -97.74306,
+    "timeZone": "America/Chicago"
+  },
+  {
+    "id": "pittsburgh",
+    "name": "Pittsburgh, USA",
+    "country": "United States",
+    "countryCode": "US",
+    "mapRegion": "North America",
+    "lat": 40.44062,
+    "lng": -79.99589,
+    "timeZone": "America/New_York"
+  },
+  {
+    "id": "cleveland",
+    "name": "Cleveland, USA",
+    "country": "United States",
+    "countryCode": "US",
+    "mapRegion": "North America",
+    "lat": 41.49932,
+    "lng": -81.69436,
+    "timeZone": "America/New_York"
+  },
+  {
+    "id": "indianapolis",
+    "name": "Indianapolis, USA",
+    "country": "United States",
+    "countryCode": "US",
+    "mapRegion": "North America",
+    "lat": 39.7684,
+    "lng": -86.15807,
+    "timeZone": "America/Indiana/Indianapolis"
+  },
+  {
+    "id": "charlotte",
+    "name": "Charlotte, USA",
+    "country": "United States",
+    "countryCode": "US",
+    "mapRegion": "North America",
+    "lat": 35.22709,
+    "lng": -80.84313,
+    "timeZone": "America/New_York"
+  },
+  {
+    "id": "raleigh",
+    "name": "Raleigh, USA",
+    "country": "United States",
+    "countryCode": "US",
+    "mapRegion": "North America",
+    "lat": 35.77959,
+    "lng": -78.63818,
+    "timeZone": "America/New_York"
+  },
+  {
+    "id": "tampa",
+    "name": "Tampa, USA",
+    "country": "United States",
+    "countryCode": "US",
+    "mapRegion": "North America",
+    "lat": 27.95058,
+    "lng": -82.45718,
+    "timeZone": "America/New_York"
+  },
+  {
+    "id": "jacksonville",
+    "name": "Jacksonville, USA",
+    "country": "United States",
+    "countryCode": "US",
+    "mapRegion": "North America",
+    "lat": 30.33218,
+    "lng": -81.65565,
+    "timeZone": "America/New_York"
+  },
+  {
+    "id": "stlouis",
+    "name": "St Louis, USA",
+    "country": "United States",
+    "countryCode": "US",
+    "mapRegion": "North America",
+    "lat": 38.627,
+    "lng": -90.1994,
+    "timeZone": "America/Chicago"
+  },
+  {
+    "id": "kansascity",
+    "name": "Kansas City, USA",
+    "country": "United States",
+    "countryCode": "US",
+    "mapRegion": "North America",
+    "lat": 39.09973,
+    "lng": -94.57857,
+    "timeZone": "America/Chicago"
+  },
+  {
+    "id": "saltlakecity",
+    "name": "Salt Lake City, USA",
+    "country": "United States",
+    "countryCode": "US",
+    "mapRegion": "North America",
+    "lat": 40.76078,
+    "lng": -111.89105,
+    "timeZone": "America/Denver"
+  },
+  {
+    "id": "sacramento",
+    "name": "Sacramento, USA",
+    "country": "United States",
+    "countryCode": "US",
+    "mapRegion": "North America",
+    "lat": 38.58157,
+    "lng": -121.4944,
+    "timeZone": "America/Los_Angeles"
+  },
+  {
+    "id": "columbus",
+    "name": "Columbus, USA",
+    "country": "United States",
+    "countryCode": "US",
+    "mapRegion": "North America",
+    "lat": 39.96118,
+    "lng": -82.99879,
+    "timeZone": "America/New_York"
+  },
+  {
+    "id": "cincinnati",
+    "name": "Cincinnati, USA",
+    "country": "United States",
+    "countryCode": "US",
+    "mapRegion": "North America",
+    "lat": 39.10312,
+    "lng": -84.51202,
+    "timeZone": "America/New_York"
+  },
+  {
+    "id": "sanjoseca",
+    "name": "San Jose, USA",
+    "country": "United States",
+    "countryCode": "US",
+    "mapRegion": "North America",
+    "lat": 37.33821,
+    "lng": -121.88633,
+    "timeZone": "America/Los_Angeles"
+  },
+  {
+    "id": "buffalo",
+    "name": "Buffalo, USA",
+    "country": "United States",
+    "countryCode": "US",
+    "mapRegion": "North America",
+    "lat": 42.88645,
+    "lng": -78.87837,
+    "timeZone": "America/New_York"
+  },
+  {
+    "id": "portlandme",
+    "name": "Portland (Maine), USA",
+    "country": "United States",
+    "countryCode": "US",
+    "mapRegion": "North America",
+    "lat": 43.6591,
+    "lng": -70.25682,
+    "timeZone": "America/New_York"
+  },
+  {
+    "id": "victoriabc",
+    "name": "Victoria, Canada",
+    "country": "Canada",
+    "countryCode": "CA",
+    "mapRegion": "North America",
+    "lat": 48.42842,
+    "lng": -123.36564,
+    "timeZone": "America/Vancouver"
+  },
+  {
+    "id": "saskatoon",
+    "name": "Saskatoon, Canada",
+    "country": "Canada",
+    "countryCode": "CA",
+    "mapRegion": "North America",
+    "lat": 52.13321,
+    "lng": -106.67005,
+    "timeZone": "America/Regina"
+  },
+  {
+    "id": "regina",
+    "name": "Regina, Canada",
+    "country": "Canada",
+    "countryCode": "CA",
+    "mapRegion": "North America",
+    "lat": 50.44521,
+    "lng": -104.61889,
+    "timeZone": "America/Regina"
+  },
+  {
+    "id": "stjohnsnl",
+    "name": "St John's, Canada",
+    "country": "Canada",
+    "countryCode": "CA",
+    "mapRegion": "North America",
+    "lat": 47.56151,
+    "lng": -52.71258,
+    "timeZone": "America/St_Johns"
+  },
+  {
+    "id": "niagarafalls",
+    "name": "Niagara Falls, Canada",
+    "country": "Canada",
+    "countryCode": "CA",
+    "mapRegion": "North America",
+    "lat": 43.08956,
+    "lng": -79.08494,
+    "timeZone": "America/Toronto"
+  },
+  {
+    "id": "newcastlensw",
+    "name": "Newcastle (NSW), Australia",
+    "country": "Australia",
+    "countryCode": "AU",
+    "mapRegion": "Australia",
+    "lat": -32.92827,
+    "lng": 151.78168,
+    "timeZone": "Australia/Sydney"
+  },
+  {
+    "id": "wollongong",
+    "name": "Wollongong, Australia",
+    "country": "Australia",
+    "countryCode": "AU",
+    "mapRegion": "Australia",
+    "lat": -34.42781,
+    "lng": 150.89306,
+    "timeZone": "Australia/Sydney"
+  },
+  {
+    "id": "geelong",
+    "name": "Geelong, Australia",
+    "country": "Australia",
+    "countryCode": "AU",
+    "mapRegion": "Australia",
+    "lat": -38.14992,
+    "lng": 144.36172,
+    "timeZone": "Australia/Melbourne"
+  },
+  {
+    "id": "cairns",
+    "name": "Cairns, Australia",
+    "country": "Australia",
+    "countryCode": "AU",
+    "mapRegion": "Australia",
+    "lat": -16.91855,
+    "lng": 145.77805,
+    "timeZone": "Australia/Brisbane"
+  },
+  {
+    "id": "stuttgart",
+    "name": "Stuttgart, Germany",
+    "country": "Germany",
+    "countryCode": "DE",
+    "mapRegion": "Europe",
+    "lat": 48.77585,
+    "lng": 9.18293,
+    "timeZone": "Europe/Berlin"
+  },
+  {
+    "id": "dusseldorf",
+    "name": "Düsseldorf, Germany",
+    "country": "Germany",
+    "countryCode": "DE",
+    "mapRegion": "Europe",
+    "lat": 51.22774,
+    "lng": 6.77346,
+    "timeZone": "Europe/Berlin"
+  },
+  {
+    "id": "dresden",
+    "name": "Dresden, Germany",
+    "country": "Germany",
+    "countryCode": "DE",
+    "mapRegion": "Europe",
+    "lat": 51.05041,
+    "lng": 13.73726,
+    "timeZone": "Europe/Berlin"
+  },
+  {
+    "id": "leipzig",
+    "name": "Leipzig, Germany",
+    "country": "Germany",
+    "countryCode": "DE",
+    "mapRegion": "Europe",
+    "lat": 51.3397,
+    "lng": 12.37307,
+    "timeZone": "Europe/Berlin"
+  },
+  {
+    "id": "nice",
+    "name": "Nice, France",
+    "country": "France",
+    "countryCode": "FR",
+    "mapRegion": "Europe",
+    "lat": 43.71017,
+    "lng": 7.26195,
+    "timeZone": "Europe/Paris"
+  },
+  {
+    "id": "toulouse",
+    "name": "Toulouse, France",
+    "country": "France",
+    "countryCode": "FR",
+    "mapRegion": "Europe",
+    "lat": 43.60465,
+    "lng": 1.44421,
+    "timeZone": "Europe/Paris"
+  },
+  {
+    "id": "strasbourg",
+    "name": "Strasbourg, France",
+    "country": "France",
+    "countryCode": "FR",
+    "mapRegion": "Europe",
+    "lat": 48.57341,
+    "lng": 7.75211,
+    "timeZone": "Europe/Paris"
+  },
+  {
+    "id": "cork",
+    "name": "Cork, Ireland",
+    "country": "Ireland",
+    "countryCode": "IE",
+    "mapRegion": "Europe",
+    "lat": 51.89851,
+    "lng": -8.4756,
+    "timeZone": "Europe/Dublin"
+  },
+  {
+    "id": "galway",
+    "name": "Galway, Ireland",
+    "country": "Ireland",
+    "countryCode": "IE",
+    "mapRegion": "Europe",
+    "lat": 53.27067,
+    "lng": -9.05679,
+    "timeZone": "Europe/Dublin"
+  },
+  {
+    "id": "split",
+    "name": "Split, Croatia",
+    "country": "Croatia",
+    "countryCode": "HR",
+    "mapRegion": "Europe",
+    "lat": 43.50813,
+    "lng": 16.44019,
+    "timeZone": "Europe/Zagreb"
+  },
+  {
+    "id": "dubrovnik",
+    "name": "Dubrovnik, Croatia",
+    "country": "Croatia",
+    "countryCode": "HR",
+    "mapRegion": "Europe",
+    "lat": 42.65066,
+    "lng": 18.09442,
+    "timeZone": "Europe/Zagreb"
+  },
+  {
+    "id": "bologna",
+    "name": "Bologna, Italy",
+    "country": "Italy",
+    "countryCode": "IT",
+    "mapRegion": "Europe",
+    "lat": 44.49489,
+    "lng": 11.34262,
+    "timeZone": "Europe/Rome"
+  },
+  {
+    "id": "turin",
+    "name": "Turin, Italy",
+    "country": "Italy",
+    "countryCode": "IT",
+    "mapRegion": "Europe",
+    "lat": 45.07031,
+    "lng": 7.68686,
+    "timeZone": "Europe/Rome"
+  },
+  {
+    "id": "malmo",
+    "name": "Malmö, Sweden",
+    "country": "Sweden",
+    "countryCode": "SE",
+    "mapRegion": "Europe",
+    "lat": 55.605,
+    "lng": 13.00382,
+    "timeZone": "Europe/Stockholm"
+  },
+  {
+    "id": "uppsala",
+    "name": "Uppsala, Sweden",
+    "country": "Sweden",
+    "countryCode": "SE",
+    "mapRegion": "Europe",
+    "lat": 59.85856,
+    "lng": 17.63893,
+    "timeZone": "Europe/Stockholm"
+  },
+  {
+    "id": "recife",
+    "name": "Recife, Brazil",
+    "country": "Brazil",
+    "countryCode": "BR",
+    "mapRegion": "South America",
+    "lat": -8.04756,
+    "lng": -34.877,
+    "timeZone": "America/Recife"
+  },
+  {
+    "id": "fortaleza",
+    "name": "Fortaleza, Brazil",
+    "country": "Brazil",
+    "countryCode": "BR",
+    "mapRegion": "South America",
+    "lat": -3.71722,
+    "lng": -38.54306,
+    "timeZone": "America/Fortaleza"
+  },
+  {
+    "id": "pune",
+    "name": "Pune, India",
+    "country": "India",
+    "countryCode": "IN",
+    "mapRegion": "South Asia",
+    "lat": 18.52043,
+    "lng": 73.85674,
+    "timeZone": "Asia/Kolkata"
+  },
+  {
+    "id": "kochi",
+    "name": "Kochi, India",
+    "country": "India",
+    "countryCode": "IN",
+    "mapRegion": "South Asia",
+    "lat": 9.93123,
+    "lng": 76.2673,
+    "timeZone": "Asia/Kolkata"
+  },
+  {
+    "id": "malaga",
+    "name": "Málaga, Spain",
+    "country": "Spain",
+    "countryCode": "ES",
+    "mapRegion": "Europe",
+    "lat": 36.72126,
+    "lng": -4.4214,
+    "timeZone": "Europe/Madrid"
+  },
+  {
+    "id": "dunedin",
+    "name": "Dunedin, New Zealand",
+    "country": "New Zealand",
+    "countryCode": "NZ",
+    "mapRegion": "New Zealand",
+    "lat": -45.87876,
+    "lng": 170.5028,
+    "timeZone": "Pacific/Auckland"
+  }
+]
