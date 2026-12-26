@@ -181,7 +181,7 @@ export default function SantaPreviewPanel({
                       onChange={event => { if (event.target.value) handleJump(event.target.value as JumpTarget); }}
                     >
                       <option value="">Choose one of {getSantaStops(previewYear ?? effectiveTime.getUTCFullYear()).length} stops</option>
-                      {getSantaStops(new Date().getUTCFullYear()).map(stop => <option key={stop.id} value={`city:${stop.id}`}>{stop.name}</option>)}
+                      {getSantaStops(previewYear ?? effectiveTime.getUTCFullYear()).map(stop => <option key={stop.id} value={`city:${stop.id}`}>{stop.name}</option>)}
                     </select>
                   </label>
                 </div>
