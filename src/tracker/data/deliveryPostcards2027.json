@@ -1,0 +1,242 @@
+[
+  {
+    "stopId": "wakefield",
+    "message": "Wakefield at last! I can see the cathedral, but Rudolph insists the brightest landmark is the biscuit tin."
+  },
+  {
+    "stopId": "leeds",
+    "message": "Leeds is sparkling below. The elves asked for a city-centre shortcut; I suggested eight reindeer and a little patience."
+  },
+  {
+    "stopId": "york",
+    "message": "Flying over York, I've promised not to mistake the Minster for a very grand chimney. Again."
+  },
+  {
+    "stopId": "sheffield",
+    "message": "Sheffield's hills are keeping the reindeer on their hooves. I told them we're allowed to use the sky."
+  },
+  {
+    "stopId": "liverpool",
+    "message": "Liverpool looks wonderful tonight. I've asked the sleigh bells to keep time, but they've started their own band."
+  },
+  {
+    "stopId": "newcastleuk",
+    "message": "Newcastle upon Tyne is next. The bridges look lovely from up here, even if Rudolph wants to count every one."
+  },
+  {
+    "stopId": "bristol",
+    "message": "A Bristol delivery! The suspension bridge is magnificent, but no, Dasher, we are not driving across it."
+  },
+  {
+    "stopId": "nottingham",
+    "message": "Nottingham's presents are sorted. One elf has labelled the bag 'top secret'. The bow rather spoils the disguise."
+  },
+  {
+    "stopId": "leicester",
+    "message": "Leicester is glowing below. I may have waved to the wrong rooftop, so I waved to them all to be fair."
+  },
+  {
+    "stopId": "belfast",
+    "message": "We're above Belfast! The reindeer have been admiring the lights and asking whether we can stay for supper."
+  },
+  {
+    "stopId": "oxford",
+    "message": "Oxford has so many beautiful spires. I had to remind Comet that none of them is a chimney."
+  },
+  {
+    "stopId": "cambridge",
+    "message": "Cambridge deliveries are underway. I suggested punting the sleigh along the river; Rudolph politely declined."
+  },
+  {
+    "stopId": "sanantonio",
+    "message": "San Antonio is on the list! The river lights are lovely, although my sleigh still refuses to be a boat."
+  },
+  {
+    "stopId": "austin",
+    "message": "Austin's rooftops are twinkling. The reindeer heard music below and tried to turn this into a concert."
+  },
+  {
+    "stopId": "pittsburgh",
+    "message": "Pittsburgh looks bright from above. So many bridges! Luckily our sleigh doesn't need a parking ticket."
+  },
+  {
+    "stopId": "cleveland",
+    "message": "Cleveland deliveries completed with a flourish. Rudolph says the lake is a very large mirror for his nose."
+  },
+  {
+    "stopId": "indianapolis",
+    "message": "Indianapolis is looking festive. I asked the sleigh not to take the speedway as a personal challenge."
+  },
+  {
+    "stopId": "charlotte",
+    "message": "Charlotte's presents are ready. Head Elf has double-checked the tags and triple-checked my snack allowance."
+  },
+  {
+    "stopId": "raleigh",
+    "message": "It's Raleigh's turn! The reindeer have offered to help with the packages, provided I stop singing."
+  },
+  {
+    "stopId": "tampa",
+    "message": "Warm weather in Tampa! I put my scarf in the sleigh and immediately forgot where I'd packed it."
+  },
+  {
+    "stopId": "jacksonville",
+    "message": "Jacksonville has a very long list of roofs. Fortunately the reindeer are excellent at taking turns."
+  },
+  {
+    "stopId": "stlouis",
+    "message": "Hello, St Louis! The Gateway Arch looks grand from up here. Rudolph asked whether it's a giant candy cane."
+  },
+  {
+    "stopId": "kansascity",
+    "message": "Kansas City is sparkling. I've told the sleigh bells they are not an audition for a jazz band."
+  },
+  {
+    "stopId": "saltlakecity",
+    "message": "Salt Lake City's mountain views are glorious. My hat nearly went skiing without me."
+  },
+  {
+    "stopId": "sacramento",
+    "message": "Sacramento is next! The sleigh is so quiet over the city that I can hear my own biscuit crumbs rattling."
+  },
+  {
+    "stopId": "columbus",
+    "message": "Columbus gets a special delivery stop. One teddy bear has tried to navigate instead of waiting in its sack."
+  },
+  {
+    "stopId": "cincinnati",
+    "message": "Cincinnati is beautifully lit. I've checked the presents twice; the ribbon has checked itself into a knot."
+  },
+  {
+    "stopId": "sanjoseca",
+    "message": "San Jose looks bright from the sky. A toy robot tried to update my route, but Rudolph prefers paper maps."
+  },
+  {
+    "stopId": "buffalo",
+    "message": "Buffalo is chilly enough for my big red coat. The reindeer say they still need mittens."
+  },
+  {
+    "stopId": "portlandme",
+    "message": "Portland, Maine, is glowing by the coast. I waved to the harbour and nearly dropped my biscuit."
+  },
+  {
+    "stopId": "victoriabc",
+    "message": "Victoria's harbour looks magical tonight. I've promised not to park the sleigh in the water."
+  },
+  {
+    "stopId": "saskatoon",
+    "message": "Saskatoon's snowy streets look splendid. The reindeer are discussing whether snowflakes count as snacks."
+  },
+  {
+    "stopId": "regina",
+    "message": "Regina's turn! The present sacks are ready, and Mrs Claus has sent an extra scarf just in case."
+  },
+  {
+    "stopId": "stjohnsnl",
+    "message": "St John's is sparkling by the Atlantic. Rudolph insists he can smell a mince pie from the other side of the harbour."
+  },
+  {
+    "stopId": "niagarafalls",
+    "message": "Niagara Falls looks dramatic from the sleigh. The reindeer have been firmly told this is not bath time."
+  },
+  {
+    "stopId": "newcastlensw",
+    "message": "Newcastle in New South Wales! I've checked the address twice so the parcels don't end up on Tyneside."
+  },
+  {
+    "stopId": "wollongong",
+    "message": "Wollongong's coast looks beautiful. I've swapped the woolly scarf for a glass of water."
+  },
+  {
+    "stopId": "geelong",
+    "message": "Geelong deliveries underway! One elf packed sunglasses in the wrong sack, but the presents made it."
+  },
+  {
+    "stopId": "cairns",
+    "message": "Cairns is warm and wonderful. My thick red coat has asked for a holiday of its own."
+  },
+  {
+    "stopId": "stuttgart",
+    "message": "Stuttgart is twinkling. The reindeer are politely ignoring my idea of installing a satnav in the sleigh."
+  },
+  {
+    "stopId": "dusseldorf",
+    "message": "Düsseldorf is next! The Rhine looks lovely; I've assured the presents they'll stay perfectly dry."
+  },
+  {
+    "stopId": "dresden",
+    "message": "Dresden's rooftops are sparkling. The elves are proud of this stop, especially the very neat gift labels."
+  },
+  {
+    "stopId": "leipzig",
+    "message": "Hello, Leipzig! The reindeer have found their rhythm, but my Christmas carols are still a little off-key."
+  },
+  {
+    "stopId": "nice",
+    "message": "Nice by the sea looks wonderful. I may have put on too many layers for this part of the journey."
+  },
+  {
+    "stopId": "toulouse",
+    "message": "Toulouse is glowing under the stars. The parcel ribbons match the rooftops rather nicely."
+  },
+  {
+    "stopId": "strasbourg",
+    "message": "Strasbourg's festive streets look fantastic! Even Rudolph has stopped asking when we can have another biscuit."
+  },
+  {
+    "stopId": "cork",
+    "message": "Cork is next! Flying above the River Lee, I can confirm the sleigh is much quicker than a boat."
+  },
+  {
+    "stopId": "galway",
+    "message": "Galway is looking beautiful. The reindeer seem to have picked up a tune and won't stop humming it."
+  },
+  {
+    "stopId": "split",
+    "message": "Split looks magical by the Adriatic. I've warned the reindeer not to take the scenic route all night."
+  },
+  {
+    "stopId": "dubrovnik",
+    "message": "Dubrovnik's old walls are a lovely sight. The sleigh has been told to admire them from a safe height."
+  },
+  {
+    "stopId": "bologna",
+    "message": "Bologna's rooftops are ready for Christmas. One elf has packed the presents in alphabetical order. Impressive!"
+  },
+  {
+    "stopId": "turin",
+    "message": "Turin is sparkling below. I've promised not to let the sleigh bells wake the entire city."
+  },
+  {
+    "stopId": "malmo",
+    "message": "Malmö deliveries! I can see the city lights, and Rudolph has already asked whether this counts as a snack stop."
+  },
+  {
+    "stopId": "uppsala",
+    "message": "Uppsala is wonderfully wintry. The reindeer and I agree that snow makes every rooftop look more festive."
+  },
+  {
+    "stopId": "recife",
+    "message": "Recife's coast is shining tonight. I've traded the heavy gloves for a very careful grip on the reins."
+  },
+  {
+    "stopId": "fortaleza",
+    "message": "Fortaleza is warm and bright. I may have brought rather too many woolly socks for this delivery."
+  },
+  {
+    "stopId": "pune",
+    "message": "Pune's presents are ready! A loose ribbon has been travelling in the sleigh as an unofficial passenger."
+  },
+  {
+    "stopId": "kochi",
+    "message": "Kochi's waterfront looks lovely. The reindeer are admiring the reflections while I check the gift tags."
+  },
+  {
+    "stopId": "malaga",
+    "message": "Málaga is glowing by the sea. I've asked Rudolph to keep us on the delivery route rather than the beach."
+  },
+  {
+    "stopId": "dunedin",
+    "message": "Dunedin's hills are looking festive. The reindeer are delighted we can fly instead of walking uphill."
+  }
+]
