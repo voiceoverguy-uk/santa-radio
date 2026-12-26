@@ -178,7 +178,7 @@ export default function SantaDashboard() {
           {table(['Film','Wins'],data.christmasGame.titles.map(r=>[r.title,r.wins]))}
           </> : <p>Game figures are temporarily unavailable.</p>}</section>
         </DashboardPanel>
-        <DashboardPanel id="santa-tracker-admin"><TrackerScheduleAdmin /></DashboardPanel>
+        <DashboardPanel id="santa-tracker-admin"><TrackerScheduleAdmin ownerToken={token.current} /></DashboardPanel>
         <DashboardPanel id="dashboard-todos">
           <DashboardTodos ownerToken={token.current} />
         </DashboardPanel>
