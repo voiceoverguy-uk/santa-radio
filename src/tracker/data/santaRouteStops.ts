@@ -1,6 +1,7 @@
 import { TRACKER_CONSTANTS } from './trackerConstants';
 import { formatUtcDateTime } from '../../lib/ukDates.js';
 import itinerary from "./santaItinerary.json";
+import additions2027 from "./santaItinerary2027Additions.json";
 
 export interface SantaStop {
   id: string;
@@ -82,13 +83,13 @@ function distance(a: SantaStop, b: SantaStop) {
 export function getScheduledStops(year: number): ScheduledStop[] {
   if (scheduleCache.has(year)) return scheduleCache.get(year)!;
   const bands = new Map<number, SantaStop[]>();
-  for (const stop of santaStops) {
+  for (const stop of getSantaStops(year)) {
     const offset = getStopUtcOffset(stop, year);
     bands.set(offset, [...(bands.get(offset) || []), stop]);
   }
   const offsets = [...bands.keys()].sort((a, b) => b - a);
   const schedule: ScheduledStop[] = [];
-  let previous = santaStops.find(stop => stop.id === "kiritimati")!;
+  let previous = getSantaStops(year).find(stop => stop.id === "kiritimati")!;
   offsets.forEach((offset, bandIndex) => {
     const remaining = [...bands.get(offset)!];
     const ordered: SantaStop[] = [];
@@ -134,6 +135,33 @@ export function formatStopArrival(stop: SantaStop, year: number): string {
   return `${formatUtcDateTime(date)} UTC`;
 }
 for (const stop of santaStops) stop.utcOffset = getStopUtcOffset(stop);
+/**
+ * 2026 remains a frozen 290-stop route. Christmas 2027 introduces sixty more
+ * destinations; historic 2026 tracker previews always retain the original 290.
+ */
+const additionalStops2027: SantaStop[] = additions2027.map((place, index) => ({
+  id: place.id,
+  name: place.name,
+  displayLabel: place.name.split(", ")[0],
+  region: place.mapRegion,
+  mapRegion: place.mapRegion,
+  flag: String.fromCodePoint(...[...place.countryCode].map(char => char.charCodeAt(0) + 127397)),
+  lat: place.lat,
+  lng: place.lng,
+  timeZone: place.timeZone,
+  utcOffset: 0,
+  dwellMinutes: 2,
+  funFact: `Santa has added ${place.name} to his expanded Christmas Eve journey. The local time zone is ${place.timeZone}.`,
+  activity: antics[(index + 3) % antics.length],
+  milestoneType: "major",
+}));
+export const santaStops2027: SantaStop[] = [...santaStops, ...additionalStops2027];
+export function getSantaStops(year: number): SantaStop[] {
+  return year >= 2027 ? santaStops2027 : santaStops;
+}
+
 // Preserve a stable public route order and make completion resolve to Honolulu.
-const initialOrder = getScheduledStops(new Date().getUTCFullYear()).map(entry => entry.stop);
+const initialOrder = getScheduledStops(2026).map(entry => entry.stop);
 santaStops.splice(0, santaStops.length, ...initialOrder);
+
+for (const stop of additionalStops2027) stop.utcOffset = getStopUtcOffset(stop, 2027);
