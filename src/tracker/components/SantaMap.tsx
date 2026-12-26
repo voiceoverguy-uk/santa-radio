@@ -218,7 +218,7 @@ export default function SantaMap({ christmasPreviewSpeed, chimeSpeed = 1, chimeR
   if (effectiveView === "follow") {
     camera = positionCamera(santaXY);
   } else if (effectiveView !== "world" && effectiveView !== "follow") {
-    camera = regionCamera(effectiveView);
+    camera = regionCamera(effectiveView, stops);
   }
   if (showSanta && effectiveView !== "follow" && (effectiveView === "world" ||
     (Math.abs(santaXY.x - camera.cx) <= camera.w / 2 && Math.abs(santaXY.y - camera.cy) <= camera.w / 4))) {
