@@ -1,4 +1,5 @@
 import { santaStops } from "../data/santaRouteStops";
+import { readTrackerStages } from "./trackerStageSettings";
 
 export const restCaptions = [
   "Santa’s resting in his North Pole grotto with his slippers on and a lovely mug of cocoa.",
@@ -80,15 +81,16 @@ export function getDeviceDateParts(now: Date, timeZone = Intl.DateTimeFormat().r
 
 export function isNewYearCelebration(now: Date): boolean {
   const local = getDeviceDateParts(now);
-  return (local.month === 12 && local.day === 31 && local.hour >= 18)
-    || (local.month === 1 && local.day === 1 && local.hour < 3);
+  const stages = readTrackerStages();
+  return (local.month === 12 && local.day === 31 && local.hour >= stages.newYearStartHour)
+    || (local.month === 1 && local.day === 1 && local.hour < stages.newYearEndHour);
 }
 
 /** Hold each city for ten local-clock minutes, continuing the tour through midnight. */
 export function getNewYearCity(now: Date) {
   const local = getDeviceDateParts(now);
   const minutes = local.month === 1
-    ? 6 * 60 + local.hour * 60 + local.minute
-    : (local.hour - 18) * 60 + local.minute;
+    ? (24 - readTrackerStages().newYearStartHour) * 60 + local.hour * 60 + local.minute
+    : (local.hour - readTrackerStages().newYearStartHour) * 60 + local.minute;
   return partyTour[Math.floor(Math.max(0, minutes) / 10) % partyTour.length];
 }
