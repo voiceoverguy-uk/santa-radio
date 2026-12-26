@@ -80,3 +80,18 @@ test('at equivalent UTC timestamps, tracker progress uses the appropriate year c
     assert.equal(dashboard.visitedCount+dashboard.remainingCount,count);
   }
 });
+
+
+test('published 2027 app manifest exactly matches the website schedule', () => {
+  const manifest = JSON.parse(fs.readFileSync(path.resolve(root,'../../public/tracker/2027/route.json'),'utf8'));
+  assert.equal(manifest.year,2027);
+  assert.equal(manifest.plannedStops,350);
+  assert.equal(manifest.stops.length,350);
+  const schedule = stops.getScheduledStops(2027).toSorted((a,b)=>a.arrival-b.arrival);
+  schedule.forEach((entry,i)=>{
+    const publicStop = manifest.stops[i];
+    assert.equal(publicStop.id,entry.stop.id);
+    assert.equal(publicStop.arrivalUtc,entry.arrival.toISOString());
+    assert.equal(publicStop.departureUtc,entry.departure.toISOString());
+  });
+});
