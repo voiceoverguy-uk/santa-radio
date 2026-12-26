@@ -1,5 +1,5 @@
 import { getJourneyEndTime } from "./santaRoute";
-import { TRACKER_CONSTANTS, santaStops, getStopArrivalDate } from "@/data/santaRouteStops";
+import { TRACKER_CONSTANTS, getSantaStops, getStopArrivalDate } from "@/data/santaRouteStops";
 
 export type JumpTarget =
   | `city:${string}`
@@ -67,7 +67,7 @@ export function getJumpTime(target: JumpTarget): Date {
   };
   const cityId = target.startsWith("city:") ? target.slice(5) : cities[target];
   if (cityId) {
-    const stop = santaStops.find(stop => stop.id === cityId);
+    const stop = getSantaStops(year).find(stop => stop.id === cityId);
     if (!stop) throw new Error(`Unknown itinerary destination: ${cityId}`);
     return getStopArrivalDate(stop, year);
   }
