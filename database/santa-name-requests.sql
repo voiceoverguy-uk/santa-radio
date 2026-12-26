@@ -87,3 +87,10 @@ ALTER TABLE santa_name_request_notifications ADD COLUMN IF NOT EXISTS matched_fr
 ALTER TABLE santa_name_request_notifications ADD COLUMN IF NOT EXISTS matched_paid boolean NOT NULL DEFAULT false;
 ALTER TABLE santa_name_request_history ADD COLUMN IF NOT EXISTS free_requesters integer NOT NULL DEFAULT 0;
 ALTER TABLE santa_name_request_history ADD COLUMN IF NOT EXISTS paid_requesters integer NOT NULL DEFAULT 0;
+
+-- One site-wide setting. Redeployments preserve the owner's choice.
+CREATE TABLE IF NOT EXISTS santa_name_request_settings (
+  singleton boolean PRIMARY KEY DEFAULT true CHECK (singleton),
+  mode text NOT NULL DEFAULT 'auto' CHECK (mode IN ('auto', 'on', 'paid', 'off'))
+);
+INSERT INTO santa_name_request_settings DEFAULT VALUES ON CONFLICT DO NOTHING;

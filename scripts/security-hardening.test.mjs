@@ -176,6 +176,7 @@ test('missing-name limits are independent of visitor cookies and caller forwardi
 });
 test('missing-name abuse rejection occurs before any save even with fresh cookies', async () => {
   const handler = createNameRequestHandler({
+    setting: async () => 'on',
     limit: async () => { throw Object.assign(new Error('Too many requests'), { status: 429, retryAfter: 60 }); },
     save: () => assert.fail('No rejected submission may be saved'),
   });

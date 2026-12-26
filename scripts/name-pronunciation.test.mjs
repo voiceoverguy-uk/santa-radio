@@ -10,7 +10,7 @@ test('pronunciation notes are optional and limited to 120 characters on the serv
   assert.equal(normalisePronunciationNote('  ZAH-ruh\n'),'ZAH-ruh');
   for(const value of ['x'.repeat(121),{},'bad\0note']) assert.equal(normalisePronunciationNote(value),null);
   let saved;
-  const handler=createNameRequestHandler({limit:async()=>{},identify:()=>({visitorKey:'v',bucketKey:'b'}),
+  const handler=createNameRequestHandler({setting:async()=> 'on',limit:async()=>{},identify:()=>({visitorKey:'v',bucketKey:'b'}),
     contactFor:async()=>null,save:async value=>{saved=value;return{};}});
   const res=()=>({set(){return this;},status(n){this.statusCode=n;return this;},json(v){this.body=v;return this;}});
   const invalid=res();await handler({method:'POST',headers:{},body:{name:'Zara',pronunciation:'x'.repeat(121)}},invalid);

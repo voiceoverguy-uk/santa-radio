@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { normaliseRequestedName, nameRequestConfirmation } from '../src/lib/santaNameRequests.js';
 import { approvedAdmin, createNameRequestHandler as createHandler } from '../server/name-requests.js';
-const createNameRequestHandler = options => createHandler({ limit: async () => {}, ...options });
+const createNameRequestHandler = options => createHandler({ setting: async () => 'on', limit: async () => {}, ...options });
 
 test('name validation preserves legitimate names and refuses markup and personal-data fields', () => {
   assert.deepEqual(normaliseRequestedName('  Mary   Jane '), { name: 'Mary Jane', key: 'mary jane' });

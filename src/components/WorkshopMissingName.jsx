@@ -1,4 +1,4 @@
-import useNameRequestSeason from '../hooks/useNameRequestSeason.js';
+import useNameRequestSeason, { requestStudio } from '../hooks/useNameRequestSeason.js';
 import PronunciationNote from './PronunciationNote.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { normaliseRequestedName } from '../lib/santaNameRequests.js';
@@ -16,7 +16,7 @@ export default function WorkshopMissingName({name}) {
     setState('pending');setMessage('');
     try {
       const token=nameRequestToken(requested.key);
-      const response=await fetch('/api/name-requests',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:requested.name,requestId:token.id,source:'paid',pronunciation}),signal:AbortSignal.timeout(30000)});
+      const response=await fetch('/api/name-requests',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:requested.name,requestId:token.id,source:'paid',studio:requestStudio(),pronunciation}),signal:AbortSignal.timeout(30000)});
       const result=await response.json();if(!response.ok||!result.saved)throw new Error(result.error||'Your request could not be saved. Please try again.');
       if(current.current===name){setState('success');setMessage(result.message);}
     }catch(error){if(current.current!==name)return;setState('error');setMessage(error.name==='TimeoutError'?'The request timed out. Please try again.':error.message);}

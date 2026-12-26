@@ -1,6 +1,7 @@
 import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes } from 'node:crypto';
 import { freeSession } from './santa-message-access.js';
 import { livePaidPurchaseId, singleCookie } from './studio-live-access.js';
+import { livePaidPurchaseId as dadPurchaseId } from './dad-live-access.js';
 import { liveStudioConfig } from './studio-live-config.js';
 import { liveStripeClient } from './studio-live-stripe.js';
 export const CONTACT_COOKIE = '__Host-santa-request-contact';
@@ -24,10 +25,15 @@ export function openContact(value) {
 export function contactIdentity(email) {
   return createHmac('sha256',secret()).update(email.trim().normalize('NFKC').toLowerCase()).digest('hex');
 }
-export async function requestContact(req) {
+export async function nameRequestPurchase(req) {
+  const studio = req.method === 'GET' ? req.query?.studio : req.body?.studio;
+  return studio === 'dad' ? dadPurchaseId(req) : livePaidPurchaseId(req);
+}
+
+export async function requestContact(req, purchaseId) {
   const source=req.body?.source==='paid'?'paid':'free';
   if(source==='paid') {
-    const id=await livePaidPurchaseId(req);
+    const id=purchaseId ?? await nameRequestPurchase(req);
     if(id) {
       const config=liveStudioConfig(),stripe=await liveStripeClient(config);
       const session=await stripe.checkout.sessions.retrieve(id);

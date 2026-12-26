@@ -1,4 +1,4 @@
-import useNameRequestSeason from '../hooks/useNameRequestSeason.js';
+import useNameRequestSeason, { requestStudio } from '../hooks/useNameRequestSeason.js';
 import { useEffect, useId, useRef, useState } from 'react';
 import './WorkshopSpellingSuggestion.css';
 import { normaliseRequestedName } from '../lib/santaNameRequests.js';
@@ -76,7 +76,7 @@ export default function WorkshopSpellingSuggestion({ name, recordingId, recorded
           Accept: 'application/json',
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ name: requested.name, recordingId, requestId }),
+        body: JSON.stringify({ name: requested.name, recordingId, requestId, source: 'paid', studio: requestStudio() }),
         signal: controller.signal,
       });
       let result;

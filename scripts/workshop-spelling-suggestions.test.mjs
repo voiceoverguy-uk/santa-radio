@@ -8,6 +8,9 @@ const recording = { id: 'kelley', name: 'Kelley', file: 'kelley3.wav', source: '
 const request = body => ({ method: 'POST', headers: { host: 'site.test', origin: 'https://site.test' }, body });
 const body = { name: 'Kellllie', recordingId: 'kelley', requestId: '12345678-1234-4123-8123-123456789abc' };
 const defaults = {
+  setting: async () => 'on',
+  limit: async () => {},
+  contactFor: async () => null,
   identify: () => ({ visitorKey: 'visitor', bucketKey: 'bucket' }),
   library: { catalogue: async () => [recording] },
 };

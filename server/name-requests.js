@@ -1,8 +1,8 @@
 import { obviousJunk } from '../src/lib/requestReview.js';
-import { nameRequestsOpen, NAME_REQUESTS_CLOSED } from '../src/lib/nameRequestSeason.js';
+import { requestModes, nameRequestsOpen, NAME_REQUESTS_CLOSED } from '../src/lib/nameRequestSeason.js';
 import { tidyCompletedRequest } from './name-request-history.js';
-import { requestContact } from './name-request-contact.js';
-import { dismissNameRequest } from './name-request-store.js';
+import { nameRequestPurchase, requestContact } from './name-request-contact.js';
+import { databasePool, dismissNameRequest } from './name-request-store.js';
 import express from 'express';
 import { validOwnerToken } from './studio-owner-handler.js';
 import { randomUUID, createHmac, timingSafeEqual } from 'node:crypto';
@@ -42,7 +42,17 @@ function visitor(req, res) {
   }
   return { visitorKey: digest(`visitor:${id}`), bucketKey: digest(`limit:${id}:${Math.floor(Date.now() / 3600000)}`) };
 }
-export function createNameRequestHandler({ checkAdmin = authorize, save = saveNameRequest, list = listNameRequests,
+async function requestSetting(mode) {
+  const result = mode === undefined
+    ? await databasePool().query('SELECT mode FROM santa_name_request_settings WHERE singleton')
+    : await databasePool().query('UPDATE santa_name_request_settings SET mode=$1 WHERE singleton RETURNING mode', [mode]);
+  if (!requestModes.includes(result.rows[0]?.mode)) throw new Error('Missing name request setting');
+  return result.rows[0].mode;
+}
+
+const statusRequest = req => req.method === 'GET' && req.query?.view === 'availability';
+
+export function createNameRequestHandler({ setting = requestSetting, purchaseFor = nameRequestPurchase, checkAdmin = authorize, save = saveNameRequest, list = listNameRequests,
   tidy = tidyCompletedRequest, record = recordNameRequest, identify = visitor, library = santaNameLibrary, limit = consumeNameAccess, contactFor = requestContact, dismiss = dismissNameRequest, now = () => new Date() } = {}) {
   return async (req, res) => {
     let stage = 'validation';
@@ -55,8 +65,31 @@ export function createNameRequestHandler({ checkAdmin = authorize, save = saveNa
         const origin = req.headers.origin;
         if (origin && new URL(origin).host !== getClerkProxyHost(req)) return res.status(403).json({ error: 'Please use this website to manage name requests.' });
       }
+      if (statusRequest(req) || (req.method === 'PATCH' && req.body?.action === 'set-mode')) {
+        const update = req.method === 'PATCH';
+        if (update && !validOwnerToken(req)) return res.status(403).json({ error: 'Owner access required.' });
+        if (update && !requestModes.includes(req.body.mode)) return res.status(400).json({ error: 'Invalid request mode.' });
+        stage = 'availability';
+        const mode = await setting(update ? req.body.mode : undefined);
+        const paid = mode === 'paid' && !update && ['kids', 'dad'].includes(req.query.studio) && !!(await purchaseFor(req));
+        return res.json({ mode, open: nameRequestsOpen(now(), mode, paid) });
+      }
       if (req.method === 'POST') {
-        if (!nameRequestsOpen(now())) return res.status(403).json({ error: NAME_REQUESTS_CLOSED, code: 'NAME_REQUESTS_CLOSED' });
+        stage = 'availability';
+        const mode = await setting();
+        let purchaseId;
+        if (mode === 'paid') {
+          purchaseId = req.body?.source === 'paid' && await purchaseFor(req);
+          if (!purchaseId) return res.status(403).json({
+            error: 'Open your paid Kids’ or Dad’s message link to request a name.',
+            code: 'NAME_REQUESTS_PAID_ONLY',
+          });
+        }
+        if (!nameRequestsOpen(now(), mode, !!purchaseId)) return res.status(403).json({
+          error: mode === 'off' ? 'New name requests are currently paused.' : NAME_REQUESTS_CLOSED,
+          code: 'NAME_REQUESTS_CLOSED',
+        });
+        stage = 'limits';
         await limit(req, 'request');
         const name = normaliseRequestedName(req.body?.name);
         if (!name) return res.status(400).json({ error: 'Enter a first name using letters, spaces, apostrophes or hyphens (up to 80 characters).' });
@@ -91,7 +124,7 @@ export function createNameRequestHandler({ checkAdmin = authorize, save = saveNa
         stage = 'visitor-signing';
         const { visitorKey, bucketKey } = identify(req, res);
         if (req.body?.requestId) name.submissionKey = digest(`submission:${req.body.requestId.toLowerCase()}`);
-        const contact = await contactFor(req);
+        const contact = await contactFor(req, purchaseId);
         if(contact)name.contact=contact;
         stage = 'save';
         const result = await save(name, visitorKey, bucketKey);
@@ -149,7 +182,7 @@ const app = express();
 app.disable('x-powered-by');
 app.use((_req, res, next) => { privateResponse(res); next(); });
 const auth = staffAuth;
-app.use((req, res, next) => ['GET', 'PATCH'].includes(req.method) && !validOwnerToken(req) ? auth(req, res, next) : next());
+app.use((req, res, next) => ['GET', 'PATCH'].includes(req.method) && !statusRequest(req) && !validOwnerToken(req) ? auth(req, res, next) : next());
 app.use(express.json({ limit: '2kb', inflate: false }));
 app.use(createNameRequestHandler());
 app.use((error, _req, res, _next) => res.status(error.status === 413 ? 413 : 400).json({ error: 'Please send a valid, short name request.' }));

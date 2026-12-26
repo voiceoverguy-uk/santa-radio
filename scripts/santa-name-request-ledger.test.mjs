@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createNameRequestHandler as createHandler } from '../server/name-requests.js';
-const createNameRequestHandler = options => createHandler({ limit: async () => {}, ...options });
+const createNameRequestHandler = options => createHandler({ setting: async () => 'on', limit: async () => {}, ...options });
 import { databasePool, listNameRequests } from '../server/name-request-store.js';
 import { randomUUID } from 'node:crypto';
 

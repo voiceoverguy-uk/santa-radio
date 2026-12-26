@@ -2,7 +2,7 @@ import useTrackerNative from '../hooks/useTrackerNative.js';
 import SantaFreeVideo from './SantaFreeVideo.jsx';
 import SantaMessageVideoExample from './SantaMessageVideoExample.jsx';
 import SantaBespokeDownloadOffer from './SantaBespokeDownloadOffer.jsx';
-import useNameRequestSeason from '../hooks/useNameRequestSeason.js';
+import { useNameRequestAvailability } from '../hooks/useNameRequestSeason.js';
 import { trackMessageAction } from '../lib/messageEngagement.js';
 import PronunciationNote from './PronunciationNote.jsx';
 import { useEffect, useId, useRef, useState } from 'react';
@@ -40,7 +40,6 @@ const AUDIO_ONLY_DELIVERY_ENABLED = false;
 
 export default function SantaMessageForm({ showDetailLink = true, initialName = '', pendingName, keepSignupInPlace = false, selectedChildName = '', layout = 'default' }) {
   const nativeTracker = useTrackerNative();
-  const requestsOpen = useNameRequestSeason();
   const [bespokeDownload, setBespokeDownload] = useState(null);
   const [reviewReceipt, setReviewReceipt] = useState('');
   useEffect(() => {
@@ -90,6 +89,11 @@ export default function SantaMessageForm({ showDetailLink = true, initialName = 
     : 'Recorded names available to search';
   const suggestions = recordingChoices.length && santaNameKey(recordingChoices[0].name) === santaNameKey(name)
     ? recordingChoices : nameSearch.records;
+  const availability = useNameRequestAvailability(
+    !keepSignupInPlace && !!name.trim() && !nameSearch.loading && suggestions.length === 0
+  );
+  const paidOnly = availability?.mode === 'paid';
+  const requestsOpen = availability?.open === true && !paidOnly;
   const verifiedSelectedRecord = selectedRecord && selectedRecord.name === name.trim()
     ? selectedRecord : null;
   const exactMatches = !nameSearch.loading && !nameSearch.error
@@ -514,7 +518,9 @@ export default function SantaMessageForm({ showDetailLink = true, initialName = 
           {!nameSearch.loading && !nameSearch.error && name.trim() && !suggestions.length && <p className="message-search-status" role="status">
             {nameSearch.warning
               ? 'The full hosted name list could not be checked. Try refreshing the names.'
-              : 'No matching recording yet. Try another name.'}
+              : paidOnly && !nativeTracker && normaliseRequestedName(name)
+                ? <>No recording yet. You can request a name with a paid Kids’ or Dad’s message. Santa reviews each request, but a recording isn’t guaranteed. <a href="/#bespoke-santa-messages">Explore paid messages</a></>
+                : 'No matching recording yet. Try another name.'}
           </p>}
           {(() => {
             const requested = normaliseRequestedName(name);

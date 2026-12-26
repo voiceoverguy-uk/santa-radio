@@ -1,3 +1,4 @@
+import NameRequestControl from '../components/NameRequestControl.jsx';
 import StudioDiscounts from '../components/StudioDiscounts.jsx';
 import { filteredRequest } from '../lib/requestReview.js';
 import HomeMessageSettings from "../components/HomeMessageSettings.jsx";
@@ -129,6 +130,7 @@ export default function SantaDashboard() {
         </DashboardPanel>
         <DashboardPanel id="names-recordings">
           <div hidden={anchor === 'recording-uploads' || anchor === 'request-ledger'}>
+            <NameRequestControl ownerToken={token.current} />
             <section id="name-requests"><h2>Names awaiting your review</h2>{rejectionNotice&&<p role="status">{rejectionNotice}</p>}{dismissed&&<p role="status">Dismissed {dismissed}. <button disabled={busy} onClick={()=>mark(dismissed,'restore')}>Undo</button></p>}{data.nameNotifications?.map(row=><p key={row.state}>Name update emails — {row.state}: {row.count}</p>)}<p>Paid and Both appear first. Both means paid and free requests for the same name. Unknown means no source was recorded.</p><p>Upload the recording, refresh to confirm it’s on the server, then select Send email. Choose Reject name to email guidance on first names and pronunciation, or Dismiss without emailing.</p>{data.requests===null?<p>Name requests could not load. <button onClick={()=>window.location.hash='request-ledger'}>Open the full request ledger</button>.</p>:<>
               {requestTable(queue)}
               {filtered.length > 0 && <details>
