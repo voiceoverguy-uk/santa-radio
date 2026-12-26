@@ -1,5 +1,6 @@
 import { databasePool } from './name-request-store.js';
 
+const lockedRoute = () => ({deliveryStart:'12-24T10:00:00Z',deliveryEnd:'12-25T11:20:00Z',routeStops:new Date().getUTCFullYear() >= 2027 ? 350 : 290});
 export const TRACKER_STAGE_DEFAULTS = Object.freeze({
   researchMonth: 11, researchDay: 10,
   preparationDay: 23,
@@ -20,7 +21,7 @@ export async function trackerStageSettings(body, pool=databasePool()) {
   if (!body) {
     const {rows}=await pool.query('SELECT settings,revision,updated_at AS "updatedAt" FROM santa_tracker_stage_settings WHERE singleton');
     const entry=rows[0] || {settings:{},revision:0};
-    return {settings:{...TRACKER_STAGE_DEFAULTS,...entry.settings},revision:Number(entry.revision),updatedAt:entry.updatedAt??null,locked:{deliveryStart:'12-24T10:00:00Z',deliveryEnd:'12-25T11:20:00Z',routeStops:290}};
+    return {settings:{...TRACKER_STAGE_DEFAULTS,...entry.settings},revision:Number(entry.revision),updatedAt:entry.updatedAt??null,locked:lockedRoute()};
   }
   const values=validateTrackerStageSettings(body.settings);
   const expected=body.revision;
@@ -30,5 +31,5 @@ export async function trackerStageSettings(body, pool=databasePool()) {
     [JSON.stringify(values),expected]
   );
   if (!rows.length) throw Object.assign(new Error('The schedule was changed elsewhere. Refresh and review before saving.'),{status:409});
-  return {settings:rows[0].settings,revision:Number(rows[0].revision),updatedAt:rows[0].updatedAt,locked:{deliveryStart:'12-24T10:00:00Z',deliveryEnd:'12-25T11:20:00Z',routeStops:290}};
+  return {settings:rows[0].settings,revision:Number(rows[0].revision),updatedAt:rows[0].updatedAt,locked:lockedRoute()};
 }
