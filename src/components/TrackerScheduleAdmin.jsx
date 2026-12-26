@@ -138,6 +138,11 @@ export default function TrackerScheduleAdmin({ownerToken}) {
         {Array.from({length:7},(_,i)=>new Date().getUTCFullYear()-1+i).map(y=><option key={y} value={y}>{y}</option>)}
       </select>
     </label>
+    {year >= 2027 && <p>
+      <strong>Christmas 2027 route ready:</strong> {plannedStopCount} stops, including 60 new destinations and their city-specific postcards.
+      {' '}<a href="/santa-tracker/preview?year=2027" target="_blank" rel="noopener noreferrer">Open protected 2027 journey preview ↗</a>.
+      The public 2026 delivery history remains unchanged.
+    </p>}
     <div style={{overflowX:'auto'}}>
       <table><thead><tr><th scope="col">Stage</th><th scope="col">When</th><th scope="col">What happens</th></tr></thead>
         <tbody>{stages.map(([name,when,description])=><tr key={name}><th scope="row">{name === 'Christmas deliveries' ? <>🔒 {name}<small style={{display:'block'}}>Locked · {plannedStopCount} stops for {year}</small></> : name}</th><td>{when}</td><td>{description}</td></tr>)}</tbody>
