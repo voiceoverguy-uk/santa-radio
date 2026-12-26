@@ -20,6 +20,7 @@ import { markVoucherCopied } from './voucher-copy.js';
 import { listDadVouchers } from './dad-vouchers.js';
 import { gameReport, recordGameRound } from './christmas-game-statistics.js';
 import { dashboardTodos } from './dashboard-todos.js';
+import { trackerStageSettings, TRACKER_STAGE_DEFAULTS } from './tracker-stage-settings.js';
 import { appleDownloadReport } from './apple-download-statistics.js';
 import { recordCheckerDownload, checkerDownloadReport, validDownloadId } from './checker-download-statistics.js';
 import { consumeNameAccess } from './santa-name-security.js';
@@ -122,6 +123,18 @@ export function createStatisticsHandler({ allowed=validOwnerToken, youtube=youtu
         try{return res.json(req.method==='PATCH'?await advertAction(req.body):await advertReport());}catch(error){return res.status(400).json({error:error.message});}
       }
       if(req.method==='GET' && req.query?.view==='youtube-ticker') return res.json(await youtube.ticker());
+      if(req.query?.view==='tracker-schedule') {
+        if(req.method==='PATCH' && !allowed(req)) return res.status(401).json({error:'Unlock the dashboard first.'});
+        if(!['GET','PATCH'].includes(req.method)) return res.status(405).json({error:'Method not allowed.'});
+        try { return res.json(await trackerStageSettings(req.method==='PATCH' ? req.body : undefined)); }
+        catch(error) {
+          // Public clients retain the canonical code schedule if the optional database table
+          // has not been provisioned; never silently claim an admin save succeeded.
+          if (req.method==='GET') return res.json({settings:TRACKER_STAGE_DEFAULTS,revision:0,unconfigured:true,
+            locked:{deliveryStart:'12-24T10:00:00Z',deliveryEnd:'12-25T11:20:00Z',routeStops:290}});
+          return res.status(error.status || 503).json({error:error.status ? error.message : 'Schedule storage is not configured. Apply the tracker-stage-settings migration first.'});
+        }
+      }
       if(!allowed(req)) return res.status(401).json({error:'Enter your private Studio owner token to view this dashboard.'});
       if(req.query?.view==='studio-discount-sales' && req.method==='GET') return res.json(await salesReport());
       if(req.query?.view==='studio-discounts') return await discountDashboard(req,res);
