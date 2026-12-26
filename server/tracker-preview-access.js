@@ -19,10 +19,10 @@ export function previewHeaders(res){
  res.setHeader('X-Robots-Tag','noindex, nofollow');
  res.setHeader('X-Content-Type-Options','nosniff');
 }
-export function previewGate(res,{error='',postcards=false,status=200,head=false}={}){
+export function previewGate(res,{error='',postcards=false,year2027=false,status=200,head=false}={}){
  previewHeaders(res);res.statusCode=status;res.setHeader('Content-Type','text/html; charset=utf-8');
  res.setHeader('Content-Security-Policy',"default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'");
- res.end(head?'':`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Santa Tracker Preview</title><style>body{margin:0;background:#08251b;color:#fff7df;font:18px system-ui;display:grid;place-items:center;min-height:100dvh}main{width:min(400px,85vw);padding:30px;border:1px solid #d8bd64;border-radius:16px}h1{color:#f0d785;font:30px Georgia}input,button{box-sizing:border-box;width:100%;padding:12px;margin:12px 0;font:inherit;border-radius:6px;border:1px solid #d8bd64}button{background:#a20e19;color:white;cursor:pointer}a{color:#f0d785}</style></head><body><main><h1>Santa Tracker Preview</h1><p>Enter the password to explore Santa’s journey and postcards.</p>${error?`<p role="alert">${error}</p>`:''}<form method="post" action="/api/tracker-preview-access"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required autofocus><input type="hidden" name="postcards" value="${postcards?'1':'0'}"><button>Unlock preview</button></form><a href="/santa-tracker">Back to the live tracker</a></main></body></html>`);
+ res.end(head?'':`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Santa Tracker Preview</title><style>body{margin:0;background:#08251b;color:#fff7df;font:18px system-ui;display:grid;place-items:center;min-height:100dvh}main{width:min(400px,85vw);padding:30px;border:1px solid #d8bd64;border-radius:16px}h1{color:#f0d785;font:30px Georgia}input,button{box-sizing:border-box;width:100%;padding:12px;margin:12px 0;font:inherit;border-radius:6px;border:1px solid #d8bd64}button{background:#a20e19;color:white;cursor:pointer}a{color:#f0d785}</style></head><body><main><h1>Santa Tracker Preview</h1><p>Enter the password to explore Santa’s journey and postcards.</p>${error?`<p role="alert">${error}</p>`:''}<form method="post" action="/api/tracker-preview-access"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required autofocus><input type="hidden" name="postcards" value="${postcards?'1':'0'}"><input type="hidden" name="year" value="${year2027?'2027':''}"><button>Unlock preview</button></form><a href="/santa-tracker">Back to the live tracker</a></main></body></html>`);
 }
 const localAttempts=new Map();
 async function consume(req,key){
@@ -35,7 +35,7 @@ export default async function handler(req,res){
  previewHeaders(res);
  if(req.method==='GET'){res.setHeader('Content-Type','application/json');return res.end(JSON.stringify({authorized:previewAuthorized(req)}));}
  if(req.method!=='POST'){res.statusCode=405;res.setHeader('Allow','GET, POST');return res.end();}
- let postcards=false;
+ let postcards=false,year2027=false;
  try{
   const key=secret();if(!key||key.length<32||!passwordHash())return previewGate(res,{error:'Preview temporarily unavailable.',status:503});
   const origin=new URL(req.headers.origin||'');
@@ -44,10 +44,11 @@ export default async function handler(req,res){
   let body=typeof req.body==='string'?req.body:req.body&&typeof req.body==='object'?new URLSearchParams(req.body).toString():'';
   if(req.body===undefined)for await(const part of req){body+=part;if(Buffer.byteLength(body)>2048){res.statusCode=413;return res.end();}}
   if(Buffer.byteLength(body)>2048){res.statusCode=413;return res.end();}
-  const form=new URLSearchParams(body);postcards=form.get('postcards')==='1';
-  if(createHash('sha256').update(form.get('password')||'').digest('hex')!==passwordHash())return previewGate(res,{error:'That password wasn’t right. Try again.',postcards,status:401});
+  const form=new URLSearchParams(body);postcards=form.get('postcards')==='1';year2027=form.get('year')==='2027';
+  if(createHash('sha256').update(form.get('password')||'').digest('hex')!==passwordHash())return previewGate(res,{error:'That password wasn’t right. Try again.',postcards,year2027,status:401});
   const expiry=String(Date.now()+28800000);
   res.setHeader('Set-Cookie',`${cookieName}=${expiry}.${sign(expiry,key)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=28800${process.env.VERCEL?'; Secure':''}`);
-  res.statusCode=303;res.setHeader('Location','/santa-tracker/preview'+(postcards?'?postcards=1':''));res.end();
- }catch{return previewGate(res,{error:'Preview temporarily unavailable. Please try again shortly.',postcards,status:503});}
+  res.statusCode=303;const params=new URLSearchParams();if(postcards)params.set('postcards','1');if(year2027)params.set('year','2027');
+  res.setHeader('Location','/santa-tracker/preview'+(params.size?'?'+params.toString():''));res.end();
+ }catch{return previewGate(res,{error:'Preview temporarily unavailable. Please try again shortly.',postcards,year2027,status:503});}
 }
