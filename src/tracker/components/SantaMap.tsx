@@ -4,7 +4,7 @@ import { formatUtcDateTime } from '../../lib/ukDates.js';
 
 import { useId, useMemo, useState, useRef, useEffect } from "react";
 import { createPortal, flushSync } from "react-dom";
-import { santaStops, getSantaStops, getStopArrivalDate, getStopDepartureDate } from "@/data/santaRouteStops";
+import { getSantaStops, getStopArrivalDate, getStopDepartureDate } from "@/data/santaRouteStops";
 import { getDashboardData, formatNumber, getChristmasEveYear, getVisitedStops, getCurrentStopId, getInterpolatedMapPosition, getCountdownToStart, getRouteResearchCopy, type HolidayDestination, type MapPosition } from "@/lib/santaRoute";
 import { worldMapPaths } from "@/data/worldMapPaths";
 import { MAP_REGIONS, WORLD, positionCamera, project, regionCamera, stopRegion, type Camera } from "./trackerCamera";
