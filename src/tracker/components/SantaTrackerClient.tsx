@@ -52,6 +52,7 @@ function TrackerHero({ children }: { children: ReactNode }) {
 }
 
 function SantaTrackerInner({ showPreview = false, heading, introCopy, mapOnly = false }: SantaTrackerProps) {
+  const forcedPreviewYear = showPreview && typeof window !== "undefined" && new URLSearchParams(window.location.search).get("year") === "2027" ? 2027 : undefined;
 
   const [previewState, setPreviewState] = useState<PreviewState>(getDefaultPreviewState);
   const [effectiveTime, setEffectiveTime] = useState<Date | null>(null);
@@ -68,10 +69,17 @@ function SantaTrackerInner({ showPreview = false, heading, introCopy, mapOnly = 
     setMounted(true);
     void loadTrackerStages().then(() => setEffectiveTime(current => current ? new Date(current.getTime()) : current));
     const postcardPreview = showPreview && new URLSearchParams(window.location.search).get("postcards") === "1";
-    const initialPreview = postcardPreview ? activatePreview("route-start", 0) : showPreview ? loadPreviewState() : getDefaultPreviewState();
+    // The private 2027 preview is an isolated simulated clock, not a change to
+    // the public tracker or the visitor's real-time journey.
+    const futurePreview: PreviewState | undefined = forcedPreviewYear ? {
+      enabled: true, activatedAtRealMs: Date.now(),
+      simulatedStartMs: Date.UTC(2027, 11, 24, 10, 0, 0),
+      speedMultiplier: 0, jumpTarget: "route-start",
+    } : undefined;
+    const initialPreview = futurePreview ?? (postcardPreview ? activatePreview("route-start", 0) : showPreview ? loadPreviewState() : getDefaultPreviewState());
     setPreviewState(initialPreview);
     setEffectiveTime(showPreview ? getEffectiveTime(initialPreview) : new Date());
-  }, [showPreview]);
+  }, [showPreview, forcedPreviewYear]);
 
   useEffect(() => {
     if (!effectiveTime) return;
@@ -213,7 +221,7 @@ function SantaTrackerInner({ showPreview = false, heading, introCopy, mapOnly = 
       {showPreview && previewState.enabled && (
         <div className="bg-santa-gold/10 border-b border-santa-gold/20 px-4 py-2 text-center mt-16 sm:mt-20">
           <span className="text-xs text-santa-gold font-medium uppercase tracking-wider">
-            Preview Mode Active: Simulated Tracker Date
+            Preview Mode Active: Simulated Tracker Date{forcedPreviewYear ? " · Christmas 2027 (350 stops)" : ""}
           </span>
         </div>
       )}
@@ -291,7 +299,7 @@ function SantaTrackerInner({ showPreview = false, heading, introCopy, mapOnly = 
       <section id="tracker-postcards" className="tracker-story-section px-4 sm:px-6 pb-12">
         {showPreview && <div className="max-w-6xl mx-auto mb-4"><h2 className="tracker-section-title">Christmas Eve Postcard Preview</h2><p className="tracker-copy">Choose a destination, pause to read its postcards, or run the journey to watch them change. This preview does not change the live tracker.</p></div>}
         <div className={`max-w-6xl mx-auto ${showPreview ? "tracker-postcard-preview-layout" : ""}`}>
-          {showPreview && <SantaPreviewPanel previewState={previewState} onPreviewChange={handlePreviewChange} effectiveTime={effectiveTime} />}
+          {showPreview && <SantaPreviewPanel previewState={previewState} onPreviewChange={handlePreviewChange} effectiveTime={effectiveTime} previewYear={forcedPreviewYear} />}
           <SantaStory effectiveTime={effectiveTime} holiday={onTrip ? holiday : undefined} preview={showPreview} />
         </div>
       </section>
