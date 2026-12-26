@@ -21,6 +21,7 @@ import BigStitcher from '../components/BigStitcher.jsx';
 import DadRecordingSupport from '../components/DadRecordingSupport.jsx';
 import DashboardUsefulLinks from '../components/DashboardUsefulLinks.jsx';
 import DashboardTodos from '../components/DashboardTodos.jsx';
+import TrackerScheduleAdmin from '../components/TrackerScheduleAdmin.jsx';
 import ReviewInbox from '../components/ReviewInbox.jsx';
 import PaidRevenueChart from '../components/PaidRevenueChart.jsx';
 import DashboardBackButton from '../components/DashboardBackButton.jsx';
@@ -177,6 +178,7 @@ export default function SantaDashboard() {
           {table(['Film','Wins'],data.christmasGame.titles.map(r=>[r.title,r.wins]))}
           </> : <p>Game figures are temporarily unavailable.</p>}</section>
         </DashboardPanel>
+        <DashboardPanel id="santa-tracker-admin"><TrackerScheduleAdmin /></DashboardPanel>
         <DashboardPanel id="dashboard-todos">
           <DashboardTodos ownerToken={token.current} />
         </DashboardPanel>
