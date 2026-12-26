@@ -7,7 +7,6 @@ import trackerLogo from "../../assets/home/santa-tracker-logo.webp";
 import { getSeasonalTrackerMode, getCurrentStopId, getInterpolatedMapPosition, getJourneySleighDirection, getDashboardData, getVisitedStops, getChristmasEveYear, isHolidaySeason, isRouteResearchSeason, isDecemberVisitSeason, getRandomDecemberTrackerVisit, getRouteResearchCopy, isChristmasInJuly, getRandomHoliday, type DecemberTrackerVisit, type HolidayDestination } from "@/lib/santaRoute";
 import { getJumpTime } from "../lib/santaPreview";
 import { worldMapPaths } from "@/data/worldMapPaths";
-import itinerary from "../data/santaItinerary.json";
 import { santaStops, getSantaStops, getStopArrivalDate } from "@/data/santaRouteStops";
 import { MAP_PALETTE, mapLandColor } from "./mapPalette";
 import { getSantaMarkerArtwork } from "../lib/santaMarker";
@@ -351,7 +350,7 @@ function MiniMap({ time, holiday, researching = false, northPoleVisitMessage, co
     if (previewSecond === null) return '';
     const date = new Date(previewSecond * 1000);
     const dashboard = getDashboardData(date);
-    const schedule = [...getSantaStops(getChristmasEveYear(date))].sort((a, b) => getStopArrivalDate(a, getChristmasEveYear(date)).getTime() - getStopArrivalDate(b, date.getUTCFullYear()).getTime());
+    const schedule = [...getSantaStops(getChristmasEveYear(date))].sort((a, b) => getStopArrivalDate(a, getChristmasEveYear(date)).getTime() - getStopArrivalDate(b, getChristmasEveYear(date)).getTime());
     const currentId = getCurrentStopId(date);
     const index = schedule.findIndex(stop => stop.id === currentId);
     const from = schedule[index]?.region;
