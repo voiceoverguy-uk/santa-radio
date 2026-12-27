@@ -2,7 +2,7 @@
 
 import { useRef, useEffect, useMemo, useState, useId } from "react";
 import { getSantaStops, formatStopOffset, formatStopArrival, getStopArrivalDate } from "@/data/santaRouteStops";
-import { getChristmasEveYear, getVisitedStops, getCurrentStopId } from "@/lib/santaRoute";
+import { getChristmasEveYear, getPublishedRouteYear, getVisitedStops, getCurrentStopId } from "@/lib/santaRoute";
 import { MAP_REGIONS, stopRegion } from "./trackerCamera";
 import "../tracker-journey.css";
 
@@ -13,14 +13,15 @@ interface SantaTimelineProps {
 type Status = "all" | "visited" | "upcoming";
 
 export default function SantaTimeline({ effectiveTime }: SantaTimelineProps) {
-  const year = getChristmasEveYear(effectiveTime);
+  const year = getPublishedRouteYear(effectiveTime);
+  const isUpcomingEdition = year !== getChristmasEveYear(effectiveTime);
   const uid = useId();
   const routeStops = useMemo(
     () => [...getSantaStops(year)].sort((a, b) => getStopArrivalDate(a, year).getTime() - getStopArrivalDate(b, year).getTime()),
     [year],
   );
-  const visited = getVisitedStops(effectiveTime);
-  const currentId = getCurrentStopId(effectiveTime);
+  const visited = isUpcomingEdition ? new Set<string>() : getVisitedStops(effectiveTime);
+  const currentId = isUpcomingEdition ? null : getCurrentStopId(effectiveTime);
   const [query, setQuery] = useState("");
   const [region, setRegion] = useState("");
   const [status, setStatus] = useState<Status>("all");
@@ -54,6 +55,7 @@ export default function SantaTimeline({ effectiveTime }: SantaTimelineProps) {
 
   return (
     <div className="max-w-6xl mx-auto tj-tl">
+      {isUpcomingEdition && <p className="tracker-copy text-center mb-3" role="status">Preview the {year} Christmas Eve route — {routeStops.length} destinations. The completed {year-1} journey remains archived separately.</p>}
       <div className="tj-tl-progress" aria-hidden="true"><span style={{ transform: `scaleX(${pct / 100})` }} /></div>
       <div className="tj-tl-head">
         <label className="sr-only" htmlFor={`${uid}-q`}>Search destinations</label>
