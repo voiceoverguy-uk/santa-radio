@@ -147,6 +147,16 @@ export function getChristmasEveYear(now: Date): number {
   return year;
 }
 
+/**
+ * Public catalogue edition: announce the *next* Christmas itinerary as soon
+ * as this year's delivery window ends. The replay clock and completed journey
+ * continue to use getChristmasEveYear instead, preserving 2026 history.
+ */
+export function getPublishedRouteYear(now: Date): number {
+  const year = now.getUTCFullYear();
+  return now.getTime() >= getJourneyEndTime(year).getTime() ? year + 1 : year;
+}
+
 function getJourneyStartTime(year: number): Date {
   return new Date(Date.UTC(year, 11, 24, TRACKER_CONSTANTS.journeyStartUtcHour, 0, 0));
 }
