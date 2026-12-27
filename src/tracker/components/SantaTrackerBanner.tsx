@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import HomepageSectionHeading from "../../components/HomepageSectionHeading.jsx";
 import trackerLogo from "../../assets/home/santa-tracker-logo.webp";
-import { getSeasonalTrackerMode, getCurrentStopId, getInterpolatedMapPosition, getJourneySleighDirection, getDashboardData, getVisitedStops, getChristmasEveYear, isHolidaySeason, isRouteResearchSeason, isDecemberVisitSeason, getRandomDecemberTrackerVisit, getRouteResearchCopy, isChristmasInJuly, getRandomHoliday, type DecemberTrackerVisit, type HolidayDestination } from "@/lib/santaRoute";
+import { getSeasonalTrackerMode, getCurrentStopId, getInterpolatedMapPosition, getJourneySleighDirection, getDashboardData, getVisitedStops, getChristmasEveYear, getPublishedRouteYear, isHolidaySeason, isRouteResearchSeason, isDecemberVisitSeason, getRandomDecemberTrackerVisit, getRouteResearchCopy, isChristmasInJuly, getRandomHoliday, type DecemberTrackerVisit, type HolidayDestination } from "@/lib/santaRoute";
 import { getJumpTime } from "../lib/santaPreview";
 import { worldMapPaths } from "@/data/worldMapPaths";
 import { santaStops, getSantaStops, getStopArrivalDate } from "@/data/santaRouteStops";
@@ -65,7 +65,8 @@ export default function SantaTrackerBanner() {
   }
 
   const data = getDashboardData(now);
-  const stops = getSantaStops(getChristmasEveYear(now));
+  const publishedYear = getPublishedRouteYear(now);
+  const stops = getSantaStops(publishedYear);
   const isLive = data.mode === "LIVE";
   const isComplete = data.mode === "COMPLETE";
   const northPoleVisit = decemberVisitSeason && decemberVisit?.kind === "NORTH_POLE";
@@ -151,7 +152,7 @@ export default function SantaTrackerBanner() {
             />
             </Link>
             {(isLive || isComplete) && <div className="mb-4">{statusBadge}</div>}
-            {now.getUTCFullYear() === 2027 && !isComplete && (
+            {publishedYear === 2027 && (
               <p className="text-xs font-semibold uppercase tracking-wider text-santa-gold mt-2">
                 New for Christmas 2027 · 350 destinations · 60 new stops
               </p>
@@ -301,7 +302,7 @@ function MiniMap({ time, holiday, researching = false, northPoleVisitMessage, co
   }, [Boolean(completedData)]);
   const previewPosition = completedData ? completedData.mapPosition : previewTime ? getInterpolatedMapPosition(previewTime) : null;
   const mapTime = previewTime ?? time;
-  const stops = getSantaStops(getChristmasEveYear(mapTime));
+  const stops = getSantaStops(getPublishedRouteYear(mapTime));
   const solarMinute = Math.floor(mapTime.getTime() / 60_000);
   const solarTime = new Date(solarMinute * 60_000);
   const nightPath = useMemo(() => getNightOverlayPath(solarTime), [solarMinute]);
