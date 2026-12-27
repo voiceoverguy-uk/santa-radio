@@ -5,7 +5,7 @@ import { formatUtcDateTime } from '../../lib/ukDates.js';
 import { useId, useMemo, useState, useRef, useEffect } from "react";
 import { createPortal, flushSync } from "react-dom";
 import { getSantaStops, getStopArrivalDate, getStopDepartureDate } from "@/data/santaRouteStops";
-import { getDashboardData, formatNumber, getChristmasEveYear, getVisitedStops, getCurrentStopId, getInterpolatedMapPosition, getCountdownToStart, getRouteResearchCopy, type HolidayDestination, type MapPosition } from "@/lib/santaRoute";
+import { getDashboardData, formatNumber, getChristmasEveYear, getPublishedRouteYear, getVisitedStops, getCurrentStopId, getInterpolatedMapPosition, getCountdownToStart, getRouteResearchCopy, type HolidayDestination, type MapPosition } from "@/lib/santaRoute";
 import { worldMapPaths } from "@/data/worldMapPaths";
 import { MAP_REGIONS, WORLD, positionCamera, project, regionCamera, stopRegion, type Camera } from "./trackerCamera";
 import { MAP_PALETTE, mapLandColor } from "./mapPalette";
@@ -40,7 +40,7 @@ type View = "follow" | "world" | string;
 export default function SantaMap({ christmasPreviewSpeed, chimeSpeed = 1, chimeResetKey = 0, effectiveTime, mapPosition, onHoliday, researchDestination, northPoleVisitMessage, liveStatusLabel, santaInfo, autoCycleView = false, initiallyExpanded = false, onExpandedClose }: SantaMapProps) {
   const chime = useArrivalChime(effectiveTime, chimeSpeed, chimeResetKey);
   const places = useMapPlaceTooltip();
-  const year = getChristmasEveYear(effectiveTime);
+  const year = getPublishedRouteYear(effectiveTime);
   const stops = getSantaStops(year);
   // Keep enlarged targets from covering the centres of neighbouring places.
   const placeClearance = useMemo(() => new Map(stops.map(stop => {
