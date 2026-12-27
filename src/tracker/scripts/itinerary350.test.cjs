@@ -108,3 +108,13 @@ test('new UK and US destination postcards are selected at their arrival time',()
     assert.ok(postcard.key.startsWith(id+':'),id);
   }
 });
+
+
+test('next-year route is publicly browsable immediately after Christmas deliveries finish', () => {
+  assert.equal(route.getPublishedRouteYear(new Date('2026-12-25T11:19:59Z')),2026);
+  assert.equal(route.getPublishedRouteYear(new Date('2026-12-25T11:20:00Z')),2027);
+  assert.equal(route.getPublishedRouteYear(new Date('2026-12-26T09:00:00Z')),2027);
+  assert.equal(stops.getSantaStops(route.getPublishedRouteYear(new Date('2026-12-26T09:00:00Z'))).length,350);
+  assert.equal(route.getPublishedRouteYear(new Date('2027-12-24T12:00:00Z')),2027);
+  assert.equal(route.getChristmasEveYear(new Date('2026-12-26T09:00:00Z')),2026);
+});
